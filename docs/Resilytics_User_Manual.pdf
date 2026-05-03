@@ -1,0 +1,696 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+2 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+3 0 obj
+<< /Length 3003 >>
+stream
+BT /F1 10.5 Tf 48.00 788.00 Td (Resilytics Manual) Tj ET
+BT /F2 24 Tf 48.00 768.00 Td (Resilytics User Manual) Tj ET
+BT /F1 10.5 Tf 48.00 728.00 Td (This is a plain-language guide to explain how Resilytics works from start to finish. It) Tj ET
+BT /F1 10.5 Tf 48.00 714.00 Td (covers the three main user sections in the product: Admin , Analyst , and Executive .) Tj ET
+BT /F1 10.5 Tf 48.00 694.00 Td (It also explains how to upload sales data, how the platform turns that data into insight,) Tj ET
+BT /F1 10.5 Tf 48.00 680.00 Td (what each major page means, how to use Shock Simulation, what the UI layers are showing,) Tj ET
+BT /F1 10.5 Tf 48.00 666.00 Td (and what labels like critical , high , and RDI score mean.) Tj ET
+BT /F1 10.5 Tf 48.00 646.00 Td (Audience) Tj ET
+BT /F1 10.5 Tf 48.00 626.00 Td (Admin, Analyst, Executive, demo viewers, and project reviewers) Tj ET
+BT /F1 10.5 Tf 48.00 606.00 Td (Manual goal) Tj ET
+BT /F1 10.5 Tf 48.00 586.00 Td (Explain the full product journey from raw data to decision-ready reports) Tj ET
+BT /F1 10.5 Tf 48.00 566.00 Td (Version basis) Tj ET
+BT /F1 10.5 Tf 48.00 546.00 Td (Based on the current repository behavior on March 18, 2026) Tj ET
+BT /F2 16 Tf 48.00 510.00 Td (Quick Summary) Tj ET
+BT /F1 10.5 Tf 48.00 482.00 Td (Resilytics is a decision-intelligence platform. It starts with company sales data, checks) Tj ET
+BT /F1 10.5 Tf 48.00 468.00 Td (if the data is usable, builds a cleaned company model, calculates health and risk signals,) Tj ET
+BT /F1 10.5 Tf 48.00 454.00 Td (runs forecast and shock simulations, compares strategies, and produces executive-ready) Tj ET
+BT /F1 10.5 Tf 48.00 440.00 Td (reports.) Tj ET
+BT /F2 12 Tf 48.00 410.00 Td (Admin view) Tj ET
+BT /F1 10.5 Tf 48.00 391.00 Td (Sets up the workspace, uploads or connects data, manages trust, operations, alerts,) Tj ET
+BT /F1 10.5 Tf 48.00 377.00 Td (governance, and activation.) Tj ET
+BT /F2 12 Tf 48.00 347.00 Td (Analyst view) Tj ET
+BT /F1 10.5 Tf 48.00 328.00 Td (Checks data quality, compares dataset versions, watches drift, reviews evidence, and) Tj ET
+BT /F1 10.5 Tf 48.00 314.00 Td (prepares decision support.) Tj ET
+BT /F2 12 Tf 48.00 284.00 Td (Executive view) Tj ET
+BT /F1 10.5 Tf 48.00 265.00 Td (Reads the business verdict, sees the risk drivers, tests downside events, compares options,) Tj ET
+BT /F1 10.5 Tf 48.00 251.00 Td (and exports reports.) Tj ET
+BT /F2 16 Tf 48.00 215.00 Td (Table Of Contents) Tj ET
+BT /F1 10.5 Tf 54.00 187.00 Td (- What Resilytics does) Tj ET
+BT /F1 10.5 Tf 54.00 171.00 Td (- The full journey from 0 to 100) Tj ET
+BT /F1 10.5 Tf 54.00 155.00 Td (- Role guide: Admin, Analyst, Executive) Tj ET
+BT /F1 10.5 Tf 54.00 139.00 Td (- What data you should upload) Tj ET
+BT /F1 10.5 Tf 54.00 123.00 Td (- Admin workflow) Tj ET
+BT /F1 10.5 Tf 54.00 107.00 Td (- Analyst workflow) Tj ET
+BT /F1 10.5 Tf 54.00 91.00 Td (- Executive workflow) Tj ET
+BT /F1 10.5 Tf 54.00 75.00 Td (- Main product pages explained) Tj ET
+BT /F1 9 Tf 515 28 Td (1) Tj ET
+endstream
+endobj
+4 0 obj
+<< /Length 524 >>
+stream
+BT /F1 10.5 Tf 54.00 788.00 Td (- Shock Simulator step-by-step) Tj ET
+BT /F1 10.5 Tf 54.00 772.00 Td (- The 4 interface layers and what each layer tells you) Tj ET
+BT /F1 10.5 Tf 54.00 756.00 Td (- RDI, risk, trust, drift, confidence, and other scores) Tj ET
+BT /F1 10.5 Tf 54.00 740.00 Td (- What critical, high, warning, healthy, and stale mean) Tj ET
+BT /F1 10.5 Tf 54.00 724.00 Td (- Example end-to-end company journey) Tj ET
+BT /F1 10.5 Tf 54.00 708.00 Td (- Troubleshooting guide) Tj ET
+BT /F1 9 Tf 515 28 Td (2) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Length 3173 >>
+stream
+BT /F2 16 Tf 48.00 772.00 Td (1. What Resilytics Does) Tj ET
+BT /F1 10.5 Tf 48.00 744.00 Td (Resilytics helps a company move from raw business data to clear decisions .) Tj ET
+BT /F1 10.5 Tf 48.00 724.00 Td (The platform is designed around a practical flow:) Tj ET
+BT /F2 12 Tf 48.00 694.00 Td (What goes in) Tj ET
+BT /F1 10.5 Tf 48.00 675.00 Td (Sales transactions, product information, region or city information, pricing, quantities,) Tj ET
+BT /F1 10.5 Tf 48.00 661.00 Td (time-based order history, and optionally customer or channel fields.) Tj ET
+BT /F2 12 Tf 48.00 631.00 Td (What comes out) Tj ET
+BT /F1 10.5 Tf 48.00 612.00 Td (KPI snapshots, revenue trend, concentration exposure, business health, risk drivers,) Tj ET
+BT /F1 10.5 Tf 48.00 598.00 Td (downside probability, shock simulation results, ranked strategies, and board-ready) Tj ET
+BT /F1 10.5 Tf 48.00 584.00 Td (reporting.) Tj ET
+BT /F1 10.5 Tf 48.00 564.00 Td (Resilytics is not just a dashboard. It is meant to behave like a Decision OS : first) Tj ET
+BT /F1 10.5 Tf 48.00 550.00 Td (understand the business, then understand the risk, then test what could happen, then decide) Tj ET
+BT /F1 10.5 Tf 48.00 536.00 Td (what to do.) Tj ET
+BT /F2 16 Tf 48.00 500.00 Td (2. The Full Journey From 0 To 100) Tj ET
+BT /F1 10.5 Tf 48.00 472.00 Td (This is the easiest way to understand the whole product:) Tj ET
+BT /F2 12 Tf 48.00 442.00 Td (Step 0. Create or enter a workspace) Tj ET
+BT /F1 10.5 Tf 48.00 423.00 Td (A company workspace is the tenant area where that company's data, models, dataset versions,) Tj ET
+BT /F1 10.5 Tf 48.00 409.00 Td (snapshots, decisions, and reports live.) Tj ET
+BT /F2 12 Tf 48.00 379.00 Td (Step 1. Choose the data path) Tj ET
+BT /F1 10.5 Tf 48.00 360.00 Td (You can start with a live company upload, a connector path, or a sample dataset. Sample) Tj ET
+BT /F1 10.5 Tf 48.00 346.00 Td (mode is good for demos. Live data is needed for real company insight.) Tj ET
+BT /F2 12 Tf 48.00 316.00 Td (Step 2. Upload or connect sales data) Tj ET
+BT /F1 10.5 Tf 48.00 297.00 Td (The product accepts CSV and Excel files. The most common start is a sales file with order) Tj ET
+BT /F1 10.5 Tf 48.00 283.00 Td (date, product, quantity, price, revenue, and city.) Tj ET
+BT /F2 12 Tf 48.00 253.00 Td (Step 3. Parse and map the schema) Tj ET
+BT /F1 10.5 Tf 48.00 234.00 Td (Resilytics maps incoming columns into a canonical business model. This is how different) Tj ET
+BT /F1 10.5 Tf 48.00 220.00 Td (source files become one standard structure inside the platform.) Tj ET
+BT /F2 12 Tf 48.00 190.00 Td (Step 4. Build the modeled dataset) Tj ET
+BT /F1 10.5 Tf 48.00 171.00 Td (The upload pipeline counts what was received, parsed, canonicalized, modeled, inserted,) Tj ET
+BT /F1 10.5 Tf 48.00 157.00 Td (skipped, or rejected. A dataset version is created so that the result is tracked.) Tj ET
+BT /F2 12 Tf 48.00 127.00 Td (Step 5. Score data trust) Tj ET
+BT /F1 10.5 Tf 48.00 108.00 Td (The platform calculates source quality, modeling coverage, rejection rate, and a trust) Tj ET
+BT /F1 10.5 Tf 48.00 94.00 Td (status such as healthy, warning, or critical.) Tj ET
+BT /F1 9 Tf 515 28 Td (3) Tj ET
+endstream
+endobj
+6 0 obj
+<< /Length 1177 >>
+stream
+BT /F2 12 Tf 48.00 778.00 Td (Step 6. Create KPI and intelligence snapshots) Tj ET
+BT /F1 10.5 Tf 48.00 759.00 Td (KPI snapshot, RDI, risk indexes, and drift-ready historical checkpoints are generated. This) Tj ET
+BT /F1 10.5 Tf 48.00 745.00 Td (is where the business starts to become readable in executive terms.) Tj ET
+BT /F2 12 Tf 48.00 715.00 Td (Step 7. Enter Decision OS) Tj ET
+BT /F1 10.5 Tf 48.00 696.00 Td (The executive workflow usually starts with Business Health, then moves to Risk Drivers,) Tj ET
+BT /F1 10.5 Tf 48.00 682.00 Td (then to Shock Simulator, then Decision Scenarios.) Tj ET
+BT /F2 12 Tf 48.00 652.00 Td (Step 8. Stress-test the company) Tj ET
+BT /F1 10.5 Tf 48.00 633.00 Td (Shock Simulator asks "What if something bad occurs?" Decision Scenarios asks "What should) Tj ET
+BT /F1 10.5 Tf 48.00 619.00 Td (we do next?") Tj ET
+BT /F2 12 Tf 48.00 589.00 Td (Step 9. Export the decision story) Tj ET
+BT /F1 10.5 Tf 48.00 570.00 Td (Reports, summary views, and governance pages make it easier to show evidence,) Tj ET
+BT /F1 10.5 Tf 48.00 556.00 Td (recommendations, and confidence to leadership, investors, or boards.) Tj ET
+BT /F1 9 Tf 515 28 Td (4) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Length 3372 >>
+stream
+BT /F2 16 Tf 48.00 772.00 Td (3. Roles In Resilytics) Tj ET
+BT /F1 10.5 Tf 48.00 744.00 Td (The product is organized around three main working sections: Admin , Analyst , and) Tj ET
+BT /F1 10.5 Tf 48.00 730.00 Td (Executive .) Tj ET
+BT /F1 9.5 Tf 52.00 710.00 Td (Role | Main goal | What this role normally does | Typical pages) Tj ET
+BT /F1 9.5 Tf 52.00 694.00 Td (Admin | Set up and control the workspace | Upload data, activate dataset versions, check trust,) Tj ET
+BT /F1 9.5 Tf 52.00 682.00 Td (manage governance, manage alerts, use operations tools, and keep the system decision-ready |) Tj ET
+BT /F1 9.5 Tf 52.00 670.00 Td (Onboarding, Data Upload, Dataset Versions, Model Governance, Alerts, Operations, Subscription) Tj ET
+BT /F1 9.5 Tf 52.00 654.00 Td (Analyst | Validate evidence and prepare structured insight | Inspect uploads, compare datasets,) Tj ET
+BT /F1 9.5 Tf 52.00 642.00 Td (review drift and trend evidence, review reports, and support the executive decision process | Data) Tj ET
+BT /F1 9.5 Tf 52.00 630.00 Td (Upload, Snapshot History, Dataset Versions, Drift Monitoring, Reports, Decision Ledger) Tj ET
+BT /F1 9.5 Tf 52.00 614.00 Td (Executive | Make or review business decisions | Read the business verdict, understand what is) Tj ET
+BT /F1 9.5 Tf 52.00 602.00 Td (driving risk, simulate downside events, compare options, and export board-ready output | Business) Tj ET
+BT /F1 9.5 Tf 52.00 590.00 Td (Health, Risk Drivers, Shock Simulator, Decision Scenarios, Ask Resilytics, Reports) Tj ET
+BT /F2 12 Tf 48.00 564.00 Td (Admin can usually see everything) Tj ET
+BT /F1 10.5 Tf 48.00 545.00 Td (In the current product design, admin or owner users can open admin tools, analyst tools,) Tj ET
+BT /F1 10.5 Tf 48.00 531.00 Td (and executive views.) Tj ET
+BT /F2 12 Tf 48.00 501.00 Td (Analyst usually sees analyst and executive views) Tj ET
+BT /F1 10.5 Tf 48.00 482.00 Td (Analysts normally work in platform and analytics views, but they also need access to the) Tj ET
+BT /F1 10.5 Tf 48.00 468.00 Td (executive story to support decisions.) Tj ET
+BT /F2 12 Tf 48.00 438.00 Td (Executive stays focused on decisions) Tj ET
+BT /F1 10.5 Tf 48.00 419.00 Td (Executives do not need to manage raw ingestion details every day. They start from Business) Tj ET
+BT /F1 10.5 Tf 48.00 405.00 Td (Health and move forward to action.) Tj ET
+BT /F2 16 Tf 48.00 369.00 Td (4. What Data You Should Upload) Tj ET
+BT /F1 10.5 Tf 48.00 341.00 Td (Resilytics works best when you start with a sales dataset. The product accepts:) Tj ET
+BT /F1 10.5 Tf 48.00 321.00 Td (.csv .xlsx .xls) Tj ET
+BT /F2 12 Tf 48.00 291.00 Td (Recommended columns) Tj ET
+BT /F1 10.5 Tf 54.00 272.00 Td (- Order Date) Tj ET
+BT /F1 10.5 Tf 54.00 256.00 Td (- Product) Tj ET
+BT /F1 10.5 Tf 54.00 240.00 Td (- Quantity Ordered) Tj ET
+BT /F1 10.5 Tf 54.00 224.00 Td (- Price Each) Tj ET
+BT /F1 10.5 Tf 54.00 208.00 Td (- Sales) Tj ET
+BT /F1 10.5 Tf 54.00 192.00 Td (- Margin) Tj ET
+BT /F1 10.5 Tf 54.00 176.00 Td (- Discount Rate) Tj ET
+BT /F1 10.5 Tf 54.00 160.00 Td (- Marketing Spend) Tj ET
+BT /F1 10.5 Tf 54.00 144.00 Td (- City) Tj ET
+BT /F1 10.5 Tf 54.00 128.00 Td (- channel) Tj ET
+BT /F1 10.5 Tf 54.00 112.00 Td (- currency) Tj ET
+BT /F1 10.5 Tf 54.00 96.00 Td (- customer_id) Tj ET
+BT /F2 12 Tf 48.00 70.00 Td (Minimum business fields that must be derivable) Tj ET
+BT /F1 9 Tf 515 28 Td (5) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Length 1138 >>
+stream
+BT /F1 10.5 Tf 54.00 788.00 Td (- timestamp from something like Order Date) Tj ET
+BT /F1 10.5 Tf 54.00 772.00 Td (- sku_id from something like Product) Tj ET
+BT /F1 10.5 Tf 54.00 756.00 Td (- quantity from something like Quantity Ordered) Tj ET
+BT /F1 10.5 Tf 54.00 740.00 Td (- price_per_unit from something like Price Each) Tj ET
+BT /F1 10.5 Tf 54.00 724.00 Td (- revenue_amount from something like Sales) Tj ET
+BT /F1 10.5 Tf 54.00 708.00 Td (- region from something like City) Tj ET
+BT /F1 10.5 Tf 48.00 692.00 Td (If you do not have live company data yet, you can use the sample dataset. That is useful) Tj ET
+BT /F1 10.5 Tf 48.00 678.00 Td (for demo and learning. But sample mode is not the same as live company intelligence.) Tj ET
+BT /F1 10.5 Tf 48.00 658.00 Td (A file can upload successfully and still not be decision-ready. Upload success only means) Tj ET
+BT /F1 10.5 Tf 48.00 644.00 Td (the system received the file. Decision-ready means the modeled result has acceptable trust,) Tj ET
+BT /F1 10.5 Tf 48.00 630.00 Td (usable coverage, and enough history for the modules you want to use.) Tj ET
+BT /F1 9 Tf 515 28 Td (6) Tj ET
+endstream
+endobj
+9 0 obj
+<< /Length 3153 >>
+stream
+BT /F2 16 Tf 48.00 772.00 Td (5. Admin Workflow) Tj ET
+BT /F1 10.5 Tf 48.00 744.00 Td (Admin is the role that gets the workspace ready for everybody else. If you want a simple) Tj ET
+BT /F1 10.5 Tf 48.00 730.00 Td (sentence for the admin job, it is this:) Tj ET
+BT /F1 10.5 Tf 48.00 710.00 Td (Admin turns raw data into a trusted, activated, and governed workspace.) Tj ET
+BT /F2 12 Tf 48.00 680.00 Td (5.1 Start with onboarding) Tj ET
+BT /F1 10.5 Tf 48.00 661.00 Td (Admin usually starts in onboarding or activation. At this stage, the goal is to move the) Tj ET
+BT /F1 10.5 Tf 48.00 647.00 Td (company from "no data" to "workspace ready".) Tj ET
+BT /F1 10.5 Tf 54.00 627.00 Td (- Choose sample mode or live company mode) Tj ET
+BT /F1 10.5 Tf 54.00 611.00 Td (- Upload a sales file or move into connector setup) Tj ET
+BT /F1 10.5 Tf 54.00 595.00 Td (- Watch the activation summary after processing finishes) Tj ET
+BT /F2 12 Tf 48.00 569.00 Td (5.2 Use Data Upload) Tj ET
+BT /F1 10.5 Tf 48.00 550.00 Td (Data Upload is where admin pushes a file into the system and gets instant analysis. This) Tj ET
+BT /F1 10.5 Tf 48.00 536.00 Td (page is not only for upload. It also shows what the backend learned from the file.) Tj ET
+BT /F1 10.5 Tf 54.00 516.00 Td (- Upload the file) Tj ET
+BT /F1 10.5 Tf 54.00 500.00 Td (- See ingestion counts and dataset version label) Tj ET
+BT /F1 10.5 Tf 54.00 484.00 Td (- See trust status, rejection rate, source quality, and coverage) Tj ET
+BT /F1 10.5 Tf 54.00 468.00 Td (- Download template, comparison package, or rejection report) Tj ET
+BT /F2 12 Tf 48.00 442.00 Td (5.3 Read the trust result) Tj ET
+BT /F1 10.5 Tf 48.00 423.00 Td (After upload, admin should always check:) Tj ET
+BT /F1 10.5 Tf 54.00 403.00 Td (- Rows received vs rows modeled) Tj ET
+BT /F1 10.5 Tf 54.00 387.00 Td (- Rows rejected and top rejection reason) Tj ET
+BT /F1 10.5 Tf 54.00 371.00 Td (- Source quality score) Tj ET
+BT /F1 10.5 Tf 54.00 355.00 Td (- Modeling coverage score) Tj ET
+BT /F1 10.5 Tf 54.00 339.00 Td (- Trust status : healthy, warning, or critical) Tj ET
+BT /F2 12 Tf 48.00 313.00 Td (5.4 Manage dataset versions) Tj ET
+BT /F1 10.5 Tf 48.00 294.00 Td (Every meaningful upload becomes a dataset version. Admin can:) Tj ET
+BT /F1 10.5 Tf 54.00 274.00 Td (- See which version is active) Tj ET
+BT /F1 10.5 Tf 54.00 258.00 Td (- Compare base vs target versions) Tj ET
+BT /F1 10.5 Tf 54.00 242.00 Td (- Open quality report per version) Tj ET
+BT /F1 10.5 Tf 54.00 226.00 Td (- Download sampled rejected row report) Tj ET
+BT /F1 10.5 Tf 54.00 210.00 Td (- Activate another version if needed) Tj ET
+BT /F2 12 Tf 48.00 184.00 Td (5.5 Watch activation readiness) Tj ET
+BT /F1 10.5 Tf 48.00 165.00 Td (When the modeling flow completes, the Activation page explains what became available:) Tj ET
+BT /F1 10.5 Tf 54.00 145.00 Td (- Dataset parsed) Tj ET
+BT /F1 10.5 Tf 54.00 129.00 Td (- Schema mapped) Tj ET
+BT /F1 10.5 Tf 54.00 113.00 Td (- Canonical model built) Tj ET
+BT /F1 10.5 Tf 54.00 97.00 Td (- Intelligence engine initialized) Tj ET
+BT /F2 12 Tf 48.00 71.00 Td (5.6 Use governance and operations) Tj ET
+BT /F1 9 Tf 515 28 Td (7) Tj ET
+endstream
+endobj
+10 0 obj
+<< /Length 3350 >>
+stream
+BT /F1 10.5 Tf 48.00 788.00 Td (Admin also owns system-level controls:) Tj ET
+BT /F1 10.5 Tf 54.00 768.00 Td (- Model Governance for lineage, version notes, and export framing) Tj ET
+BT /F1 10.5 Tf 54.00 752.00 Td (- Alerts for threshold rules like low RDI or high drift) Tj ET
+BT /F1 10.5 Tf 54.00 736.00 Td (- Operations for backend actions like recompute, snapshot, or pipeline jobs) Tj ET
+BT /F1 10.5 Tf 54.00 720.00 Td (- Subscription for plan-related control pages) Tj ET
+BT /F1 10.5 Tf 48.00 704.00 Td (Some sensitive admin actions require an internal API key in addition to a normal admin) Tj ET
+BT /F1 10.5 Tf 48.00 690.00 Td (login. This is deliberate. It adds a second gate for high-impact actions.) Tj ET
+BT /F2 16 Tf 48.00 654.00 Td (6. Analyst Workflow) Tj ET
+BT /F1 10.5 Tf 48.00 626.00 Td (Analyst is the role that turns the workspace into a reliable evidence base. If admin makes) Tj ET
+BT /F1 10.5 Tf 48.00 612.00 Td (the workspace possible, analyst makes the workspace trustworthy and usable.) Tj ET
+BT /F2 12 Tf 48.00 582.00 Td (6.1 Validate the upload result) Tj ET
+BT /F1 10.5 Tf 48.00 563.00 Td (Analysts check whether the data tells a believable story. They do not stop at "upload) Tj ET
+BT /F1 10.5 Tf 48.00 549.00 Td (succeeded".) Tj ET
+BT /F1 10.5 Tf 54.00 529.00 Td (- Look at trend shape) Tj ET
+BT /F1 10.5 Tf 54.00 513.00 Td (- Check whether top products make sense) Tj ET
+BT /F1 10.5 Tf 54.00 497.00 Td (- Check whether city split makes sense) Tj ET
+BT /F1 10.5 Tf 54.00 481.00 Td (- Check if growth and volatility signals are realistic) Tj ET
+BT /F2 12 Tf 48.00 455.00 Td (6.2 Compare dataset versions) Tj ET
+BT /F1 10.5 Tf 48.00 436.00 Td (Analysts often compare new data against previous data. This helps answer questions like:) Tj ET
+BT /F1 10.5 Tf 54.00 416.00 Td (- Did coverage improve?) Tj ET
+BT /F1 10.5 Tf 54.00 400.00 Td (- Did rejection rate get worse?) Tj ET
+BT /F1 10.5 Tf 54.00 384.00 Td (- Did quality improve enough to trust the new upload?) Tj ET
+BT /F1 10.5 Tf 54.00 368.00 Td (- Should the new version be activated?) Tj ET
+BT /F2 12 Tf 48.00 342.00 Td (6.3 Watch drift and history) Tj ET
+BT /F1 10.5 Tf 48.00 323.00 Td (Analysts use Snapshot History and Drift Monitoring to see whether the business pattern is) Tj ET
+BT /F1 10.5 Tf 48.00 309.00 Td (moving. This is especially helpful when leaders ask whether a change is temporary or) Tj ET
+BT /F1 10.5 Tf 48.00 295.00 Td (structural.) Tj ET
+BT /F2 12 Tf 48.00 265.00 Td (6.4 Prepare evidence for executives) Tj ET
+BT /F1 10.5 Tf 48.00 246.00 Td (Analysts are usually the bridge between raw evidence and executive action. They help) Tj ET
+BT /F1 10.5 Tf 48.00 232.00 Td (explain:) Tj ET
+BT /F1 10.5 Tf 54.00 212.00 Td (- Which signal changed) Tj ET
+BT /F1 10.5 Tf 54.00 196.00 Td (- Which driver matters most) Tj ET
+BT /F1 10.5 Tf 54.00 180.00 Td (- What the downside probability means) Tj ET
+BT /F1 10.5 Tf 54.00 164.00 Td (- Which strategy looks strongest and why) Tj ET
+BT /F2 12 Tf 48.00 138.00 Td (6.5 Use reports and decision ledger) Tj ET
+BT /F1 10.5 Tf 48.00 119.00 Td (Analyst users often spend time in:) Tj ET
+BT /F1 10.5 Tf 54.00 99.00 Td (- Reports to create presentation-ready evidence) Tj ET
+BT /F1 10.5 Tf 54.00 83.00 Td (- Decision Ledger to review what strategies were recommended or simulated) Tj ET
+BT /F1 9 Tf 515 28 Td (8) Tj ET
+endstream
+endobj
+11 0 obj
+<< /Length 336 >>
+stream
+BT /F2 12 Tf 48.00 778.00 Td (6.6 Support simulation quality) Tj ET
+BT /F1 10.5 Tf 48.00 759.00 Td (Shock and scenario results are only as good as the data underneath them. Analysts help make) Tj ET
+BT /F1 10.5 Tf 48.00 745.00 Td (sure the simulation inputs are grounded in real operating history.) Tj ET
+BT /F1 9 Tf 515 28 Td (9) Tj ET
+endstream
+endobj
+12 0 obj
+<< /Length 3030 >>
+stream
+BT /F2 16 Tf 48.00 772.00 Td (7. Executive Workflow) Tj ET
+BT /F1 10.5 Tf 48.00 744.00 Td (Executive is the role that uses Resilytics to answer one business question: What should we) Tj ET
+BT /F1 10.5 Tf 48.00 730.00 Td (do next, and why?) Tj ET
+BT /F2 12 Tf 48.00 700.00 Td (7.1 Start in Business Health) Tj ET
+BT /F1 10.5 Tf 48.00 681.00 Td (Business Health is the executive front door. It gives the current business verdict, the) Tj ET
+BT /F1 10.5 Tf 48.00 667.00 Td (main risk driver, downside probability, and the top next action.) Tj ET
+BT /F2 12 Tf 48.00 637.00 Td (7.2 Move to Risk Drivers) Tj ET
+BT /F1 10.5 Tf 48.00 618.00 Td (Risk Drivers explains why the business is in its current posture. It breaks the situation) Tj ET
+BT /F1 10.5 Tf 48.00 604.00 Td (into structural, concentration, operational, growth, and drift pressure.) Tj ET
+BT /F2 12 Tf 48.00 574.00 Td (7.3 Use Shock Simulator) Tj ET
+BT /F1 10.5 Tf 48.00 555.00 Td (Shock Simulator is where an executive stress-tests the business. Example: "What happens if) Tj ET
+BT /F1 10.5 Tf 48.00 541.00 Td (revenue drops 20%?") Tj ET
+BT /F2 12 Tf 48.00 511.00 Td (7.4 Use Decision Scenarios) Tj ET
+BT /F1 10.5 Tf 48.00 492.00 Td (Decision Scenarios compares strategic pathways after or alongside simulation. It answers:) Tj ET
+BT /F1 10.5 Tf 48.00 478.00 Td ("Which option gives the best tradeoff of gain, risk, and confidence?") Tj ET
+BT /F2 12 Tf 48.00 448.00 Td (7.5 Ask Resilytics) Tj ET
+BT /F1 10.5 Tf 48.00 429.00 Td (Ask Resilytics acts like a decision copilot. It is not meant to be generic chat. It should) Tj ET
+BT /F1 10.5 Tf 48.00 415.00 Td (interpret the tenant's current state and route the user to the next step.) Tj ET
+BT /F2 12 Tf 48.00 385.00 Td (7.6 Export reports) Tj ET
+BT /F1 10.5 Tf 48.00 366.00 Td (Executive Reports packages the story into a board-ready structure: situation, risk, root) Tj ET
+BT /F1 10.5 Tf 48.00 352.00 Td (cause, options, recommendation, and expected impact.) Tj ET
+BT /F1 10.5 Tf 48.00 332.00 Td (The normal executive flow is: Business Health -> Risk Drivers -> Shock Simulator ->) Tj ET
+BT /F1 10.5 Tf 48.00 318.00 Td (Decision Scenarios -> Reports .) Tj ET
+BT /F2 16 Tf 48.00 282.00 Td (8. Main Product Pages Explained) Tj ET
+BT /F2 12 Tf 48.00 244.00 Td (Onboarding) Tj ET
+BT /F1 10.5 Tf 48.00 225.00 Td (Used when the workspace is empty. It helps the user choose sample mode or live data mode) Tj ET
+BT /F1 10.5 Tf 48.00 211.00 Td (and opens the correct first workflow.) Tj ET
+BT /F2 12 Tf 48.00 181.00 Td (Activation Complete) Tj ET
+BT /F1 10.5 Tf 48.00 162.00 Td (Appears after a successful modeling flow. It explains what the system finished and what) Tj ET
+BT /F1 10.5 Tf 48.00 148.00 Td (capabilities were unlocked.) Tj ET
+BT /F2 12 Tf 48.00 118.00 Td (Data Upload) Tj ET
+BT /F1 10.5 Tf 48.00 99.00 Td (Upload a CSV or Excel file and immediately see ingestion, quality, trend, top products,) Tj ET
+BT /F1 10.5 Tf 48.00 85.00 Td (revenue by city, and comparison information.) Tj ET
+BT /F1 9 Tf 515 28 Td (10) Tj ET
+endstream
+endobj
+13 0 obj
+<< /Length 2383 >>
+stream
+BT /F2 12 Tf 48.00 778.00 Td (Dataset Versions) Tj ET
+BT /F1 10.5 Tf 48.00 759.00 Td (The version ledger for uploads. Lets users compare versions, inspect trust and rejection,) Tj ET
+BT /F1 10.5 Tf 48.00 745.00 Td (and activate the version they want to use.) Tj ET
+BT /F2 12 Tf 48.00 715.00 Td (Snapshot History) Tj ET
+BT /F1 10.5 Tf 48.00 696.00 Td (Shows historical RDI trend and also opens the versions and ingestion tabs. Good for seeing) Tj ET
+BT /F1 10.5 Tf 48.00 682.00 Td (how the company has changed over time.) Tj ET
+BT /F2 12 Tf 48.00 652.00 Td (Business Health) Tj ET
+BT /F1 10.5 Tf 48.00 633.00 Td (The executive health verdict page. Shows RDI, downside probability, primary risk driver,) Tj ET
+BT /F1 10.5 Tf 48.00 619.00 Td (confidence, history, driver mix, and top recommendations.) Tj ET
+BT /F2 12 Tf 48.00 589.00 Td (Risk Drivers) Tj ET
+BT /F1 10.5 Tf 48.00 570.00 Td (Explains the cause of the current posture. Shows driver decomposition, drift timeline, and) Tj ET
+BT /F1 10.5 Tf 48.00 556.00 Td (analytical evidence.) Tj ET
+BT /F2 12 Tf 48.00 526.00 Td (Shock Simulator) Tj ET
+BT /F1 10.5 Tf 48.00 507.00 Td (Lets users define a downside event, run a calibrated simulation, inspect the changed) Tj ET
+BT /F1 10.5 Tf 48.00 493.00 Td (probability distribution, and review ranked mitigation options.) Tj ET
+BT /F2 12 Tf 48.00 463.00 Td (Decision Scenarios) Tj ET
+BT /F1 10.5 Tf 48.00 444.00 Td (Compares strategy options using revenue impact, margin effect, downside risk, and) Tj ET
+BT /F1 10.5 Tf 48.00 430.00 Td (confidence. This is where decision tradeoffs become explicit.) Tj ET
+BT /F2 12 Tf 48.00 400.00 Td (Ask Resilytics) Tj ET
+BT /F1 10.5 Tf 48.00 381.00 Td (Gives a guided decision copilot experience. Good for asking what the platform thinks the) Tj ET
+BT /F1 10.5 Tf 48.00 367.00 Td (next action should be.) Tj ET
+BT /F2 12 Tf 48.00 337.00 Td (Reports) Tj ET
+BT /F1 10.5 Tf 48.00 318.00 Td (Packages the executive story in a printable or exportable way. Good for investor updates,) Tj ET
+BT /F1 10.5 Tf 48.00 304.00 Td (leadership briefings, and board communication.) Tj ET
+BT /F2 12 Tf 48.00 274.00 Td (Model Governance, Alerts, Operations) Tj ET
+BT /F1 10.5 Tf 48.00 255.00 Td (These are admin-facing control pages for confidence, thresholds, lineage, and system) Tj ET
+BT /F1 10.5 Tf 48.00 241.00 Td (actions.) Tj ET
+BT /F1 9 Tf 515 28 Td (11) Tj ET
+endstream
+endobj
+14 0 obj
+<< /Length 3410 >>
+stream
+BT /F2 16 Tf 48.00 772.00 Td (9. How To Use Shock Simulator) Tj ET
+BT /F1 10.5 Tf 48.00 744.00 Td (Shock Simulator is one of the most important parts of Resilytics because it moves the user) Tj ET
+BT /F1 10.5 Tf 48.00 730.00 Td (from static analysis to downside planning.) Tj ET
+BT /F2 12 Tf 48.00 700.00 Td (What it is for) Tj ET
+BT /F1 10.5 Tf 48.00 681.00 Td (Shock Simulator is used to test what happens if the business is hit by a negative event. It) Tj ET
+BT /F1 10.5 Tf 48.00 667.00 Td (helps answer questions like:) Tj ET
+BT /F1 10.5 Tf 54.00 647.00 Td (- What if revenue drops 20%?) Tj ET
+BT /F1 10.5 Tf 54.00 631.00 Td (- What if a major customer churns?) Tj ET
+BT /F1 10.5 Tf 54.00 615.00 Td (- What if the top product collapses?) Tj ET
+BT /F1 10.5 Tf 54.00 599.00 Td (- What if costs rise?) Tj ET
+BT /F1 10.5 Tf 54.00 583.00 Td (- What if we cut marketing?) Tj ET
+BT /F2 12 Tf 48.00 557.00 Td (Supported shock types) Tj ET
+BT /F1 10.5 Tf 54.00 538.00 Td (- Revenue Decline) Tj ET
+BT /F1 10.5 Tf 54.00 522.00 Td (- Customer Churn) Tj ET
+BT /F1 10.5 Tf 54.00 506.00 Td (- Top Product Collapse) Tj ET
+BT /F1 10.5 Tf 54.00 490.00 Td (- Price Change) Tj ET
+BT /F1 10.5 Tf 54.00 474.00 Td (- Cost Increase) Tj ET
+BT /F1 10.5 Tf 54.00 458.00 Td (- Marketing Reduction) Tj ET
+BT /F1 9.5 Tf 52.00 442.00 Td (Step | What the user does | What Resilytics does) Tj ET
+BT /F1 9.5 Tf 52.00 426.00 Td (1 | Write the executive question | Parses the question and uses it to shape the shock run) Tj ET
+BT /F1 9.5 Tf 52.00 410.00 Td (2 | Select the shock type | Chooses the impact logic for that kind of disruption) Tj ET
+BT /F1 9.5 Tf 52.00 394.00 Td (3 | Set percentage change | Applies the size of the downside or pricing move) Tj ET
+BT /F1 9.5 Tf 52.00 378.00 Td (4 | Optionally set affected product or affected customer | Adds more specific concentration-aware) Tj ET
+BT /F1 9.5 Tf 52.00 366.00 Td (impact) Tj ET
+BT /F1 9.5 Tf 52.00 350.00 Td (5 | Set horizon days and iteration count | Runs the probabilistic simulation over that time window) Tj ET
+BT /F1 9.5 Tf 52.00 334.00 Td (6 | Press Run Shock Simulation | Creates an async shock job and stores the run result) Tj ET
+BT /F1 9.5 Tf 52.00 318.00 Td (7 | Read the probability distribution | Shows expected path, downside probability, and confidence) Tj ET
+BT /F1 9.5 Tf 52.00 306.00 Td (interval) Tj ET
+BT /F1 9.5 Tf 52.00 290.00 Td (8 | Review ranked strategies | Ranks mitigation strategies by score, recovery, risk reduction, and) Tj ET
+BT /F1 9.5 Tf 52.00 278.00 Td (confidence) Tj ET
+BT /F1 9.5 Tf 52.00 262.00 Td (9 | Move to Decision Scenarios | Turns the stress test into an executive recommendation flow) Tj ET
+BT /F2 12 Tf 48.00 236.00 Td (Read this card first) Tj ET
+BT /F1 10.5 Tf 48.00 217.00 Td (Shock Type tells you what kind of bad event you are testing.) Tj ET
+BT /F2 12 Tf 48.00 187.00 Td (Read this card second) Tj ET
+BT /F1 10.5 Tf 48.00 168.00 Td (Severity tells you how large the event is, for example 20%.) Tj ET
+BT /F2 12 Tf 48.00 138.00 Td (Read this card third) Tj ET
+BT /F1 10.5 Tf 48.00 119.00 Td (Job Status tells you whether the simulation is still running or already completed.) Tj ET
+BT /F1 10.5 Tf 48.00 99.00 Td (Shock Simulator answers "What if something bad happens?" Decision Scenarios answers "What) Tj ET
+BT /F1 10.5 Tf 48.00 85.00 Td (should we do about it?" . Use them together.) Tj ET
+BT /F1 9 Tf 515 28 Td (12) Tj ET
+endstream
+endobj
+15 0 obj
+<< /Length 2139 >>
+stream
+BT /F2 16 Tf 48.00 772.00 Td (10. The 4 Interface Layers And What Each Layer Tells You) Tj ET
+BT /F1 10.5 Tf 48.00 744.00 Td (Many executive-facing screens in Resilytics use a layered reading pattern. This helps the) Tj ET
+BT /F1 10.5 Tf 48.00 730.00 Td (user move from verdict to evidence without getting lost.) Tj ET
+BT /F2 12 Tf 48.00 700.00 Td (Layer 1 - Executive Verdict) Tj ET
+BT /F1 10.5 Tf 48.00 681.00 Td (This is the first answer. It tells the user the current conclusion in one screen: the main) Tj ET
+BT /F1 10.5 Tf 48.00 667.00 Td (score, the main risk class or posture, the primary driver, the confidence signal, and the) Tj ET
+BT /F1 10.5 Tf 48.00 653.00 Td (top next action.) Tj ET
+BT /F1 10.5 Tf 48.00 633.00 Td (Use this layer when you want the summary first.) Tj ET
+BT /F2 12 Tf 48.00 603.00 Td (Layer 2 - Structural Driver Overview) Tj ET
+BT /F1 10.5 Tf 48.00 584.00 Td (This layer breaks the summary into the major drivers behind it. It usually answers: what) Tj ET
+BT /F1 10.5 Tf 48.00 570.00 Td (parts of the business are pushing the current verdict?) Tj ET
+BT /F1 10.5 Tf 48.00 550.00 Td (Use this layer when you want to know what is driving the score.) Tj ET
+BT /F2 12 Tf 48.00 520.00 Td (Layer 3 - Interpretation Rail) Tj ET
+BT /F1 10.5 Tf 48.00 501.00 Td (This is where the product explains the meaning of the evidence in words. It gives context,) Tj ET
+BT /F1 10.5 Tf 48.00 487.00 Td (interpretation, and an action-oriented reading instead of leaving the user alone with) Tj ET
+BT /F1 10.5 Tf 48.00 473.00 Td (charts.) Tj ET
+BT /F1 10.5 Tf 48.00 453.00 Td (Use this layer when you want the explanation, not just the metric.) Tj ET
+BT /F2 12 Tf 48.00 423.00 Td (Layer 4 - Strategic Simulation And Forward Intelligence) Tj ET
+BT /F1 10.5 Tf 48.00 404.00 Td (This layer connects the current picture to future action. It usually points toward scenario) Tj ET
+BT /F1 10.5 Tf 48.00 390.00 Td (ranking, shock simulation, forecast envelopes, or recommended pathways.) Tj ET
+BT /F1 10.5 Tf 48.00 370.00 Td (Use this layer when you want to move from analysis into decision-making.) Tj ET
+BT /F1 9 Tf 515 28 Td (13) Tj ET
+endstream
+endobj
+16 0 obj
+<< /Length 4090 >>
+stream
+BT /F2 16 Tf 48.00 772.00 Td (11. Scores, Metrics, And What They Mean) Tj ET
+BT /F1 10.5 Tf 48.00 744.00 Td (Resilytics has many numbers, but they are not all the same. Some numbers are overall) Tj ET
+BT /F1 10.5 Tf 48.00 730.00 Td (business health numbers. Some numbers are data quality numbers. Some numbers are alert) Tj ET
+BT /F1 10.5 Tf 48.00 716.00 Td (numbers. The easiest way to read the product is to ask: Is this number measuring business) Tj ET
+BT /F1 10.5 Tf 48.00 702.00 Td (strength, data trust, or future risk?) Tj ET
+BT /F1 9.5 Tf 52.00 682.00 Td (Metric | What it means in simple words | How to use it) Tj ET
+BT /F1 9.5 Tf 52.00 666.00 Td (RDI Score | Overall Revenue Durability Index. Tells how strong and durable revenue looks. | Use as) Tj ET
+BT /F1 9.5 Tf 52.00 654.00 Td (the headline business resilience score.) Tj ET
+BT /F1 9.5 Tf 52.00 638.00 Td (Growth | How well the business is increasing revenue over time. | Read with stability so you know) Tj ET
+BT /F1 9.5 Tf 52.00 626.00 Td (whether growth is strong and reliable.) Tj ET
+BT /F1 9.5 Tf 52.00 610.00 Td (Stability | How smooth or volatile revenue is. | Lower volatility usually means better durability.) Tj ET
+BT /F1 9.5 Tf 52.00 594.00 Td (Concentration Risk | How dependent the business is on a small number of customers, products, or) Tj ET
+BT /F1 9.5 Tf 52.00 582.00 Td (regions. | High concentration means the business can be hit hard by one loss.) Tj ET
+BT /F1 9.5 Tf 52.00 566.00 Td (Geo / Operational Score | How diversified and operationally healthy the business looks. | Use to) Tj ET
+BT /F1 9.5 Tf 52.00 554.00 Td (understand structural strength beyond just revenue growth.) Tj ET
+BT /F1 9.5 Tf 52.00 538.00 Td (Drift | How much current incoming data is moving away from the expected historical pattern. | High) Tj ET
+BT /F1 9.5 Tf 52.00 526.00 Td (drift means the model should be reviewed carefully.) Tj ET
+BT /F1 9.5 Tf 52.00 510.00 Td (Downside Probability | Chance of falling into a worse business outcome in forecast or simulation. |) Tj ET
+BT /F1 9.5 Tf 52.00 498.00 Td (Use for planning, risk mitigation, and decision ranking.) Tj ET
+BT /F1 9.5 Tf 52.00 482.00 Td (Trust Status | Whether the uploaded dataset looks healthy enough for reliable modeling. | Check this) Tj ET
+BT /F1 9.5 Tf 52.00 470.00 Td (before making major decisions from the numbers.) Tj ET
+BT /F2 16 Tf 48.00 438.00 Td (12. What RDI Really Means) Tj ET
+BT /F1 10.5 Tf 48.00 410.00 Td (RDI means Revenue Durability Index . This is the main business resilience score in) Tj ET
+BT /F1 10.5 Tf 48.00 396.00 Td (Resilytics.) Tj ET
+BT /F1 10.5 Tf 48.00 376.00 Td (In simple language, RDI answers this question: How strong, stable, and dependable is this) Tj ET
+BT /F1 10.5 Tf 48.00 362.00 Td (company's revenue?) Tj ET
+BT /F2 12 Tf 48.00 332.00 Td (If RDI is higher) Tj ET
+BT /F1 10.5 Tf 54.00 313.00 Td (- Revenue is more durable) Tj ET
+BT /F1 10.5 Tf 54.00 297.00 Td (- Business performance is more stable) Tj ET
+BT /F1 10.5 Tf 54.00 281.00 Td (- Concentration problems are lower) Tj ET
+BT /F1 10.5 Tf 54.00 265.00 Td (- Leadership can make decisions with more confidence) Tj ET
+BT /F2 12 Tf 48.00 239.00 Td (If RDI is lower) Tj ET
+BT /F1 10.5 Tf 54.00 220.00 Td (- Revenue may be fragile) Tj ET
+BT /F1 10.5 Tf 54.00 204.00 Td (- The company may depend too much on one customer, one product, or one region) Tj ET
+BT /F1 10.5 Tf 54.00 188.00 Td (- Instability or operational weakness may be rising) Tj ET
+BT /F1 10.5 Tf 54.00 172.00 Td (- The business may be more exposed during a shock event) Tj ET
+BT /F2 12 Tf 48.00 146.00 Td (How Resilytics builds RDI) Tj ET
+BT /F1 10.5 Tf 48.00 127.00 Td (The platform combines multiple components such as growth quality, revenue stability,) Tj ET
+BT /F1 10.5 Tf 48.00 113.00 Td (concentration risk, geographic balance, and operational signals. This means RDI is not one) Tj ET
+BT /F1 10.5 Tf 48.00 99.00 Td (raw sales number. It is a combined strength score.) Tj ET
+BT /F1 9.5 Tf 52.00 79.00 Td (RDI range | Simple meaning | What leaders should do) Tj ET
+BT /F1 9 Tf 515 28 Td (14) Tj ET
+endstream
+endobj
+17 0 obj
+<< /Length 3037 >>
+stream
+BT /F1 9.5 Tf 52.00 788.00 Td (75 to 100 | Very strong durability | Protect the strengths and test growth opportunities) Tj ET
+BT /F1 9.5 Tf 52.00 772.00 Td (55 to 74 | Good, but some risk is visible | Watch the main drivers and reduce exposure early) Tj ET
+BT /F1 9.5 Tf 52.00 756.00 Td (35 to 54 | Guarded or weak zone | Focus on concentration, drift, and margin pressure) Tj ET
+BT /F1 9.5 Tf 52.00 740.00 Td (0 to 34 | Fragile or unstable revenue picture | Treat as urgent and investigate root causes) Tj ET
+BT /F1 9.5 Tf 52.00 728.00 Td (immediately) Tj ET
+BT /F1 10.5 Tf 48.00 712.00 Td (Important: some screens may use slightly different words such as High Risk , Elevated ,) Tj ET
+BT /F1 10.5 Tf 48.00 698.00 Td (Guarded , or Critical . This is a presentation difference between modules. The best reading) Tj ET
+BT /F1 10.5 Tf 48.00 684.00 Td (method is: first read the score, then read the reason, then read the label.) Tj ET
+BT /F2 16 Tf 48.00 648.00 Td (13. What Critical, High, Warning, Healthy, And Stale Mean) Tj ET
+BT /F1 10.5 Tf 48.00 620.00 Td (Resilytics uses status words in many places. Some of these status words refer to business) Tj ET
+BT /F1 10.5 Tf 48.00 606.00 Td (risk. Some refer to dataset quality. Some refer to platform freshness.) Tj ET
+BT /F1 9.5 Tf 52.00 586.00 Td (Word | Meaning in simple language | Where you may see it) Tj ET
+BT /F1 9.5 Tf 52.00 570.00 Td (Critical | Something needs urgent attention. The risk is severe, or the data quality problem is) Tj ET
+BT /F1 9.5 Tf 52.00 558.00 Td (serious. | Alerts, executive severity, drift, trust problems) Tj ET
+BT /F1 9.5 Tf 52.00 542.00 Td (High | The risk is already meaningful and should not be ignored. | Risk classes and business) Tj ET
+BT /F1 9.5 Tf 52.00 530.00 Td (interpretation) Tj ET
+BT /F1 9.5 Tf 52.00 514.00 Td (Warning | Not yet a crisis, but a sign that attention is needed. | Alerts, thresholds,) Tj ET
+BT /F1 9.5 Tf 52.00 502.00 Td (concentration, downside signals) Tj ET
+BT /F1 9.5 Tf 52.00 486.00 Td (Healthy | The uploaded dataset looks good enough for normal analysis. | Dataset Versions and trust) Tj ET
+BT /F1 9.5 Tf 52.00 474.00 Td (status) Tj ET
+BT /F1 9.5 Tf 52.00 458.00 Td (Stale | The data is old and may no longer reflect the current business. | Data readiness and tenant) Tj ET
+BT /F1 9.5 Tf 52.00 446.00 Td (data state) Tj ET
+BT /F2 12 Tf 48.00 420.00 Td (When data trust is critical) Tj ET
+BT /F1 10.5 Tf 48.00 401.00 Td (This usually means the upload had major mapping problems, too many rejected rows, or almost) Tj ET
+BT /F1 10.5 Tf 48.00 387.00 Td (no usable modeled rows. In that case, fix the data before trusting the business) Tj ET
+BT /F1 10.5 Tf 48.00 373.00 Td (conclusions.) Tj ET
+BT /F2 12 Tf 48.00 343.00 Td (When business risk is critical) Tj ET
+BT /F1 10.5 Tf 48.00 324.00 Td (This usually means the resilience picture is weak, the downside probability is dangerous,) Tj ET
+BT /F1 10.5 Tf 48.00 310.00 Td (or the business has a major concentration or drift issue.) Tj ET
+BT /F1 9 Tf 515 28 Td (15) Tj ET
+endstream
+endobj
+18 0 obj
+<< /Length 3911 >>
+stream
+BT /F2 16 Tf 48.00 772.00 Td (14. Data States And What To Do Next) Tj ET
+BT /F1 10.5 Tf 48.00 744.00 Td (The platform tracks whether a workspace is ready for analysis. This is important because) Tj ET
+BT /F1 10.5 Tf 48.00 730.00 Td (not every workspace is equally ready on day one.) Tj ET
+BT /F1 9.5 Tf 52.00 710.00 Td (Data state | What it means | What the team should do) Tj ET
+BT /F1 9.5 Tf 52.00 694.00 Td (No Data | No usable uploaded business data is available yet. | Admin uploads the first dataset.) Tj ET
+BT /F1 9.5 Tf 52.00 678.00 Td (Insufficient Data | Some data exists, but not enough for reliable executive intelligence. | Upload) Tj ET
+BT /F1 9.5 Tf 52.00 666.00 Td (more days of sales activity and confirm mappings.) Tj ET
+BT /F1 9.5 Tf 52.00 650.00 Td (Sample Data | The workspace is running on demo or placeholder data. | Replace with real company data) Tj ET
+BT /F1 9.5 Tf 52.00 638.00 Td (for actual decisions.) Tj ET
+BT /F1 9.5 Tf 52.00 622.00 Td (Live Data | The system has enough recent business data for analysis. | Use executive, analyst, and) Tj ET
+BT /F1 9.5 Tf 52.00 610.00 Td (simulation workflows normally.) Tj ET
+BT /F1 9.5 Tf 52.00 594.00 Td (Stale Data | The data is too old and may not represent current reality. | Upload a fresh dataset) Tj ET
+BT /F1 9.5 Tf 52.00 582.00 Td (before presenting conclusions.) Tj ET
+BT /F1 10.5 Tf 48.00 566.00 Td (In practice, executive features work best when the workspace has a useful history of daily) Tj ET
+BT /F1 10.5 Tf 48.00 552.00 Td (revenue and at least one KPI snapshot. More complete and more recent data gives better) Tj ET
+BT /F1 10.5 Tf 48.00 538.00 Td (results.) Tj ET
+BT /F2 16 Tf 48.00 502.00 Td (15. Example End-To-End Journey Using Sales Data) Tj ET
+BT /F1 10.5 Tf 48.00 474.00 Td (This section shows a simple example from start to finish. Imagine a company uploads sales) Tj ET
+BT /F1 10.5 Tf 48.00 460.00 Td (data with columns like date, product, quantity, price, sales, margin, city, and customer.) Tj ET
+BT /F1 9.5 Tf 52.00 440.00 Td (Stage | What happens | Who mainly uses it) Tj ET
+BT /F1 9.5 Tf 52.00 424.00 Td (1. Upload | Admin uploads the sales file and confirms the field mapping. | Admin) Tj ET
+BT /F1 9.5 Tf 52.00 408.00 Td (2. Validation | System checks which rows are usable, which rows failed, and whether trust is) Tj ET
+BT /F1 9.5 Tf 52.00 396.00 Td (healthy. | Admin and Analyst) Tj ET
+BT /F1 9.5 Tf 52.00 380.00 Td (3. Snapshot creation | The platform creates KPI and resilience snapshots from the uploaded data. |) Tj ET
+BT /F1 9.5 Tf 52.00 368.00 Td (System) Tj ET
+BT /F1 9.5 Tf 52.00 352.00 Td (4. Analysis | Analyst reviews drift, trends, risk drivers, and the quality of the business signals.) Tj ET
+BT /F1 9.5 Tf 52.00 340.00 Td (| Analyst) Tj ET
+BT /F1 9.5 Tf 52.00 324.00 Td (5. Executive view | Executive reads the high-level business health story and the main risks. |) Tj ET
+BT /F1 9.5 Tf 52.00 312.00 Td (Executive) Tj ET
+BT /F1 9.5 Tf 52.00 296.00 Td (6. Shock test | Executive or analyst tests a downside event such as 20% revenue decline. | Executive) Tj ET
+BT /F1 9.5 Tf 52.00 284.00 Td (and Analyst) Tj ET
+BT /F1 9.5 Tf 52.00 268.00 Td (7. Strategy choice | Decision Scenarios ranks the best response options. | Executive) Tj ET
+BT /F1 9.5 Tf 52.00 252.00 Td (8. Reporting | The team shares the summary in reports or governance discussions. | All roles) Tj ET
+BT /F2 12 Tf 48.00 226.00 Td (Admin outcome) Tj ET
+BT /F1 10.5 Tf 48.00 207.00 Td (The platform is loaded with clean data and ready for use.) Tj ET
+BT /F2 12 Tf 48.00 177.00 Td (Analyst outcome) Tj ET
+BT /F1 10.5 Tf 48.00 158.00 Td (The analyst understands what is driving performance and where the weak points are.) Tj ET
+BT /F2 12 Tf 48.00 128.00 Td (Executive outcome) Tj ET
+BT /F1 10.5 Tf 48.00 109.00 Td (The executive sees the current resilience level and what action to take next.) Tj ET
+BT /F1 9 Tf 515 28 Td (16) Tj ET
+endstream
+endobj
+19 0 obj
+<< /Length 1486 >>
+stream
+BT /F2 16 Tf 48.00 772.00 Td (16. Troubleshooting Guide) Tj ET
+BT /F1 10.5 Tf 48.00 744.00 Td (If something does not look right, use this simple checklist.) Tj ET
+BT /F1 9.5 Tf 52.00 724.00 Td (Problem | Likely reason | What to do) Tj ET
+BT /F1 9.5 Tf 52.00 708.00 Td (No executive dashboard numbers | Not enough usable data yet | Upload more recent daily sales data) Tj ET
+BT /F1 9.5 Tf 52.00 696.00 Td (and confirm snapshots exist.) Tj ET
+BT /F1 9.5 Tf 52.00 680.00 Td (Dataset shows critical trust | Bad mapping, high rejection, or zero modeled rows | Review upload) Tj ET
+BT /F1 9.5 Tf 52.00 668.00 Td (format and fix columns or values.) Tj ET
+BT /F1 9.5 Tf 52.00 652.00 Td (Scores changed suddenly | Fresh data introduced a new pattern or drift | Check drift, risk drivers,) Tj ET
+BT /F1 9.5 Tf 52.00 640.00 Td (and recent upload changes.) Tj ET
+BT /F1 9.5 Tf 52.00 624.00 Td (Simulation feels severe | Shock percentage or concentration exposure is high | Run a smaller shock) Tj ET
+BT /F1 9.5 Tf 52.00 612.00 Td (and compare the result.) Tj ET
+BT /F1 9.5 Tf 52.00 596.00 Td (Data is stale | Latest upload is too old | Upload a new file before using the dashboard for) Tj ET
+BT /F1 9.5 Tf 52.00 584.00 Td (decisions.) Tj ET
+BT /F1 9.5 Tf 52.00 568.00 Td (Different screens use different labels | Modules present risk classes in different ways | Read the) Tj ET
+BT /F1 9.5 Tf 52.00 556.00 Td (score, explanation, and driver evidence together.) Tj ET
+BT /F1 9 Tf 515 28 Td (17) Tj ET
+endstream
+endobj
+20 0 obj
+<< /Length 1232 >>
+stream
+BT /F2 16 Tf 48.00 772.00 Td (17. Final Takeaway) Tj ET
+BT /F1 10.5 Tf 48.00 744.00 Td (Resilytics is a business resilience platform. It starts with uploaded company data, turns) Tj ET
+BT /F1 10.5 Tf 48.00 730.00 Td (that data into trusted analytical signals, and then helps leaders understand business) Tj ET
+BT /F1 10.5 Tf 48.00 716.00 Td (health, risk drivers, and decision options.) Tj ET
+BT /F1 10.5 Tf 48.00 696.00 Td (The easiest way to remember the product is this:) Tj ET
+BT /F2 12 Tf 48.00 666.00 Td (Admin) Tj ET
+BT /F1 10.5 Tf 48.00 647.00 Td (Prepares the system, uploads data, and keeps the platform reliable.) Tj ET
+BT /F2 12 Tf 48.00 617.00 Td (Analyst) Tj ET
+BT /F1 10.5 Tf 48.00 598.00 Td (Investigates what the numbers mean and explains the drivers behind the business story.) Tj ET
+BT /F2 12 Tf 48.00 568.00 Td (Executive) Tj ET
+BT /F1 10.5 Tf 48.00 549.00 Td (Uses the final insights to decide what to protect, fix, or change.) Tj ET
+BT /F1 10.5 Tf 48.00 529.00 Td (If the team follows this order upload, validate, analyze, simulate, decide the platform) Tj ET
+BT /F1 10.5 Tf 48.00 515.00 Td (becomes much easier to use. That is the full Resilytics journey from 0 to 100.) Tj ET
+BT /F1 9 Tf 515 28 Td (18) Tj ET
+endstream
+endobj
+21 0 obj
+<< /Type /Page /Parent 39 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 3 0 R >>
+endobj
+22 0 obj
+<< /Type /Page /Parent 39 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 4 0 R >>
+endobj
+23 0 obj
+<< /Type /Page /Parent 39 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 5 0 R >>
+endobj
+24 0 obj
+<< /Type /Page /Parent 39 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 6 0 R >>
+endobj
+25 0 obj
+<< /Type /Page /Parent 39 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 7 0 R >>
+endobj
+26 0 obj
+<< /Type /Page /Parent 39 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 8 0 R >>
+endobj
+27 0 obj
+<< /Type /Page /Parent 39 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 9 0 R >>
+endobj
+28 0 obj
+<< /Type /Page /Parent 39 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 10 0 R >>
+endobj
+29 0 obj
+<< /Type /Page /Parent 39 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 11 0 R >>
+endobj
+30 0 obj
+<< /Type /Page /Parent 39 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 12 0 R >>
+endobj
+31 0 obj
+<< /Type /Page /Parent 39 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 13 0 R >>
+endobj
+32 0 obj
+<< /Type /Page /Parent 39 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 14 0 R >>
+endobj
+33 0 obj
+<< /Type /Page /Parent 39 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 15 0 R >>
+endobj
+34 0 obj
+<< /Type /Page /Parent 39 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 16 0 R >>
+endobj
+35 0 obj
+<< /Type /Page /Parent 39 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 17 0 R >>
+endobj
+36 0 obj
+<< /Type /Page /Parent 39 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 18 0 R >>
+endobj
+37 0 obj
+<< /Type /Page /Parent 39 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 19 0 R >>
+endobj
+38 0 obj
+<< /Type /Page /Parent 39 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 20 0 R >>
+endobj
+39 0 obj
+<< /Type /Pages /Kids [21 0 R 22 0 R 23 0 R 24 0 R 25 0 R 26 0 R 27 0 R 28 0 R 29 0 R 30 0 R 31 0 R 32 0 R 33 0 R 34 0 R 35 0 R 36 0 R 37 0 R 38 0 R] /Count 18 >>
+endobj
+40 0 obj
+<< /Type /Catalog /Pages 39 0 R >>
+endobj
+xref
+0 41
+0000000000 65535 f 
+0000000009 00000 n 
+0000000079 00000 n 
+0000000154 00000 n 
+0000003209 00000 n 
+0000003784 00000 n 
+0000007009 00000 n 
+0000008238 00000 n 
+0000011662 00000 n 
+0000012852 00000 n 
+0000016057 00000 n 
+0000019460 00000 n 
+0000019848 00000 n 
+0000022931 00000 n 
+0000025367 00000 n 
+0000028830 00000 n 
+0000031022 00000 n 
+0000035165 00000 n 
+0000038255 00000 n 
+0000042219 00000 n 
+0000043758 00000 n 
+0000045043 00000 n 
+0000045181 00000 n 
+0000045319 00000 n 
+0000045457 00000 n 
+0000045595 00000 n 
+0000045733 00000 n 
+0000045871 00000 n 
+0000046009 00000 n 
+0000046148 00000 n 
+0000046287 00000 n 
+0000046426 00000 n 
+0000046565 00000 n 
+0000046704 00000 n 
+0000046843 00000 n 
+0000046982 00000 n 
+0000047121 00000 n 
+0000047260 00000 n 
+0000047399 00000 n 
+0000047538 00000 n 
+0000047717 00000 n 
+trailer
+<< /Size 41 /Root 40 0 R >>
+startxref
+47768
+%%EOF

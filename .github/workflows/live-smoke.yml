@@ -1,0 +1,157 @@
+name: live-smoke
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+jobs:
+  live-stack-smoke:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: aibi_user
+          POSTGRES_PASSWORD: aibi_password
+          POSTGRES_DB: aibi_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U aibi_user -d aibi_db"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DB_USER: aibi_user
+      DB_PASSWORD: aibi_password
+      DB_NAME: aibi_db
+      DB_HOST_DOCKER: localhost
+      DB_HOST_LOCAL: localhost
+      DB_PORT: "5432"
+      REDIS_URL: redis://localhost:6379/0
+      JWT_SECRET_KEY: ci_jwt_secret_key_change_me
+      INTERNAL_API_KEY: ci_internal_api_key_change_me
+      SECRET_ENCRYPTION_KEY: ci_secret_encryption_key_change_me_123456
+      APP_ENCRYPTION_KEY: ci_secret_encryption_key_change_me_123456
+      CORS_ALLOW_ORIGINS: http://127.0.0.1:4173,http://localhost:4173,http://127.0.0.1:5173,http://localhost:5173
+      DEMO_MODE: "true"
+      DEMO_USER_EMAIL: admin@aibi.local
+      VITE_DEMO_MODE: "true"
+      VITE_API_BASE_URL: http://127.0.0.1:8000
+      PLAYWRIGHT_BASE_URL: http://127.0.0.1:4173
+      CI: "true"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install backend dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Install Playwright browser
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+
+      - name: Apply database migrations
+        working-directory: backend
+        run: python -m app.migrations.cli migrate
+
+      - name: Bootstrap demo admin
+        working-directory: backend
+        run: python scripts/bootstrap_admin.py --company "AIBI Demo" --email admin@aibi.local --password Admin@123456 --reset-password
+
+      - name: Resolve demo company id
+        id: demo_company
+        working-directory: backend
+        run: |
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          from app.database import SessionLocal
+          from app.models.company import Company
+
+          db = SessionLocal()
+          try:
+              company = db.query(Company).filter(Company.name == "AIBI Demo").first()
+              if company is None:
+                  raise SystemExit("Demo company not found.")
+              print(f"company_id={company.id}")
+          finally:
+              db.close()
+          PY
+
+      - name: Seed live sales tenant
+        working-directory: backend
+        run: python scripts/demo_state.py prepare-demo-state --company-id "${{ steps.demo_company.outputs.company_id }}" --preset live-data --file ../.dev/qa-fixtures/fresh_sales.csv --yes
+
+      - name: Start backend API
+        working-directory: backend
+        run: nohup python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 > ../backend.log 2>&1 &
+
+      - name: Start worker
+        working-directory: backend
+        run: nohup python -m app.workers.run_worker > ../worker.log 2>&1 &
+
+      - name: Build frontend
+        working-directory: frontend
+        run: npm run build
+
+      - name: Start frontend preview
+        working-directory: frontend
+        run: nohup npm run preview -- --host 127.0.0.1 --port 4173 > ../frontend-preview.log 2>&1 &
+
+      - name: Wait for live stack readiness
+        run: |
+          for attempt in {1..45}; do
+            if curl --silent --fail http://127.0.0.1:8000/health/ready > /dev/null && curl --silent --fail http://127.0.0.1:4173 > /dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Live stack did not become ready in time." >&2
+          exit 1
+
+      - name: Run live smoke suite
+        working-directory: frontend
+        run: npm run test:e2e:live
+
+      - name: Upload live smoke artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-smoke-artifacts
+          path: |
+            backend.log
+            worker.log
+            frontend-preview.log
+            frontend/playwright-report
+            frontend/test-results
+          if-no-files-found: ignore

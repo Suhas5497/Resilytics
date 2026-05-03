@@ -1,0 +1,334 @@
+{
+  "suite_name": "resilytics_premium_copilot_contract_map",
+  "version": 1,
+  "description": "Contract map for the premium copilot benchmark. Each contract defines the intended answer shape, required behaviors, and the benchmark questions that enforce it.",
+  "contracts": [
+    {
+      "id": "risk_diagnosis",
+      "intent_families": ["diagnosis", "causal_diagnosis"],
+      "required_sections": ["Key Finding", "Why it matters", "What to do now", "What to monitor", "Expected outcome"],
+      "required_behaviors": [
+        "answer the active diagnosis question directly",
+        "use deterministic tenant evidence",
+        "explain the causal chain from driver to business impact",
+        "recommend a real action instead of navigation"
+      ],
+      "forbidden_behaviors": [
+        "forecast caveat leakage when forecast is not the question",
+        "UI navigation as the main answer",
+        "metric-label-only explanation"
+      ],
+      "benchmark_case_ids": [
+        "revenue_resilience_now",
+        "sku_dependency_why",
+        "business_fragility_plain_english",
+        "downside_amplifier_now"
+      ],
+      "fix_priority": 1
+    },
+    {
+      "id": "single_decision",
+      "intent_families": ["decision"],
+      "required_sections": ["Key Finding", "Recommended Decision", "Why now", "Expected outcome"],
+      "required_behaviors": [
+        "name one decision",
+        "justify why it is the highest-priority move",
+        "avoid fallback navigation"
+      ],
+      "forbidden_behaviors": [
+        "multiple competing recommendations",
+        "dashboard summary with no single answer"
+      ],
+      "benchmark_case_ids": [
+        "single_decision_now",
+        "one_thing_this_quarter"
+      ],
+      "fix_priority": 2
+    },
+    {
+      "id": "named_strategy_execution",
+      "intent_families": ["strategy_execution"],
+      "required_sections": ["Key Finding", "Why this strategy", "What to do now", "What to monitor", "Expected outcome"],
+      "required_behaviors": [
+        "respect the named strategy in the user question",
+        "avoid stale recommendation bleed",
+        "convert strategy into owned actions and measurable targets"
+      ],
+      "forbidden_behaviors": [
+        "substituting a different strategy",
+        "generic diagnosis answer"
+      ],
+      "benchmark_case_ids": [
+        "execute_concentration_program",
+        "next_30_days_concentration"
+      ],
+      "fix_priority": 3
+    },
+    {
+      "id": "execution_plan",
+      "intent_families": ["execution"],
+      "required_sections": ["Key Finding", "What to do now", "What to monitor", "Expected outcome"],
+      "required_behaviors": [
+        "translate the current strategy into near-term owned actions",
+        "keep the answer time-bounded and execution-ready"
+      ],
+      "forbidden_behaviors": [
+        "generic recommendation restatement with no execution detail"
+      ],
+      "benchmark_case_ids": [
+        "next_30_days_concentration"
+      ],
+      "fix_priority": 4
+    },
+    {
+      "id": "strategy_comparison",
+      "intent_families": ["comparison"],
+      "required_sections": ["Key Finding", "Tradeoff summary", "Recommended Decision"],
+      "required_behaviors": [
+        "identify balanced, safest, and highest-upside options where relevant",
+        "state tradeoffs in business terms"
+      ],
+      "forbidden_behaviors": [
+        "collapsing comparison into a single recommendation with no tradeoff logic"
+      ],
+      "benchmark_case_ids": [
+        "compare_top_3_strategies",
+        "best_balance_growth_resilience",
+        "named_strategy_compare_alternative"
+      ],
+      "fix_priority": 6
+    },
+    {
+      "id": "weekly_monitoring",
+      "intent_families": ["monitoring"],
+      "required_sections": ["Key Finding", "What to monitor"],
+      "required_behaviors": [
+        "return weekly KPIs and guardrails",
+        "tie metrics to the lead strategy"
+      ],
+      "forbidden_behaviors": [
+        "repeating the recommendation instead of monitoring guidance"
+      ],
+      "benchmark_case_ids": [
+        "weekly_monitoring_lead_strategy"
+      ],
+      "fix_priority": 7
+    },
+    {
+      "id": "forecast_outlook",
+      "intent_families": ["forecast"],
+      "required_sections": ["Outlook", "Confidence", "Main risk", "Decision implication", "What to watch"],
+      "required_behaviors": [
+        "provide usable revenue outlook",
+        "preserve calibration honesty",
+        "keep executive tone"
+      ],
+      "forbidden_behaviors": [
+        "calibration jargon dump with no planning implication",
+        "downside probability claims when the gate has not passed"
+      ],
+      "benchmark_case_ids": [
+        "revenue_outlook_90_days"
+      ],
+      "fix_priority": 4
+    },
+    {
+      "id": "forecast_trust",
+      "intent_families": ["forecast_decision", "forecast_diagnosis"],
+      "required_sections": ["Key Finding", "Why", "Recommended Decision"],
+      "required_behaviors": [
+        "answer yes/no or clearly equivalent trust guidance",
+        "explain why the forecast is or is not safe to act on"
+      ],
+      "forbidden_behaviors": [
+        "restating the forecast outlook without answering the trust question"
+      ],
+      "benchmark_case_ids": [
+        "trust_forecast_to_act",
+        "biggest_risk_next_quarter"
+      ],
+      "fix_priority": 5
+    },
+    {
+      "id": "forecast_risk_diagnosis",
+      "intent_families": ["forecast_diagnosis"],
+      "required_sections": ["Key Finding", "Why", "Business impact"],
+      "required_behaviors": [
+        "answer the forward-looking risk question directly",
+        "separate forecast-risk reasoning from generic next-step guidance"
+      ],
+      "forbidden_behaviors": [
+        "next-step contract hijacking the question",
+        "strategy substitution"
+      ],
+      "benchmark_case_ids": [
+        "biggest_risk_next_quarter"
+      ],
+      "fix_priority": 5
+    },
+    {
+      "id": "executive_plain_english",
+      "intent_families": ["executive_translation", "executive_summary"],
+      "required_sections": ["Brief narrative"],
+      "required_behaviors": [
+        "use plain executive language",
+        "compress the problem into a business explanation"
+      ],
+      "forbidden_behaviors": [
+        "raw system language",
+        "metric-only explanation"
+      ],
+      "benchmark_case_ids": [
+        "business_fragility_plain_english",
+        "board_summary_five_lines"
+      ],
+      "fix_priority": 8
+    },
+    {
+      "id": "executive_board_brief",
+      "intent_families": ["executive_summary"],
+      "required_sections": ["5-line board summary"],
+      "required_behaviors": [
+        "compress the decision into a board-ready short brief",
+        "keep the summary decision-led"
+      ],
+      "forbidden_behaviors": [
+        "long-form dashboard output"
+      ],
+      "benchmark_case_ids": [
+        "board_summary_five_lines"
+      ],
+      "fix_priority": 9
+    },
+    {
+      "id": "executive_ceo_brief",
+      "intent_families": ["executive_summary"],
+      "required_sections": ["One paragraph"],
+      "required_behaviors": [
+        "return exactly the requested communication shape",
+        "keep it decision-led and concise"
+      ],
+      "forbidden_behaviors": [
+        "chart or table output when a paragraph was requested",
+        "artifact substitution"
+      ],
+      "benchmark_case_ids": [
+        "ceo_one_paragraph"
+      ],
+      "fix_priority": 10
+    },
+    {
+      "id": "artifact_report",
+      "intent_families": ["artifact"],
+      "required_sections": ["Manager Brief or equivalent"],
+      "required_behaviors": [
+        "create the requested report artifact",
+        "keep the report grounded in the current active question"
+      ],
+      "forbidden_behaviors": [
+        "stale context takeover"
+      ],
+      "benchmark_case_ids": [
+        "manager_report_current_problem"
+      ],
+      "fix_priority": 11
+    },
+    {
+      "id": "artifact_chart",
+      "intent_families": ["artifact"],
+      "required_sections": ["Graph-ready artifact"],
+      "required_behaviors": [
+        "render the requested chart using deterministic data",
+        "avoid switching to a different artifact family"
+      ],
+      "forbidden_behaviors": [
+        "strategy artifact substitution",
+        "report substitution"
+      ],
+      "benchmark_case_ids": [
+        "monthly_revenue_bar_chart"
+      ],
+      "fix_priority": 12
+    },
+    {
+      "id": "async_scenario",
+      "intent_families": ["scenario"],
+      "required_sections": ["Queued explanation or completed result summary"],
+      "required_behaviors": [
+        "stay question-specific while queued",
+        "turn completed result into mitigation guidance"
+      ],
+      "forbidden_behaviors": [
+        "generic async filler",
+        "dropping scenario context on completion"
+      ],
+      "benchmark_case_ids": [
+        "revenue_drop_15_async",
+        "mitigation_if_downside_happens"
+      ],
+      "fix_priority": 13
+    },
+    {
+      "id": "scenario_mitigation",
+      "intent_families": ["scenario"],
+      "required_sections": ["Key Finding", "Recommended Decision", "Expected outcome"],
+      "required_behaviors": [
+        "turn completed downside analysis into a mitigation answer",
+        "keep the mitigation tied to the scenario that was asked"
+      ],
+      "forbidden_behaviors": [
+        "queue-only answer after completion",
+        "generic strategy fallback"
+      ],
+      "benchmark_case_ids": [
+        "mitigation_if_downside_happens"
+      ],
+      "fix_priority": 13
+    }
+  ],
+  "fix_order": [
+    {
+      "phase": 1,
+      "name": "Intent Control",
+      "goal": "Stop stale context and follow-up mode from overriding fresh user intent.",
+      "targets": [
+        "single_decision",
+        "named_strategy_execution",
+        "forecast_trust"
+      ]
+    },
+    {
+      "phase": 2,
+      "name": "Contract Discipline",
+      "goal": "Ensure each supported question family uses the correct answer shape and does not fall back to generic executive blocks.",
+      "targets": [
+        "risk_diagnosis",
+        "forecast_outlook",
+        "strategy_comparison",
+        "weekly_monitoring"
+      ]
+    },
+    {
+      "phase": 3,
+      "name": "Evidence Alignment",
+      "goal": "Align actions, severity labels, and recommendations with deterministic tenant evidence.",
+      "targets": [
+        "risk_diagnosis",
+        "single_decision",
+        "named_strategy_execution",
+        "async_scenario"
+      ]
+    },
+    {
+      "phase": 4,
+      "name": "Executive Polish",
+      "goal": "Make the remaining executive-summary and artifact contracts feel premium without weakening truthfulness.",
+      "targets": [
+        "executive_plain_english",
+        "executive_ceo_brief",
+        "artifact_report",
+        "artifact_chart"
+      ]
+    }
+  ]
+}

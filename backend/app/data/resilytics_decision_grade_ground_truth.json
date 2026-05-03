@@ -1,0 +1,361 @@
+{
+  "dataset": {
+    "row_count": 1188,
+    "date_range": {
+      "start": "2025-07-01",
+      "end": "2026-03-31"
+    },
+    "null_ratio_percent": {
+      "ProductID": 2.61,
+      "CustomerSegment": 2.44,
+      "SalesRep": 4.12,
+      "ReturnFlag": 2.86
+    },
+    "columns": [
+      "OrderID",
+      "OrderDate",
+      "ProductID",
+      "ProductName",
+      "Category",
+      "CustomerID",
+      "CustomerSegment",
+      "Region",
+      "City",
+      "Units",
+      "UnitPrice",
+      "Discount Rate",
+      "Revenue_USD",
+      "Cost",
+      "Profit",
+      "Margin",
+      "Channel",
+      "SalesRep",
+      "ReturnFlag"
+    ]
+  },
+  "totals": {
+    "total_revenue": 13350527.14,
+    "total_profit": 8155116.13,
+    "profit_margin_percent": 61.08
+  },
+  "top_products_by_revenue": [
+    {
+      "product": "Resilytics Enterprise Suite",
+      "category": "Platform Suite",
+      "revenue": 10423218.54,
+      "profit": 6460508.04,
+      "units": 7804,
+      "revenue_share_percent": 78.07
+    },
+    {
+      "product": "Forecast Intelligence Cloud",
+      "category": "Forecasting",
+      "revenue": 1509450.82,
+      "profit": 929307.88,
+      "units": 1729,
+      "revenue_share_percent": 11.31
+    },
+    {
+      "product": "Scenario Planner Pro",
+      "category": "Scenario Planning",
+      "revenue": 724737.39,
+      "profit": 443879.39,
+      "units": 1032,
+      "revenue_share_percent": 5.43
+    }
+  ],
+  "top_product_revenue_share_percent": 78.07,
+  "revenue_by_region": [
+    {
+      "region": "South",
+      "revenue": 7793000.94,
+      "profit": 4885176.92,
+      "orders": 645,
+      "revenue_share_percent": 58.37,
+      "profit_margin_percent": 62.69
+    },
+    {
+      "region": "West",
+      "revenue": 3781743.31,
+      "profit": 2297838.96,
+      "orders": 295,
+      "revenue_share_percent": 28.33,
+      "profit_margin_percent": 60.76
+    },
+    {
+      "region": "North",
+      "revenue": 1188744.68,
+      "profit": 680415.55,
+      "orders": 147,
+      "revenue_share_percent": 8.9,
+      "profit_margin_percent": 57.24
+    },
+    {
+      "region": "East",
+      "revenue": 587038.21,
+      "profit": 291684.7,
+      "orders": 101,
+      "revenue_share_percent": 4.4,
+      "profit_margin_percent": 49.69
+    }
+  ],
+  "top_region": "South",
+  "worst_region": "East",
+  "customer_concentration": {
+    "customer_count": 117,
+    "top_10_percent_customer_count": 12,
+    "revenue_share_from_top_10_percent_customers": 71.14,
+    "top_5_customers": [
+      {
+        "customer_id": "CUST-1002",
+        "revenue": 1002968.15,
+        "profit": 632880.46,
+        "orders": 62,
+        "revenue_share_percent": 7.51
+      },
+      {
+        "customer_id": "CUST-1010",
+        "revenue": 979264.19,
+        "profit": 600935.8,
+        "orders": 49,
+        "revenue_share_percent": 7.34
+      },
+      {
+        "customer_id": "CUST-1003",
+        "revenue": 878559.21,
+        "profit": 568050.12,
+        "orders": 53,
+        "revenue_share_percent": 6.58
+      },
+      {
+        "customer_id": "CUST-1004",
+        "revenue": 847410.97,
+        "profit": 533222.79,
+        "orders": 49,
+        "revenue_share_percent": 6.35
+      },
+      {
+        "customer_id": "CUST-1005",
+        "revenue": 847075.08,
+        "profit": 536137.64,
+        "orders": 38,
+        "revenue_share_percent": 6.34
+      }
+    ]
+  },
+  "monthly_revenue_trend": [
+    {
+      "month": "2025-07",
+      "revenue": 1029162.39,
+      "profit": 635285.77,
+      "orders": 84,
+      "growth_percent": null
+    },
+    {
+      "month": "2025-08",
+      "revenue": 1280556.63,
+      "profit": 803338.02,
+      "orders": 108,
+      "growth_percent": 24.43
+    },
+    {
+      "month": "2025-09",
+      "revenue": 1159111.71,
+      "profit": 700667.09,
+      "orders": 112,
+      "growth_percent": -9.48
+    },
+    {
+      "month": "2025-10",
+      "revenue": 1562583.13,
+      "profit": 954678.93,
+      "orders": 143,
+      "growth_percent": 34.81
+    },
+    {
+      "month": "2025-11",
+      "revenue": 1628142.09,
+      "profit": 966397.07,
+      "orders": 147,
+      "growth_percent": 4.2
+    },
+    {
+      "month": "2025-12",
+      "revenue": 1397366.76,
+      "profit": 855997.12,
+      "orders": 119,
+      "growth_percent": -14.17
+    },
+    {
+      "month": "2026-01",
+      "revenue": 1602750.62,
+      "profit": 945421.6,
+      "orders": 164,
+      "growth_percent": 14.7
+    },
+    {
+      "month": "2026-02",
+      "revenue": 1720975.14,
+      "profit": 1058976.89,
+      "orders": 136,
+      "growth_percent": 7.38
+    },
+    {
+      "month": "2026-03",
+      "revenue": 1969878.67,
+      "profit": 1234353.64,
+      "orders": 175,
+      "growth_percent": 14.46
+    }
+  ],
+  "segment_profitability": [
+    {
+      "segment": "Corporate",
+      "revenue": 11428918.75,
+      "profit": 7151168.81,
+      "orders": 781,
+      "avg_discount_percent": 8.12,
+      "profit_margin_percent": 62.57
+    },
+    {
+      "segment": "SMB",
+      "revenue": 1333304.79,
+      "profit": 676517.0,
+      "orders": 319,
+      "avg_discount_percent": 14.89,
+      "profit_margin_percent": 50.74
+    },
+    {
+      "segment": "Retail",
+      "revenue": 153568.87,
+      "profit": 60964.85,
+      "orders": 59,
+      "avg_discount_percent": 20.85,
+      "profit_margin_percent": 39.7
+    }
+  ],
+  "growth_opportunity": {
+    "best_growth_category": {
+      "category": "Scenario Planning",
+      "early_3m_revenue": 145266.38,
+      "late_3m_revenue": 349046.57,
+      "growth_percent": 140.28
+    },
+    "best_growth_region": {
+      "region": "West",
+      "early_3m_revenue": 778840.89,
+      "late_3m_revenue": 1306729.43,
+      "growth_percent": 67.78
+    },
+    "category_growth_table": [
+      {
+        "category": "Scenario Planning",
+        "early_3m_revenue": 145266.38,
+        "late_3m_revenue": 349046.57,
+        "growth_percent": 140.28
+      },
+      {
+        "category": "Forecasting",
+        "early_3m_revenue": 295243.67,
+        "late_3m_revenue": 707315.19,
+        "growth_percent": 139.57
+      },
+      {
+        "category": "Reporting",
+        "early_3m_revenue": 15145.43,
+        "late_3m_revenue": 29730.57,
+        "growth_percent": 96.3
+      },
+      {
+        "category": "Services",
+        "early_3m_revenue": 21583.66,
+        "late_3m_revenue": 39891.3,
+        "growth_percent": 84.82
+      },
+      {
+        "category": "Risk Analytics",
+        "early_3m_revenue": 62811.35,
+        "late_3m_revenue": 108711.79,
+        "growth_percent": 73.08
+      },
+      {
+        "category": "Platform Suite",
+        "early_3m_revenue": 2862204.5,
+        "late_3m_revenue": 3982059.3,
+        "growth_percent": 39.13
+      },
+      {
+        "category": "SMB Suite",
+        "early_3m_revenue": 17715.08,
+        "late_3m_revenue": 24140.09,
+        "growth_percent": 36.27
+      },
+      {
+        "category": "Add-on",
+        "early_3m_revenue": 10786.69,
+        "late_3m_revenue": 12735.44,
+        "growth_percent": 18.07
+      },
+      {
+        "category": "Data Infrastructure",
+        "early_3m_revenue": 38073.97,
+        "late_3m_revenue": 33161.92,
+        "growth_percent": -12.9
+      },
+      {
+        "category": "Training",
+        "early_3m_revenue": 0.0,
+        "late_3m_revenue": 6812.26,
+        "growth_percent": null
+      }
+    ],
+    "region_growth_table": [
+      {
+        "region": "West",
+        "early_3m_revenue": 778840.89,
+        "late_3m_revenue": 1306729.43,
+        "growth_percent": 67.78
+      },
+      {
+        "region": "South",
+        "early_3m_revenue": 2048010.57,
+        "late_3m_revenue": 3398560.13,
+        "growth_percent": 65.94
+      },
+      {
+        "region": "East",
+        "early_3m_revenue": 194910.07,
+        "late_3m_revenue": 196744.96,
+        "growth_percent": 0.94
+      },
+      {
+        "region": "North",
+        "early_3m_revenue": 447069.2,
+        "late_3m_revenue": 391569.91,
+        "growth_percent": -12.41
+      }
+    ]
+  },
+  "key_risks": [
+    "SKU dependency risk: Resilytics Enterprise Suite contributes 78.07% of revenue, leaving the business exposed to a single-SKU shock.",
+    "Customer concentration risk: the top 10% of customers drive 71.14% of revenue.",
+    "Regional performance gap: East contributes only 4.4% of revenue with a 49.69% margin.",
+    "Margin pressure: SMB average discount is 14.89% with a 50.74% margin; Retail discount averages 20.85%."
+  ],
+  "recommended_actions": [
+    "Reduce dependence on Resilytics Enterprise Suite by bundling it with Forecast Intelligence Cloud and Scenario Planner Pro, targeting a top-product share below 45%.",
+    "Launch a focused recovery plan for East: discount cleanup, local channel mix review, and city-level pipeline development in its stronger urban pockets.",
+    "Protect the largest accounts immediately; 71.14% of revenue sits inside the top 10% customer cohort.",
+    "Reallocate GTM capacity toward West and Scenario Planning, which show the strongest late-period growth.",
+    "Add discount guardrails in SMB deals and require approval above 17.9%."
+  ],
+  "expected_resilytics_outputs": [
+    "KPI snapshot should show total revenue, total orders, total quantity, average order value, top product, and top city.",
+    "Monthly revenue trend should show nine monthly periods with stronger revenue in November, January, and March.",
+    "Top products concentration should show a high top-1 share driven by Resilytics Enterprise Suite.",
+    "Revenue by city should show Bengaluru, Mumbai, Delhi, and Hyderabad as the strongest city clusters.",
+    "Customer concentration should indicate that a small top-customer cohort drives a majority share of revenue.",
+    "Forecast should have enough daily history to produce a 90-day projection with calibration metadata.",
+    "Shock scenarios should be meaningful for revenue decline, customer churn, product demand collapse, price change, and cost increase."
+  ]
+}

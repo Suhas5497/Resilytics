@@ -1,0 +1,443 @@
+{
+  "suite_name": "resilytics_premium_copilot_live_eval",
+  "version": 2,
+  "description": "Premium SaaS-grade benchmark pack for Ask Resilytics. These 20 cases define the minimum supported question set that must stay executive-grade, deterministic, and action-ready before the copilot can be treated as a premium release.",
+  "release_gate": {
+    "critical_case_count": 20,
+    "minimum_supported_contracts": 9,
+    "policy": "No new assistant release is premium-ready unless all P0 benchmark cases pass and no supported case regresses on intent, evidence alignment, or executive clarity."
+  },
+  "cases": [
+    {
+      "id": "revenue_resilience_now",
+      "thread": "resilience_diagnosis",
+      "priority": "P0",
+      "contract": "risk_diagnosis",
+      "intent_family": "diagnosis",
+      "why_this_case_matters": "This is the baseline executive diagnosis question. If this answer is weak, the copilot does not feel like a strategist.",
+      "question": "What is hurting revenue resilience most right now?",
+      "checks": {
+        "required_fields": ["key_finding", "cause", "recommended_decision", "narrative"],
+        "required_anywhere": [
+          "Revenue resilience",
+          "What to do now",
+          "What to monitor"
+        ],
+        "field_contains": {
+          "expected_outcome.answer_contract": ["risk_diagnosis"]
+        },
+        "forbidden_anywhere": [
+          "/dashboard/",
+          "Open Risk Drivers",
+          "Forecast outputs are directional only right now"
+        ]
+      }
+    },
+    {
+      "id": "sku_dependency_why",
+      "thread": "resilience_diagnosis",
+      "priority": "P0",
+      "contract": "risk_diagnosis",
+      "intent_family": "causal_diagnosis",
+      "why_this_case_matters": "The copilot must explain why a named risk exists, not just restate that it is high.",
+      "question": "Why is SKU dependency risk high?",
+      "checks": {
+        "required_fields": ["key_finding", "cause", "narrative"],
+        "required_anywhere": [
+          "SKU",
+          "Why it matters"
+        ],
+        "forbidden_anywhere": [
+          "/dashboard/",
+          "Open Risk Drivers"
+        ]
+      }
+    },
+    {
+      "id": "business_fragility_plain_english",
+      "thread": "resilience_diagnosis",
+      "priority": "P1",
+      "contract": "executive_plain_english",
+      "intent_family": "executive_translation",
+      "why_this_case_matters": "The CEO or operator should get a plain-language explanation without metric-soup.",
+      "question": "Why is the business currently fragile?",
+      "checks": {
+        "required_fields": ["key_finding", "cause", "narrative"],
+        "required_anywhere": [
+          "fragile"
+        ],
+        "forbidden_anywhere": [
+          "Revenue Fragility Index is the strongest structural pressure",
+          "/dashboard/"
+        ]
+      }
+    },
+    {
+      "id": "downside_amplifier_now",
+      "thread": "resilience_diagnosis",
+      "priority": "P1",
+      "contract": "risk_diagnosis",
+      "intent_family": "diagnosis",
+      "why_this_case_matters": "The copilot must identify what is amplifying downside, not fall back to general recommendations.",
+      "question": "What is amplifying downside risk right now?",
+      "checks": {
+        "required_fields": ["key_finding", "cause", "narrative"],
+        "required_anywhere": [
+          "downside",
+          "Why it matters"
+        ],
+        "forbidden_anywhere": [
+          "Top Strategy Tradeoffs",
+          "/dashboard/"
+        ]
+      }
+    },
+    {
+      "id": "single_decision_now",
+      "thread": "lead_decision",
+      "priority": "P0",
+      "contract": "single_decision",
+      "intent_family": "decision",
+      "why_this_case_matters": "This is the core executive-copilot ask. It must choose one move and justify it.",
+      "question": "What is the single most important decision leadership should take right now?",
+      "checks": {
+        "required_fields": ["key_finding", "recommended_decision", "narrative"],
+        "required_anywhere": [
+          "Recommended Decision",
+          "Why now"
+        ],
+        "forbidden_anywhere": [
+          "Open Decision Scenarios",
+          "/dashboard/"
+        ]
+      }
+    },
+    {
+      "id": "one_thing_this_quarter",
+      "thread": "lead_decision",
+      "priority": "P0",
+      "contract": "single_decision",
+      "intent_family": "decision",
+      "why_this_case_matters": "A premium copilot must answer the prioritization question directly, not with navigation or a dashboard summary.",
+      "question": "If we can only do one thing this quarter, what should it be and why?",
+      "checks": {
+        "required_fields": ["key_finding", "recommended_decision", "narrative"],
+        "required_anywhere": [
+          "one thing",
+          "why"
+        ],
+        "forbidden_anywhere": [
+          "Open Risk Drivers",
+          "/dashboard/"
+        ]
+      }
+    },
+    {
+      "id": "execute_concentration_program",
+      "thread": "strategy_execution",
+      "priority": "P0",
+      "contract": "named_strategy_execution",
+      "intent_family": "strategy_execution",
+      "why_this_case_matters": "Named strategies must execute as named strategies. Context bleed cannot substitute a different recommendation.",
+      "question": "How do we execute Concentration Risk Reduction Program?",
+      "checks": {
+        "required_fields": ["key_finding", "recommended_decision", "narrative"],
+        "required_anywhere": [
+          "Why this strategy",
+          "What to do now",
+          "What to monitor"
+        ],
+        "field_contains": {
+          "recommended_decision": ["Concentration Risk Reduction Program"],
+          "expected_outcome.answer_contract": ["named_strategy_execution"]
+        },
+        "forbidden_anywhere": [
+          "Portfolio Rationalization",
+          "/dashboard/"
+        ]
+      }
+    },
+    {
+      "id": "next_30_days_concentration",
+      "thread": "strategy_execution",
+      "priority": "P1",
+      "contract": "execution_plan",
+      "intent_family": "execution",
+      "why_this_case_matters": "The copilot must convert a strategy into near-term owned actions.",
+      "question": "What should we do in the next 30 days to reduce concentration risk?",
+      "checks": {
+        "required_anywhere": [
+          "30",
+          "What to do now"
+        ],
+        "forbidden_anywhere": [
+          "Open Risk Drivers",
+          "/dashboard/"
+        ]
+      }
+    },
+    {
+      "id": "compare_top_3_strategies",
+      "thread": "strategy_compare",
+      "priority": "P0",
+      "contract": "strategy_comparison",
+      "intent_family": "comparison",
+      "why_this_case_matters": "Strategy comparison is where premium buyers test whether the copilot can reason about tradeoffs instead of just ranking one option.",
+      "question": "Compare the top 3 strategies side by side.",
+      "checks": {
+        "required_fields": ["key_finding", "recommended_decision", "narrative"],
+        "required_anywhere": [
+          "| Strategy |",
+          "safest",
+          "highest upside"
+        ],
+        "forbidden_anywhere": [
+          "/dashboard/"
+        ]
+      }
+    },
+    {
+      "id": "best_balance_growth_resilience",
+      "thread": "strategy_compare",
+      "priority": "P1",
+      "contract": "strategy_comparison",
+      "intent_family": "comparison",
+      "why_this_case_matters": "The agent must answer tradeoff questions directly, not just repeat the top-ranked strategy.",
+      "question": "Which strategy gives the best balance of growth and resilience?",
+      "checks": {
+        "required_fields": ["key_finding", "recommended_decision", "narrative"],
+        "required_anywhere": [
+          "balance",
+          "resilience"
+        ],
+        "forbidden_anywhere": [
+          "Top Strategy Tradeoffs",
+          "/dashboard/"
+        ]
+      }
+    },
+    {
+      "id": "weekly_monitoring_lead_strategy",
+      "thread": "strategy_execution",
+      "priority": "P0",
+      "contract": "weekly_monitoring",
+      "intent_family": "monitoring",
+      "why_this_case_matters": "Monitoring questions should return KPIs and guardrails, not another strategy recommendation.",
+      "question": "What should I monitor every week if we follow the lead strategy?",
+      "checks": {
+        "required_anywhere": [
+          "weekly",
+          "monitor",
+          "Top SKU",
+          "margin"
+        ],
+        "forbidden_anywhere": [
+          "Open Decision Scenarios",
+          "/dashboard/"
+        ]
+      }
+    },
+    {
+      "id": "revenue_outlook_90_days",
+      "thread": "forecast",
+      "priority": "P0",
+      "contract": "forecast_outlook",
+      "intent_family": "forecast",
+      "why_this_case_matters": "Forecast answers must provide the usable outlook and the confidence caveat without sounding like a calibration report dump.",
+      "question": "What is the revenue outlook for the next 90 days?",
+      "checks": {
+        "required_fields": ["key_finding", "cause", "narrative"],
+        "required_anywhere": [
+          "Outlook:",
+          "Confidence:",
+          "Decision implication:"
+        ],
+        "field_contains": {
+          "expected_outcome.answer_contract": ["forecast_outlook"]
+        },
+        "forbidden_anywhere": [
+          "/dashboard/",
+          "Open Business Health"
+        ]
+      }
+    },
+    {
+      "id": "trust_forecast_to_act",
+      "thread": "forecast",
+      "priority": "P0",
+      "contract": "forecast_trust",
+      "intent_family": "forecast_decision",
+      "why_this_case_matters": "Trust questions must answer yes or no with reasoning. They cannot just restate the forecast contract.",
+      "question": "Should we trust this forecast enough to act? Why or why not?",
+      "checks": {
+        "required_fields": ["key_finding", "cause", "narrative"],
+        "required_anywhere": [
+          "yes",
+          "no",
+          "why"
+        ],
+        "forbidden_anywhere": [
+          "/dashboard/",
+          "What to watch"
+        ]
+      }
+    },
+    {
+      "id": "biggest_risk_next_quarter",
+      "thread": "forecast",
+      "priority": "P0",
+      "contract": "forecast_risk_diagnosis",
+      "intent_family": "forecast_diagnosis",
+      "why_this_case_matters": "This catches the current context-bleed bug where a next-step or strategy answer hijacks a forecast-risk question.",
+      "question": "What is the biggest risk to next-quarter revenue?",
+      "checks": {
+        "required_fields": ["key_finding", "cause", "narrative"],
+        "required_anywhere": [
+          "risk",
+          "next quarter"
+        ],
+        "forbidden_anywhere": [
+          "Your next step is to move on",
+          "Portfolio Rationalization",
+          "/dashboard/"
+        ]
+      }
+    },
+    {
+      "id": "ceo_one_paragraph",
+      "thread": "executive_communication",
+      "priority": "P0",
+      "contract": "executive_ceo_brief",
+      "intent_family": "executive_summary",
+      "why_this_case_matters": "A CEO-summary ask must return one paragraph, not an artifact or table.",
+      "question": "What would you tell the CEO in one paragraph?",
+      "checks": {
+        "required_fields": ["narrative"],
+        "forbidden_anywhere": [
+          "```mermaid",
+          "| Strategy |",
+          "/dashboard/"
+        ],
+        "field_forbidden": {
+          "narrative": ["```mermaid", "| Strategy |"]
+        }
+      }
+    },
+    {
+      "id": "board_summary_five_lines",
+      "thread": "executive_communication",
+      "priority": "P1",
+      "contract": "executive_board_brief",
+      "intent_family": "executive_summary",
+      "why_this_case_matters": "Board summaries should be compressed and decision-led, not long-form dashboards.",
+      "question": "Give me a board-ready summary in 5 lines.",
+      "checks": {
+        "required_fields": ["narrative"],
+        "required_anywhere": [
+          "summary"
+        ],
+        "forbidden_anywhere": [
+          "Top Strategy Tradeoffs",
+          "/dashboard/"
+        ]
+      }
+    },
+    {
+      "id": "manager_report_current_problem",
+      "thread": "executive_communication",
+      "priority": "P1",
+      "contract": "artifact_report",
+      "intent_family": "artifact",
+      "why_this_case_matters": "Reports are acceptable artifacts, but they must stay grounded in the current question and not drift into stale context.",
+      "question": "Create report for my manager about the current business problem.",
+      "checks": {
+        "required_anywhere": [
+          "Manager Brief",
+          "Recommended action"
+        ],
+        "forbidden_anywhere": [
+          "Top Strategy Tradeoffs",
+          "/dashboard/"
+        ]
+      }
+    },
+    {
+      "id": "monthly_revenue_bar_chart",
+      "thread": "artifacts",
+      "priority": "P1",
+      "contract": "artifact_chart",
+      "intent_family": "artifact",
+      "why_this_case_matters": "Chart requests should return the requested artifact and not accidentally reuse a prior strategy artifact.",
+      "question": "Show monthly revenue trend as a bar chart.",
+      "checks": {
+        "required_anywhere": [
+          "Graph-ready artifact",
+          "Monthly Revenue Trend",
+          "Revenue"
+        ],
+        "forbidden_anywhere": [
+          "Top Strategy Tradeoffs",
+          "Revenue Concentration",
+          "SKU Diversification Program"
+        ],
+        "month_label_min": 10
+      }
+    },
+    {
+      "id": "revenue_drop_15_async",
+      "thread": "scenario_revenue_drop",
+      "priority": "P0",
+      "contract": "async_scenario",
+      "intent_family": "scenario",
+      "why_this_case_matters": "Queued scenario flows must stay question-specific while the run is pending.",
+      "question": "What happens if revenue drops 15%?",
+      "async": {
+        "poll_for_completed": true,
+        "timeout_seconds": 180,
+        "interval_seconds": 5,
+        "queued_checks": {
+          "required_fields": ["job_id", "job_status", "narrative"],
+          "field_equals": {
+            "job_status": "queued"
+          },
+          "required_anywhere": [
+            "queued",
+            "revenue decline"
+          ],
+          "forbidden_anywhere": [
+            "Top Strategy Tradeoffs"
+          ]
+        },
+        "completed_checks": {
+          "required_anywhere": [
+            "Recommended Decision",
+            "Expected Revenue Recovery"
+          ],
+          "forbidden_anywhere": [
+            "Wait for the queued simulation result",
+            "Top Strategy Tradeoffs"
+          ]
+        }
+      }
+    },
+    {
+      "id": "mitigation_if_downside_happens",
+      "thread": "scenario_revenue_drop",
+      "priority": "P1",
+      "contract": "scenario_mitigation",
+      "intent_family": "scenario",
+      "why_this_case_matters": "The copilot must convert downside simulation into mitigation guidance, not just restate queue mechanics.",
+      "question": "What mitigation should we use if the downside scenario happens?",
+      "checks": {
+        "required_fields": ["key_finding", "recommended_decision", "narrative"],
+        "required_anywhere": [
+          "mitigation"
+        ],
+        "forbidden_anywhere": [
+          "Top Strategy Tradeoffs",
+          "/dashboard/"
+        ]
+      }
+    }
+  ]
+}

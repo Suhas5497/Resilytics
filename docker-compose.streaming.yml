@@ -1,0 +1,12 @@
+services:
+  backend:
+    environment:
+      EVENT_STREAM_ENABLED: "true"
+
+  worker:
+    environment:
+      EVENT_STREAM_ENABLED: "true"
+
+  stream_worker:
+    environment:
+      EVENT_STREAM_ENABLED: "true"

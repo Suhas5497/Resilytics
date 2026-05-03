@@ -1,5 +1,308 @@
 # Resilytics
 
+<<<<<<< HEAD
+Resilytics is a sales decision-intelligence SaaS platform for founders, CFOs, and strategy teams.
+
+It combines:
+- guided data onboarding
+- dataset trust and ingestion diagnostics
+- executive health and risk analysis
+- scenario and shock simulation
+- board-ready reporting
+- role-aware product workflows
+
+It is meant to help teams decide what to do next from sales and revenue data, not replace a BI dashboard with another dashboard.
+
+The repository is a full-stack application with a FastAPI backend and a Vite/React frontend.
+
+## Product Overview
+
+Resilytics is designed around a Decision OS workflow:
+
+1. Connect or upload company data
+2. Validate and model the dataset
+3. Review business health and risk drivers
+4. Run shock and scenario analysis
+5. Export decision-ready reports
+
+The current launch posture is a founder-led soft launch for CSV-first SMB and light mid-market design partners, not a broad enterprise rollout.
+
+## Tech Stack
+
+### Backend
+- FastAPI
+- Python
+- PostgreSQL
+- Redis
+- RQ workers
+- DuckDB analytics warehouse
+- SQLAlchemy
+
+### Frontend
+- React
+- TypeScript
+- Vite
+- Tailwind CSS
+- React Query
+- React Router
+- Recharts
+
+## Core Capabilities
+
+- Zero-data onboarding with sample and live-data paths
+- CSV / Excel upload workflow with schema preview and validation
+- Connector onboarding with lifecycle-aware sync feedback
+- Dataset versioning with ingestion transparency and rejected-row diagnostics
+- Multi-tenant warehouse access with SQL-layer tenant enforcement
+- Executive Decision OS surfaces:
+  - Business Health
+  - Risk Drivers
+  - Shock Simulator
+  - Decision Scenarios
+  - Reports
+- Export and print support for executive reporting
+- Demo-state preparation and tenant reset tooling
+
+## Repository Structure
+
+```text
+.
+|- backend/        FastAPI app, workers, migrations, tests
+|- frontend/       React + TypeScript UI
+|- docs/           Runbooks, release checklists, demo prep docs
+|- scripts/        Local dev startup / shutdown helpers
+|- .env.example    Backend + infrastructure environment template
+|- docker-compose.yml
+|- docker-compose.streaming.yml
+```
+
+## Prerequisites
+
+Before running locally, make sure you have:
+
+- Python 3.12+
+- Node.js and npm
+- Docker Desktop
+- PowerShell
+
+## Environment Setup
+
+Create local environment files before starting the app:
+
+1. Copy root env:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+2. Copy frontend env:
+
+```powershell
+Copy-Item .\frontend\.env.example .\frontend\.env
+```
+
+3. Fill in required values in `.env`.
+
+Important:
+- Never commit real secrets
+- Use `.env.example` and `frontend/.env.example` as templates only
+- Local standalone defaults use dedicated ports so Resilytics can coexist with older local stacks:
+  - Postgres `5433`
+  - Redis `6380`
+  - Backend API `8001`
+  - Frontend dev server `5174`
+
+## Recommended Local Development Command
+
+From the repository root:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\dev-start.ps1
+```
+
+This will:
+- validate the local environment
+- start Postgres and Redis with Docker
+- run database migrations
+- start the backend API
+- start the queue worker
+- start the frontend dev server
+
+Useful companion commands:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\dev-check.ps1
+powershell -ExecutionPolicy Bypass -File .\scripts\dev-start.ps1 -CheckOnly
+powershell -ExecutionPolicy Bypass -File .\scripts\dev-stop.ps1
+```
+
+To stop infrastructure as well:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\dev-stop.ps1 -StopInfra
+```
+
+## Manual Local Startup
+
+If you prefer to start services manually:
+
+### 1. Start infrastructure
+
+```powershell
+docker compose up -d db redis
+```
+
+If event streaming is enabled:
+
+```powershell
+docker compose -f docker-compose.yml -f docker-compose.streaming.yml up -d db redis redpanda
+```
+
+### 2. Run migrations
+
+```powershell
+cd backend
+..\.venv\Scripts\python.exe -m app.migrations.cli migrate
+```
+
+### 3. Start backend API
+
+```powershell
+..\.venv\Scripts\python.exe -m uvicorn app.main:app --host 0.0.0.0 --port 8001 --reload
+```
+
+### 4. Start worker
+
+```powershell
+..\.venv\Scripts\python.exe -m app.workers.run_worker
+```
+
+### 5. Start frontend
+
+```powershell
+cd ..\frontend
+npm run dev
+```
+
+## Health Checks
+
+Backend:
+
+```powershell
+Invoke-WebRequest http://127.0.0.1:8001/health/live -UseBasicParsing
+```
+
+Frontend:
+- open `http://127.0.0.1:5174`
+
+## Database Migrations
+
+Resilytics uses an explicit migration workflow.
+
+Run migrations manually with:
+
+```powershell
+cd backend
+..\.venv\Scripts\python.exe -m app.migrations.cli migrate
+```
+
+Check schema status with:
+
+```powershell
+..\.venv\Scripts\python.exe -m app.migrations.cli status
+```
+
+The API verifies schema compatibility at startup but does not automatically mutate schema in production.
+
+## Testing and Build Validation
+
+### Backend tests
+
+```powershell
+cd backend
+..\.venv\Scripts\python.exe -m pytest tests -q
+```
+
+### Frontend lint
+
+```powershell
+cd frontend
+npm run lint
+```
+
+### Frontend production build
+
+```powershell
+npm run build
+```
+
+### Release check
+
+```powershell
+cd backend
+..\.venv\Scripts\python.exe .\scripts\release_check.py
+```
+
+## Demo Preparation
+
+Resilytics includes tenant-scoped demo reset tooling so repeated demos do not depend on manual cleanup.
+
+Examples:
+
+```powershell
+cd backend
+..\.venv\Scripts\python.exe .\scripts\demo_state.py list-companies
+..\.venv\Scripts\python.exe .\scripts\demo_state.py reset-demo-tenant --company-id 1
+..\.venv\Scripts\python.exe .\scripts\demo_state.py prepare-demo-state --company-id 1 --preset zero-data
+..\.venv\Scripts\python.exe .\scripts\demo_state.py prepare-demo-state --company-id 1 --preset sample-data
+..\.venv\Scripts\python.exe .\scripts\demo_state.py prepare-demo-state --company-id 1 --preset live-data --file "E:\data\demo.csv"
+```
+
+See:
+- [docs/DEMO_PREPARATION.md](docs/DEMO_PREPARATION.md)
+
+## Documentation
+
+Useful docs in this repository:
+
+- [docs/RUNBOOK_Step_By_Step.md](docs/RUNBOOK_Step_By_Step.md)
+- [docs/RELEASE_READINESS_CHECKLIST.md](docs/RELEASE_READINESS_CHECKLIST.md)
+- [docs/DEMO_PREPARATION.md](docs/DEMO_PREPARATION.md)
+
+## Optional Assistant / LLM Configuration
+
+The platform can run without OpenAI.
+
+If you want deterministic-only behavior:
+
+```bash
+LLM_ENABLED=false
+```
+
+If you enable OpenAI locally, configure the relevant env values in `.env`.
+
+## Current Product State
+
+The platform is strongest in a controlled launch scope:
+
+- core workflows are implemented
+- onboarding and data-state handling are explicit
+- dataset trust, provenance, and rejection transparency are visible
+- async job infrastructure is in place
+- Decision OS pages are structured and role-aware
+
+Remaining work is concentrated in operational hardening, browser validation, and real-user pilot proof rather than missing core architecture.
+
+## Contributing
+
+When making changes:
+
+- keep secrets out of version control
+- run backend tests after backend changes
+- run frontend lint and build after frontend changes
+- prefer extending existing services and workflows instead of creating parallel subsystems
+- preserve data-state, trust, and tenant-isolation behavior
+=======
 Resilytics is a Decision Intelligence platform that transforms raw business data into actionable strategic insights using a structured pipeline of ingestion, modeling, simulation, and decision analysis.
 
 The system is designed to help founders, analysts, and executives understand business health, identify risk drivers, simulate scenarios, and make better decisions.
@@ -246,3 +549,4 @@ Ongoing improvements focus on:
 * executive reporting
 
 ---
+>>>>>>> origin/main

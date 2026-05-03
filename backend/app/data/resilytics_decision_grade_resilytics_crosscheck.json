@@ -1,0 +1,740 @@
+{
+  "ingestion": {
+    "rows_received": 1188,
+    "rows_parsed": 1188,
+    "rows_canonical": 1188,
+    "rows_modeled": 1188,
+    "rows_rejected": 0,
+    "rejection_rate": 0.0,
+    "rows_inserted": 1188,
+    "rows_skipped": 0,
+    "duplicate_rows_skipped": 0,
+    "rejection_summary": {
+      "sampled": true,
+      "categories": [],
+      "sampled_rows": []
+    },
+    "feature_store_validation": {
+      "is_valid": true,
+      "errors": [],
+      "warnings": [],
+      "row_count_input": 1188,
+      "row_count_output": 1188,
+      "null_ratio_by_required_field": {
+        "timestamp": 0.0,
+        "sku_id": 0.0,
+        "quantity": 0.0,
+        "price_per_unit": 0.0,
+        "revenue_amount": 0.0,
+        "region": 0.0,
+        "channel": 0.0
+      }
+    },
+    "feature_store_source_type": "csv",
+    "ingestion_run_id": 1
+  },
+  "daily_revenue_refresh": {
+    "status": "Daily revenue aggregation completed",
+    "days_processed": 266,
+    "volatility_index": 39527.295995279186
+  },
+  "kpi_snapshot": {
+    "total_revenue": 13350527.14,
+    "total_orders": 1188,
+    "total_quantity": 12103,
+    "average_order_value": 11237.82,
+    "average_unit_revenue": 1103.08,
+    "top_product": "Resilytics Enterprise Suite",
+    "top_city": "Chennai",
+    "valid_order_rows": 1188,
+    "excluded_invalid_rows": 0
+  },
+  "monthly_trend": [
+    {
+      "year": 2025,
+      "month": 7,
+      "revenue": 1029162.39,
+      "orders": 84,
+      "growth_rate": null,
+      "growth_basis": null,
+      "moving_avg_3m": 1029162.39,
+      "average_daily_revenue": 33198.79,
+      "period_days": 31,
+      "days_in_month": 31,
+      "partial_period": false,
+      "observed_through_date": "2025-07-31"
+    },
+    {
+      "year": 2025,
+      "month": 8,
+      "revenue": 1280556.63,
+      "orders": 108,
+      "growth_rate": 24.43,
+      "growth_basis": "monthly_total",
+      "moving_avg_3m": 1154859.51,
+      "average_daily_revenue": 41308.28,
+      "period_days": 31,
+      "days_in_month": 31,
+      "partial_period": false,
+      "observed_through_date": "2025-08-31"
+    },
+    {
+      "year": 2025,
+      "month": 9,
+      "revenue": 1159111.71,
+      "orders": 112,
+      "growth_rate": -9.48,
+      "growth_basis": "monthly_total",
+      "moving_avg_3m": 1156276.91,
+      "average_daily_revenue": 38637.06,
+      "period_days": 30,
+      "days_in_month": 30,
+      "partial_period": false,
+      "observed_through_date": "2025-09-30"
+    },
+    {
+      "year": 2025,
+      "month": 10,
+      "revenue": 1562583.13,
+      "orders": 143,
+      "growth_rate": 34.81,
+      "growth_basis": "monthly_total",
+      "moving_avg_3m": 1334083.82,
+      "average_daily_revenue": 50405.91,
+      "period_days": 31,
+      "days_in_month": 31,
+      "partial_period": false,
+      "observed_through_date": "2025-10-31"
+    },
+    {
+      "year": 2025,
+      "month": 11,
+      "revenue": 1628142.09,
+      "orders": 147,
+      "growth_rate": 4.2,
+      "growth_basis": "monthly_total",
+      "moving_avg_3m": 1449945.64,
+      "average_daily_revenue": 54271.4,
+      "period_days": 30,
+      "days_in_month": 30,
+      "partial_period": false,
+      "observed_through_date": "2025-11-30"
+    },
+    {
+      "year": 2025,
+      "month": 12,
+      "revenue": 1397366.76,
+      "orders": 119,
+      "growth_rate": -14.17,
+      "growth_basis": "monthly_total",
+      "moving_avg_3m": 1529363.99,
+      "average_daily_revenue": 45076.35,
+      "period_days": 31,
+      "days_in_month": 31,
+      "partial_period": false,
+      "observed_through_date": "2025-12-31"
+    },
+    {
+      "year": 2026,
+      "month": 1,
+      "revenue": 1602750.62,
+      "orders": 164,
+      "growth_rate": 14.7,
+      "growth_basis": "monthly_total",
+      "moving_avg_3m": 1542753.16,
+      "average_daily_revenue": 51701.63,
+      "period_days": 31,
+      "days_in_month": 31,
+      "partial_period": false,
+      "observed_through_date": "2026-01-31"
+    },
+    {
+      "year": 2026,
+      "month": 2,
+      "revenue": 1720975.14,
+      "orders": 136,
+      "growth_rate": 7.38,
+      "growth_basis": "monthly_total",
+      "moving_avg_3m": 1573697.51,
+      "average_daily_revenue": 61463.4,
+      "period_days": 28,
+      "days_in_month": 28,
+      "partial_period": false,
+      "observed_through_date": "2026-02-28"
+    },
+    {
+      "year": 2026,
+      "month": 3,
+      "revenue": 1969878.67,
+      "orders": 175,
+      "growth_rate": 14.46,
+      "growth_basis": "monthly_total",
+      "moving_avg_3m": 1764534.81,
+      "average_daily_revenue": 63544.47,
+      "period_days": 31,
+      "days_in_month": 31,
+      "partial_period": false,
+      "observed_through_date": "2026-03-31"
+    }
+  ],
+  "top_products": {
+    "total_revenue": 13350527.14,
+    "city_count": 15,
+    "top_products": [
+      {
+        "product": "Resilytics Enterprise Suite",
+        "revenue": 10423218.54,
+        "quantity": 7804,
+        "revenue_share_percent": 78.07,
+        "cumulative_share_percent": 78.07
+      },
+      {
+        "product": "Forecast Intelligence Cloud",
+        "revenue": 1509450.82,
+        "quantity": 1729,
+        "revenue_share_percent": 11.31,
+        "cumulative_share_percent": 89.38
+      },
+      {
+        "product": "Scenario Planner Pro",
+        "revenue": 724737.39,
+        "quantity": 1032,
+        "revenue_share_percent": 5.43,
+        "cumulative_share_percent": 94.81
+      },
+      {
+        "product": "Risk Driver Monitor",
+        "revenue": 284551.29,
+        "quantity": 384,
+        "revenue_share_percent": 2.13,
+        "cumulative_share_percent": 96.94
+      },
+      {
+        "product": "DataHub Connector Pack",
+        "revenue": 98804.44,
+        "quantity": 267,
+        "revenue_share_percent": 0.74,
+        "cumulative_share_percent": 97.68
+      }
+    ],
+    "concentration_summary": {
+      "top_1_product_share_percent": 78.07,
+      "top_3_product_share_percent": 94.81,
+      "hhi_index": 6258.96,
+      "shannon_entropy": 1.2161
+    }
+  },
+  "revenue_by_city": {
+    "total_revenue": 13350527.14,
+    "cities": [
+      {
+        "city": "Chennai",
+        "revenue": 3119748.97,
+        "share_percent": 23.37,
+        "cumulative_share_percent": 23.37
+      },
+      {
+        "city": "Ahmedabad",
+        "revenue": 2100043.95,
+        "share_percent": 15.73,
+        "cumulative_share_percent": 39.1
+      },
+      {
+        "city": "Hyderabad",
+        "revenue": 1897009.76,
+        "share_percent": 14.21,
+        "cumulative_share_percent": 53.31
+      },
+      {
+        "city": "Bengaluru",
+        "revenue": 1430501.14,
+        "share_percent": 10.71,
+        "cumulative_share_percent": 64.02
+      },
+      {
+        "city": "Kochi",
+        "revenue": 1345741.07,
+        "share_percent": 10.08,
+        "cumulative_share_percent": 74.1
+      },
+      {
+        "city": "Pune",
+        "revenue": 925401.58,
+        "share_percent": 6.93,
+        "cumulative_share_percent": 81.03
+      },
+      {
+        "city": "Mumbai",
+        "revenue": 756297.78,
+        "share_percent": 5.66,
+        "cumulative_share_percent": 86.7
+      },
+      {
+        "city": "Chandigarh",
+        "revenue": 684395.2,
+        "share_percent": 5.13,
+        "cumulative_share_percent": 91.83
+      },
+      {
+        "city": "Guwahati",
+        "revenue": 375142.67,
+        "share_percent": 2.81,
+        "cumulative_share_percent": 94.64
+      },
+      {
+        "city": "Jaipur",
+        "revenue": 156117.16,
+        "share_percent": 1.17,
+        "cumulative_share_percent": 95.8
+      },
+      {
+        "city": "Kolkata",
+        "revenue": 143452.61,
+        "share_percent": 1.07,
+        "cumulative_share_percent": 96.88
+      },
+      {
+        "city": "Gurugram",
+        "revenue": 134303.86,
+        "share_percent": 1.01,
+        "cumulative_share_percent": 97.88
+      },
+      {
+        "city": "Noida",
+        "revenue": 132007.65,
+        "share_percent": 0.99,
+        "cumulative_share_percent": 98.87
+      },
+      {
+        "city": "Delhi",
+        "revenue": 81920.81,
+        "share_percent": 0.61,
+        "cumulative_share_percent": 99.49
+      },
+      {
+        "city": "Bhubaneswar",
+        "revenue": 68442.93,
+        "share_percent": 0.51,
+        "cumulative_share_percent": 100.0
+      }
+    ],
+    "geographic_summary": {
+      "top_city_share_percent": 23.37,
+      "geographic_hhi_index": 1331.28
+    }
+  },
+  "customer_concentration": {
+    "total_revenue": 13350527.14,
+    "top_customers": [
+      {
+        "customer": "CUST-1002",
+        "revenue": 1002968.15,
+        "orders": 62,
+        "revenue_share_percent": 7.51,
+        "cumulative_share_percent": 7.51
+      },
+      {
+        "customer": "CUST-1010",
+        "revenue": 979264.19,
+        "orders": 49,
+        "revenue_share_percent": 7.34,
+        "cumulative_share_percent": 14.85
+      },
+      {
+        "customer": "CUST-1003",
+        "revenue": 878559.21,
+        "orders": 53,
+        "revenue_share_percent": 6.58,
+        "cumulative_share_percent": 21.43
+      },
+      {
+        "customer": "CUST-1004",
+        "revenue": 847410.97,
+        "orders": 49,
+        "revenue_share_percent": 6.35,
+        "cumulative_share_percent": 27.78
+      },
+      {
+        "customer": "CUST-1005",
+        "revenue": 847075.08,
+        "orders": 38,
+        "revenue_share_percent": 6.34,
+        "cumulative_share_percent": 34.12
+      }
+    ],
+    "concentration_summary": {
+      "top_customer_share_percent": 7.51,
+      "top_3_customer_share_percent": 21.43,
+      "customer_hhi_index": 453.45
+    }
+  },
+  "growth_metrics": {
+    "average_monthly_growth": 9.54,
+    "growth_std_dev": 15.28,
+    "positive_growth_month_ratio_percent": 75.0,
+    "latest_period_partial": false,
+    "comparison_modes": [
+      "monthly_total"
+    ]
+  },
+  "forecast_3m": {
+    "model_version": "FORECAST_v2_CAL",
+    "company_id": 1,
+    "as_of_date": "2026-03-31",
+    "projection_horizon_days": 90,
+    "projection_3m": [
+      {
+        "year": 2026,
+        "month": 4,
+        "expected_revenue": 2457596.07,
+        "p10_revenue": 2222028.93,
+        "p90_revenue": 2706643.17
+      },
+      {
+        "year": 2026,
+        "month": 5,
+        "expected_revenue": 2595118.76,
+        "p10_revenue": 2320998.84,
+        "p90_revenue": 2877320.55
+      },
+      {
+        "year": 2026,
+        "month": 6,
+        "expected_revenue": 2541542.52,
+        "p10_revenue": 2269023.21,
+        "p90_revenue": 2830025.74
+      }
+    ],
+    "expected_total_revenue_3m": 7594257.35,
+    "confidence_interval_3m": [
+      7144372.36,
+      8061758.38
+    ],
+    "confidence_interval_90_3m": [
+      7144372.36,
+      8061758.38
+    ],
+    "confidence_interval_95_3m": [
+      7013214.56,
+      8198158.2
+    ],
+    "forecast_mean": 7594257.35,
+    "forecast_interval_90": [
+      7144372.36,
+      8061758.38
+    ],
+    "forecast_interval_95": [
+      7013214.56,
+      8198158.2
+    ],
+    "downside_probability_3m": 0.0,
+    "downside_probability": 0.0,
+    "directional_downside_probability_3m": 0.0,
+    "headline_metrics_ready": true,
+    "headline_status": "auditable",
+    "decision_use_authorized": true,
+    "baseline_last_90d_revenue": 5293604.43,
+    "distribution_family": "student_t",
+    "reliability_score": 0.6443,
+    "sample_size": 266,
+    "coverage_90": 0.25,
+    "coverage_95": 0.75,
+    "backtest": {
+      "mae": 424020.446247,
+      "rmse": 559833.067028,
+      "wmape": 0.253575,
+      "coverage_90": 0.25,
+      "coverage_95": 0.75,
+      "folds": 4,
+      "train_window_days": 120,
+      "forecast_horizon_days": 30,
+      "downside_probability_calibration_error": 0.355833
+    },
+    "confidence_gate": {
+      "passed": true,
+      "reason": "Backtest coverage and historical depth are sufficient for an auditable confidence label.",
+      "coverage_ready": true,
+      "folds_ready": true,
+      "accuracy_ready": true,
+      "reliability_ready": true,
+      "folds": 4
+    },
+    "output_confidence_label": "calibrated",
+    "calibration_warning": null,
+    "signals": {
+      "raw_daily_slope": 91.784969,
+      "bayesian_shrunk_slope": 91.784969,
+      "level_anchor": 66528.9671,
+      "mean_reversion_strength": 0.65,
+      "drift_shrink_factor": 0.32,
+      "trend_strength_ratio": 0.000946,
+      "daily_return_volatility": 0.45,
+      "seasonality_profile_dow": {
+        "0": 1.0515,
+        "1": 1.0701,
+        "2": 1.2213,
+        "3": 1.2439,
+        "4": 1.0453,
+        "5": 0.7553,
+        "6": 0.6
+      },
+      "regression_intercept": 46776.7679
+    }
+  },
+  "composite_intelligence": {
+    "model_version": "INTELLIGENCE_v2",
+    "company_id": 1,
+    "snapshot_date": "2026-03-24",
+    "problem": "Composite intelligence score is below executive target.",
+    "cause": "High top-SKU concentration; Elevated operational volatility",
+    "impact": {
+      "downside_probability_3m": 0.0,
+      "expected_total_revenue_3m": 7594257.35,
+      "top1_sku_share_percent": 78.07,
+      "top_customer_share_percent": 7.51,
+      "top_city_share_percent": 23.37
+    },
+    "recommended_decision": {
+      "primary": "Reduce hero-SKU dependency via cross-sell bundles and portfolio mix expansion.",
+      "owner": "executive_team",
+      "horizon_days": 90
+    },
+    "expected_outcome": {
+      "projected_composite_score_delta": 10.07,
+      "projected_downside_reduction_pct": 29.38,
+      "confidence": 0.9125
+    },
+    "metrics": {
+      "business_health_score": 85.142,
+      "revenue_fragility_index": 75.19,
+      "sku_dependency_risk": 83.929,
+      "growth_momentum_signal": 76.2173,
+      "geographic_exposure_risk": 27.8304,
+      "operational_volatility_score": 69.2687,
+      "composite_intelligence_score": 52.855,
+      "confidence_score": 0.9125
+    },
+    "dominant_risk_driver": "sku_dependency_risk",
+    "driver_contributions": [
+      {
+        "driver_key": "business_health_score",
+        "driver_label": "Business Health Score",
+        "contribution_score": 85.142,
+        "severity": "stable",
+        "evidence": {
+          "avg_growth": 9.54,
+          "positive_ratio": 75.0,
+          "growth_std": 15.28
+        }
+      },
+      {
+        "driver_key": "revenue_fragility_index",
+        "driver_label": "Revenue Fragility Index",
+        "contribution_score": 75.19,
+        "severity": "elevated",
+        "evidence": {
+          "top1_share": 78.07,
+          "top3_share": 94.81,
+          "hhi": 6258.96
+        }
+      },
+      {
+        "driver_key": "sku_dependency_risk",
+        "driver_label": "SKU Dependency Risk",
+        "contribution_score": 83.929,
+        "severity": "critical",
+        "evidence": {
+          "top1_share": 78.07,
+          "top3_share": 94.81
+        }
+      },
+      {
+        "driver_key": "growth_momentum_signal",
+        "driver_label": "Growth Momentum Signal",
+        "contribution_score": 76.2173,
+        "severity": "stable",
+        "evidence": {
+          "avg_growth": 9.54,
+          "trend_strength": 0.0009
+        }
+      },
+      {
+        "driver_key": "geographic_exposure_risk",
+        "driver_label": "Geographic Exposure Risk",
+        "contribution_score": 27.8304,
+        "severity": "stable",
+        "evidence": {
+          "top_city_share": 23.37,
+          "geo_hhi": 1331.28
+        }
+      },
+      {
+        "driver_key": "operational_volatility_score",
+        "driver_label": "Operational Volatility Score",
+        "contribution_score": 69.2687,
+        "severity": "elevated",
+        "evidence": {
+          "volatility_index": 0.5597,
+          "growth_std": 15.28
+        }
+      }
+    ],
+    "causal_graph": [
+      {
+        "source_driver": "sku_dependency_risk",
+        "target_driver": "revenue_fragility_index",
+        "effect_size": 0.7026,
+        "confidence": 0.8694
+      },
+      {
+        "source_driver": "operational_volatility_score",
+        "target_driver": "business_health_score",
+        "effect_size": 0.8396,
+        "confidence": 0.8194
+      },
+      {
+        "source_driver": "geographic_exposure_risk",
+        "target_driver": "revenue_fragility_index",
+        "effect_size": 0.2337,
+        "confidence": 0.7694
+      }
+    ],
+    "persisted_snapshot_id": 1
+  },
+  "shock_scenarios": {
+    "revenue_decline_20": {
+      "status": "completed",
+      "problem": "Revenue Decline scenario introduces material downside exposure over 90 days.",
+      "recommended_decision": "Mitigation: Portfolio Diversification",
+      "projected_revenue_delta_pct": -4.3831,
+      "projected_margin_delta_bps": -240.25,
+      "top_strategy_score": 0.5205,
+      "top_three_strategies": [
+        "Mitigation: Portfolio Diversification",
+        "Mitigation: Marketing Reallocation",
+        "Mitigation: Customer Acquisition Acceleration"
+      ]
+    },
+    "customer_churn_10": {
+      "status": "completed",
+      "problem": "Customer Churn scenario introduces material downside exposure over 90 days.",
+      "recommended_decision": "Mitigation: Customer Acquisition Acceleration",
+      "projected_revenue_delta_pct": 5.0793,
+      "projected_margin_delta_bps": -196.75,
+      "top_strategy_score": 0.5145,
+      "top_three_strategies": [
+        "Mitigation: Customer Acquisition Acceleration",
+        "Mitigation: Portfolio Diversification",
+        "Mitigation: Enterprise Retention War-Room"
+      ]
+    },
+    "top_product_collapse_25": {
+      "status": "completed",
+      "problem": "Product Demand Collapse scenario introduces material downside exposure over 90 days.",
+      "recommended_decision": "Mitigation: Secondary Product Demand Expansion",
+      "projected_revenue_delta_pct": -44.8879,
+      "projected_margin_delta_bps": -1094.95,
+      "top_strategy_score": 0.4314,
+      "top_three_strategies": [
+        "Mitigation: Secondary Product Demand Expansion",
+        "Mitigation: Marketing Reallocation",
+        "Mitigation: Customer Acquisition Acceleration"
+      ]
+    },
+    "cost_increase_15": {
+      "status": "completed",
+      "problem": "Cost Increase scenario introduces material downside exposure over 90 days.",
+      "recommended_decision": "Mitigation: Portfolio Diversification",
+      "projected_revenue_delta_pct": 9.6126,
+      "projected_margin_delta_bps": -1855.2,
+      "top_strategy_score": 0.5524,
+      "top_three_strategies": [
+        "Mitigation: Portfolio Diversification",
+        "Mitigation: Customer Acquisition Acceleration",
+        "Mitigation: Marketing Reallocation"
+      ]
+    }
+  },
+  "cross_check_summary": {
+    "ground_truth_totals": {
+      "total_revenue": 13350527.14,
+      "total_profit": 8155116.13,
+      "profit_margin_percent": 61.08
+    },
+    "resilytics_snapshot": {
+      "total_revenue": 13350527.14,
+      "total_orders": 1188,
+      "total_quantity": 12103,
+      "top_product": "Resilytics Enterprise Suite",
+      "top_city": "Chennai",
+      "top_product_share_percent": 78.07,
+      "top_city_share_percent": 23.37
+    },
+    "validation": {
+      "total_revenue_match": 0.0,
+      "total_quantity_match": 0,
+      "top_product_match": true,
+      "top_product_share_difference": 0.0,
+      "excluded_invalid_rows": 0,
+      "rows_received": 1188,
+      "rows_inserted": 1188,
+      "rejection_rate": 0.0
+    },
+    "monthly_revenue_differences": [
+      {
+        "month": "2025-07",
+        "ground_truth_revenue": 1029162.39,
+        "resilytics_revenue": 1029162.39,
+        "difference": 0.0
+      },
+      {
+        "month": "2025-08",
+        "ground_truth_revenue": 1280556.63,
+        "resilytics_revenue": 1280556.63,
+        "difference": 0.0
+      },
+      {
+        "month": "2025-09",
+        "ground_truth_revenue": 1159111.71,
+        "resilytics_revenue": 1159111.71,
+        "difference": 0.0
+      },
+      {
+        "month": "2025-10",
+        "ground_truth_revenue": 1562583.13,
+        "resilytics_revenue": 1562583.13,
+        "difference": 0.0
+      },
+      {
+        "month": "2025-11",
+        "ground_truth_revenue": 1628142.09,
+        "resilytics_revenue": 1628142.09,
+        "difference": 0.0
+      },
+      {
+        "month": "2025-12",
+        "ground_truth_revenue": 1397366.76,
+        "resilytics_revenue": 1397366.76,
+        "difference": 0.0
+      },
+      {
+        "month": "2026-01",
+        "ground_truth_revenue": 1602750.62,
+        "resilytics_revenue": 1602750.62,
+        "difference": 0.0
+      },
+      {
+        "month": "2026-02",
+        "ground_truth_revenue": 1720975.14,
+        "resilytics_revenue": 1720975.14,
+        "difference": 0.0
+      },
+      {
+        "month": "2026-03",
+        "ground_truth_revenue": 1969878.67,
+        "resilytics_revenue": 1969878.67,
+        "difference": 0.0
+      }
+    ]
+  }
+}

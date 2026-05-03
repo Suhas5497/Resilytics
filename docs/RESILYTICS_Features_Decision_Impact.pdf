@@ -1,0 +1,644 @@
+%PDF-1.3
+%ºß¬à
+3 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Contents 4 0 R
+>>
+endobj
+4 0 obj
+<<
+/Length 6750
+>>
+stream
+0.5670000000000001 w
+0 G
+BT
+/F2 16 Tf
+18.3999999999999986 TL
+0 g
+39.6850393700787407 802.2049606299212883 Td
+(Resilytics Feature Additions and Decision Impact Report) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0 g
+39.6850393700787407 782.3624409448818824 Td
+(Generated: 2026-03-30T14:43:50.238Z) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+39.6850393700787407 763.9372440944881646 Td
+(Purpose: summarize implemented capabilities and how each one improves decision quality for client users.) Tj
+ET
+BT
+/F2 11 Tf
+12.6499999999999986 TL
+0 g
+39.6850393700787407 744.0947244094487587 Td
+(1. Conversational AI assistant with intent routing) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+39.6850393700787407 728.5041732283464171 Td
+(Added: Rule-based NLP intent classifier for greeting, analytics summary, risk analysis, forecasting, policy, drift,) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+39.6850393700787407 714.3309448818897636 Td
+(operations, RDI explain, and visualization requests.) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+39.6850393700787407 700.15771653543311 Td
+(Decision impact: Users ask normal language questions and get mapped to the right analytics workflow without) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+39.6850393700787407 685.9844881889763428 Td
+(manual dashboard navigation.) Tj
+ET
+BT
+/F2 11 Tf
+12.6499999999999986 TL
+0 g
+39.6850393700787407 666.1419685039369369 Td
+(2. Tenant-aware analytics tool orchestration) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+39.6850393700787407 650.5514173228345953 Td
+(Added: Assistant executes existing platform tools \(overview, monthly trend, risk decomposition, drift detect, forecast,) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+39.6850393700787407 636.3781889763779418 Td
+(policy preview, recent decisions, ingestion status\).) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+39.6850393700787407 622.2049606299212883 Td
+(Decision impact: Decisions are grounded in current client data, not generic chat output.) Tj
+ET
+BT
+/F2 11 Tf
+12.6499999999999986 TL
+0 g
+39.6850393700787407 602.3624409448818824 Td
+(3. Chat memory and conversation history) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+39.6850393700787407 586.7718897637794271 Td
+(Added: Per-user/per-company conversation storage with message retrieval and continuation across sessions.) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+39.6850393700787407 572.5986614173227736 Td
+(Decision impact: Decision context is preserved, so follow-up questions remain consistent and reduce repeated) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+39.6850393700787407 558.42543307086612 Td
+(explanation.) Tj
+ET
+BT
+/F2 11 Tf
+12.6499999999999986 TL
+0 g
+39.6850393700787407 538.5829133858267141 Td
+(4. Chart generation from chat prompts) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+39.6850393700787407 522.9923622047243725 Td
+(Added: Assistant produces structured visualization payloads for line, bar, area, pie, scatter, and heatmap, rendered) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+39.6850393700787407 508.8191338582676622 Td
+(directly in the UI.) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+39.6850393700787407 494.6459055118109518 Td
+(Decision impact: Executives can move from text to visual evidence immediately, improving speed and confidence in) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+39.6850393700787407 480.4726771653542983 Td
+(decisions.) Tj
+ET
+BT
+/F2 11 Tf
+12.6499999999999986 TL
+0 g
+39.6850393700787407 460.6301574803148924 Td
+(5. LLM integration with controlled persona) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+39.6850393700787407 445.0396062992125508 Td
+(Added: OpenAI-based response layer with business-scientist persona, Resilytics-first recommendations, response) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+39.6850393700787407 430.8663779527558404 Td
+(style contracts, and creator instructions via environment variables.) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+39.6850393700787407 416.69314960629913 Td
+(Decision impact: Answers are more strategic, actionable, and aligned with product workflows instead of generic) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+39.6850393700787407 402.5199212598424765 Td
+(chatbot behavior.) Tj
+ET
+BT
+/F2 11 Tf
+12.6499999999999986 TL
+0 g
+39.6850393700787407 382.6774015748030706 Td
+(6. Quality guard for answer usefulness) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+39.6850393700787407 367.086850393700729 Td
+(Added: Automatic enforcement of evidence and recommended-action sections with minimum response quality) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+39.6850393700787407 352.9136220472440186 Td
+(thresholds.) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+39.6850393700787407 338.7403937007873083 Td
+(Decision impact: Client responses contain practical next steps, not only descriptive analytics.) Tj
+ET
+BT
+/F2 11 Tf
+12.6499999999999986 TL
+0 g
+39.6850393700787407 318.8978740157480161 Td
+(7. Safety, permissions, and controlled write actions) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+39.6850393700787407 303.3073228346455608 Td
+(Added: Guardrails for unsafe prompts plus gated write actions requiring admin/owner role, explicit confirmation, and) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+39.6850393700787407 289.1340944881889072 Td
+(internal API key.) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+39.6850393700787407 274.9608661417322537 Td
+(Decision impact: Protects production state while still enabling high-trust automation for approved users.) Tj
+ET
+BT
+/F2 11 Tf
+12.6499999999999986 TL
+0 g
+39.6850393700787407 255.1183464566928478 Td
+(8. Assistant rate limiting and audit events) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+39.6850393700787407 239.5277952755905062 Td
+(Added: Per user/company request limits and audit logging with trace metadata.) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+39.6850393700787407 225.354566929133739 Td
+(Decision impact: Improves reliability, prevents abuse, and supports operational accountability.) Tj
+ET
+BT
+/F2 11 Tf
+12.6499999999999986 TL
+0 g
+39.6850393700787407 205.5120472440944468 Td
+(9. Executive workbench unification) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+39.6850393700787407 189.9214960629919915 Td
+(Added: Single executive view combining RDI, risk breakdown, growth trend, forecast envelope, drift signals, policy) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+39.6850393700787407 175.748267716535338 Td
+(recommendations, and decision logs.) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+39.6850393700787407 161.5750393700786844 Td
+(Decision impact: Reduces fragmented analysis and supports faster top-down strategic decisions.) Tj
+ET
+BT
+/F2 11 Tf
+12.6499999999999986 TL
+0 g
+39.6850393700787407 141.7325196850392786 Td
+(10. Simulation module with control depth) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+39.6850393700787407 126.1419685039369369 Td
+(Added: Interactive controls for horizon, Monte Carlo samples, and history windows with projection charts and interval) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+39.6850393700787407 111.9687401574801697 Td
+(reporting.) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+39.6850393700787407 97.7955118110235162 Td
+(Decision impact: Enables pre-decision stress testing to evaluate downside risk before execution.) Tj
+ET
+endstream
+endobj
+5 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Contents 6 0 R
+>>
+endobj
+6 0 obj
+<<
+/Length 1729
+>>
+stream
+0.5670000000000001 w
+0 G
+BT
+/F2 11 Tf
+12.6499999999999986 TL
+0 g
+39.6850393700787407 802.2049606299212883 Td
+(11. Export and deliverability features) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+39.6850393700787407 786.614409448818833 Td
+(Added: Dashboard export options for JSON, PDF, and ZIP bundle \(payload plus snapshot image\).) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+39.6850393700787407 772.4411811023621794 Td
+(Decision impact: Supports board reporting, stakeholder sharing, and reproducible decision records.) Tj
+ET
+BT
+/F2 11 Tf
+12.6499999999999986 TL
+0 g
+39.6850393700787407 752.5986614173227736 Td
+(12. Graceful low-data and partial-data states) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+39.6850393700787407 737.0081102362204319 Td
+(Added: Explicit fallback states when history is insufficient or some modules are unavailable.) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+39.6850393700787407 722.8348818897637784 Td
+(Decision impact: Maintains trust by separating unavailable data from completed analysis instead of showing) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+39.6850393700787407 708.6616535433070112 Td
+(ambiguous blanks.) Tj
+ET
+BT
+/F2 12 Tf
+13.7999999999999989 TL
+0 g
+39.6850393700787407 688.819133858267719 Td
+(Overall Decision-Making Lift) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+39.6850393700787407 671.8112598425196893 Td
+(The platform now supports a full decision loop: ask in natural language, fetch tenant evidence, visualize the result,) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+39.6850393700787407 657.6380314960629221 Td
+(simulate impact, choose a policy, and export an audit-ready artifact.) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+39.6850393700787407 643.4648031496062686 Td
+(Practical effect: better speed, better clarity, and lower risk when moving from analysis to action.) Tj
+ET
+endstream
+endobj
+1 0 obj
+<</Type /Pages
+/Kids [3 0 R 5 0 R ]
+/Count 2
+>>
+endobj
+7 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+8 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+9 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-Oblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+10 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-BoldOblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+11 0 obj
+<<
+/Type /Font
+/BaseFont /Courier
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+12 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+13 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-Oblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+14 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-BoldOblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+15 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Roman
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+16 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+17 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Italic
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+18 0 obj
+<<
+/Type /Font
+/BaseFont /Times-BoldItalic
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+19 0 obj
+<<
+/Type /Font
+/BaseFont /ZapfDingbats
+/Subtype /Type1
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+20 0 obj
+<<
+/Type /Font
+/BaseFont /Symbol
+/Subtype /Type1
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+2 0 obj
+<<
+/ProcSet [/PDF /Text /ImageB /ImageC /ImageI]
+/Font <<
+/F1 7 0 R
+/F2 8 0 R
+/F3 9 0 R
+/F4 10 0 R
+/F5 11 0 R
+/F6 12 0 R
+/F7 13 0 R
+/F8 14 0 R
+/F9 15 0 R
+/F10 16 0 R
+/F11 17 0 R
+/F12 18 0 R
+/F13 19 0 R
+/F14 20 0 R
+>>
+/XObject <<
+>>
+>>
+endobj
+21 0 obj
+<<
+/Producer (jsPDF 4.2.1)
+/CreationDate (D:20260330201350+05'30')
+>>
+endobj
+22 0 obj
+<<
+/Type /Catalog
+/Pages 1 0 R
+/OpenAction [3 0 R /FitH null]
+/PageLayout /OneColumn
+>>
+endobj
+xref
+0 23
+0000000000 65535 f 
+0000008872 00000 n 
+0000010697 00000 n 
+0000000015 00000 n 
+0000000152 00000 n 
+0000006954 00000 n 
+0000007091 00000 n 
+0000008935 00000 n 
+0000009060 00000 n 
+0000009190 00000 n 
+0000009323 00000 n 
+0000009461 00000 n 
+0000009585 00000 n 
+0000009714 00000 n 
+0000009846 00000 n 
+0000009982 00000 n 
+0000010110 00000 n 
+0000010237 00000 n 
+0000010366 00000 n 
+0000010499 00000 n 
+0000010601 00000 n 
+0000010947 00000 n 
+0000011033 00000 n 
+trailer
+<<
+/Size 23
+/Root 22 0 R
+/Info 21 0 R
+/ID [ <DFEBB075DAB6AF550EC42EE3B54996E5> <DFEBB075DAB6AF550EC42EE3B54996E5> ]
+>>
+startxref
+11137
+%%EOF

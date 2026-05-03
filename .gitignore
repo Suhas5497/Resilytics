@@ -1,0 +1,119 @@
+########################################
+# Root VCS ignore for Resilytics project
+########################################
+
+
+tmp_cookies.txt
+*.cookies
+cookies.txt
+
+# Python / backend
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.swp
+*.swo
+*.log
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+backend/.venv/
+
+# Env files and secrets
+.env
+.env.*
+backend/.env
+frontend/.env
+frontend/.env.*
+
+# Node / frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Build / tooling artifacts
+dist/
+build/
+.parcel-cache/
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Local dev runtime helpers
+.dev/
+
+
+# Secrets — NEVER commit
+.env
+.env.local
+.env.*.local
+.env.production
+*.key
+*.pem
+secrets/
+backend/app/secrets/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node / Frontend
+node_modules/
+.next/
+dist/
+build/
+.parcel-cache/
+.turbo/
+*.tsbuildinfo
+
+# Databases
+*.sqlite
+*.sqlite3
+*.db
+postgres_data/
+redis_data/
+
+# Real customer / dev data — large CSV datasets not suitable for git
+.dev/
+backend/data/uploads/
+backend/data/customer_*.csv
+*.parquet
+backend/app/data/sales.csv
+backend/app/data/sales2.csv
+backend/app/data/shopify_apps/apps.csv
+backend/app/data/shopify_apps/reviews.csv
+
+# Dev artifacts
+tmp_video_frames/
+tmp_video_review_frames/
+tmp_ui_audit/
+*.log
+logs/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/settings.json
+.idea/
+
+# Local exports
+structure.txt

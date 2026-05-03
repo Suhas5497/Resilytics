@@ -1,0 +1,53 @@
+name: backend-ci
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+jobs:
+  quality-gates:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: aibi_user
+          POSTGRES_PASSWORD: aibi_password
+          POSTGRES_DB: aibi_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U aibi_user -d aibi_db"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DB_USER: aibi_user
+      DB_PASSWORD: aibi_password
+      DB_NAME: aibi_db
+      DB_HOST_DOCKER: localhost
+      DB_HOST_LOCAL: localhost
+      DB_PORT: "5432"
+      JWT_SECRET_KEY: ci_jwt_secret_key_change_me
+      INTERNAL_API_KEY: ci_internal_api_key_change_me
+      APP_ENCRYPTION_KEY: ci_app_encryption_key_change_me
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt
+
+      - name: Run quality gate
+        run: python backend/scripts/quality_gate.py

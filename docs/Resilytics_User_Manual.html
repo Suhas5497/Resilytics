@@ -1,0 +1,1433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Resilytics User Manual</title>
+  <style>
+    :root {
+      --ink: #12263a;
+      --muted: #516375;
+      --line: #d8e2ea;
+      --bg: #edf3f8;
+      --panel: #ffffff;
+      --accent: #0f766e;
+      --accent-soft: #e9fbf8;
+      --warning: #8a5300;
+      --warning-soft: #fff7e8;
+      --danger: #b42318;
+      --danger-soft: #fff1f0;
+      --shadow: 0 18px 42px rgba(17, 38, 58, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--bg); }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Calibri, Arial, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.6;
+    }
+    .page {
+      width: 210mm;
+      margin: 0 auto;
+      background: var(--panel);
+      min-height: 297mm;
+      padding: 18mm 16mm;
+      box-shadow: var(--shadow);
+    }
+    .cover {
+      padding: 24px 26px;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: linear-gradient(135deg, #eefcf9 0%, #f7fbff 100%);
+    }
+    .eyebrow {
+      margin: 0 0 8px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    h1 { margin: 0; font-size: 36px; line-height: 1.15; }
+    h2 { margin: 0 0 10px; font-size: 24px; line-height: 1.2; }
+    h3 { margin: 0 0 8px; font-size: 18px; line-height: 1.3; }
+    h4 { margin: 0 0 6px; font-size: 15px; line-height: 1.3; }
+    p { margin: 0 0 10px; font-size: 14px; }
+    ul, ol { margin: 8px 0 10px 20px; padding: 0; }
+    li { margin: 0 0 6px; font-size: 14px; }
+    strong { color: #091b2b; }
+    .lead { margin-top: 14px; font-size: 17px; color: var(--muted); }
+    .meta {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      margin-top: 18px;
+    }
+    .meta-card, .card {
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fff;
+      break-inside: avoid;
+    }
+    .meta-card p:last-child, .card p:last-child { margin-bottom: 0; }
+    .section { margin-top: 26px; padding-top: 20px; border-top: 1px solid var(--line); }
+    .page-break { page-break-before: always; }
+    .grid { display: grid; gap: 14px; }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .pill {
+      display: inline-block;
+      margin: 2px 6px 2px 0;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid #cfe7e4;
+      background: var(--accent-soft);
+      color: #12534f;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .highlight {
+      padding: 14px 16px;
+      border: 1px solid #cdece8;
+      border-radius: 16px;
+      background: var(--accent-soft);
+    }
+    .note {
+      padding: 14px 16px;
+      border: 1px solid #f7d99a;
+      border-radius: 16px;
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+    .danger {
+      padding: 14px 16px;
+      border: 1px solid #f7c3bf;
+      border-radius: 16px;
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .flow-step {
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fff;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      break-inside: avoid;
+    }
+    .table-wrap {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fff;
+    }
+    table { width: 100%; border-collapse: collapse; }
+    thead { background: #f4f8fb; }
+    th, td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+      font-size: 13px;
+    }
+    th {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    tbody tr:last-child td { border-bottom: 0; }
+    .small { font-size: 12px; color: var(--muted); }
+    .toc { columns: 2; column-gap: 28px; }
+    .toc li { break-inside: avoid; }
+    .footer {
+      margin-top: 22px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    @media print {
+      html, body { background: #fff; }
+      .page {
+        width: auto;
+        min-height: auto;
+        margin: 0;
+        padding: 14mm;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="cover">
+      <p class="eyebrow">Resilytics Manual</p>
+      <h1>Resilytics User Manual</h1>
+      <p class="lead">
+        This is a plain-language guide to explain how Resilytics works from start to finish.
+        It covers the three main user sections in the product: <strong>Admin</strong>,
+        <strong>Analyst</strong>, and <strong>Executive</strong>.
+      </p>
+      <p class="lead">
+        It also explains how to upload sales data, how the platform turns that data into insight,
+        what each major page means, how to use Shock Simulation, what the UI layers are showing,
+        and what labels like <strong>critical</strong>, <strong>high</strong>, and
+        <strong>RDI score</strong> mean.
+      </p>
+
+      <div class="meta">
+        <article class="meta-card">
+          <p class="small"><strong>Audience</strong></p>
+          <p>Admin, Analyst, Executive, demo viewers, and project reviewers</p>
+        </article>
+        <article class="meta-card">
+          <p class="small"><strong>Manual goal</strong></p>
+          <p>Explain the full product journey from raw data to decision-ready reports</p>
+        </article>
+        <article class="meta-card">
+          <p class="small"><strong>Version basis</strong></p>
+          <p>Based on the current repository behavior on March 18, 2026</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Quick Summary</h2>
+      <div class="highlight">
+        <p>
+          <strong>Resilytics is a decision-intelligence platform.</strong> It starts with company sales data,
+          checks if the data is usable, builds a cleaned company model, calculates health and risk signals,
+          runs forecast and shock simulations, compares strategies, and produces executive-ready reports.
+        </p>
+      </div>
+
+      <div class="grid grid-3" style="margin-top: 14px;">
+        <article class="card">
+          <h3>Admin view</h3>
+          <p>Sets up the workspace, uploads or connects data, manages trust, operations, alerts, governance, and activation.</p>
+        </article>
+        <article class="card">
+          <h3>Analyst view</h3>
+          <p>Checks data quality, compares dataset versions, watches drift, reviews evidence, and prepares decision support.</p>
+        </article>
+        <article class="card">
+          <h3>Executive view</h3>
+          <p>Reads the business verdict, sees the risk drivers, tests downside events, compares options, and exports reports.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Table Of Contents</h2>
+      <ol class="toc">
+        <li>What Resilytics does</li>
+        <li>The full journey from 0 to 100</li>
+        <li>Role guide: Admin, Analyst, Executive</li>
+        <li>What data you should upload</li>
+        <li>Admin workflow</li>
+        <li>Analyst workflow</li>
+        <li>Executive workflow</li>
+        <li>Main product pages explained</li>
+        <li>Shock Simulator step-by-step</li>
+        <li>The 4 interface layers and what each layer tells you</li>
+        <li>RDI, risk, trust, drift, confidence, and other scores</li>
+        <li>What critical, high, warning, healthy, and stale mean</li>
+        <li>Example end-to-end company journey</li>
+        <li>Troubleshooting guide</li>
+      </ol>
+    </section>
+
+    <section class="section page-break">
+      <h2>1. What Resilytics Does</h2>
+      <p>
+        Resilytics helps a company move from <strong>raw business data</strong> to
+        <strong>clear decisions</strong>.
+      </p>
+      <p>
+        The platform is designed around a practical flow:
+      </p>
+
+      <div class="flow">
+        <div class="flow-step">Upload or connect data</div>
+        <div class="flow-step">Validate and model the data</div>
+        <div class="flow-step">Calculate health and risk</div>
+        <div class="flow-step">Run simulations and compare options</div>
+        <div class="flow-step">Export executive guidance</div>
+      </div>
+
+      <div class="grid grid-2" style="margin-top: 16px;">
+        <article class="card">
+          <h3>What goes in</h3>
+          <p>
+            Sales transactions, product information, region or city information, pricing, quantities,
+            time-based order history, and optionally customer or channel fields.
+          </p>
+        </article>
+        <article class="card">
+          <h3>What comes out</h3>
+          <p>
+            KPI snapshots, revenue trend, concentration exposure, business health, risk drivers,
+            downside probability, shock simulation results, ranked strategies, and board-ready reporting.
+          </p>
+        </article>
+      </div>
+
+      <div class="note" style="margin-top: 14px;">
+        <p>
+          Resilytics is not just a dashboard. It is meant to behave like a
+          <strong>Decision OS</strong>: first understand the business, then understand the risk,
+          then test what could happen, then decide what to do.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>2. The Full Journey From 0 To 100</h2>
+      <p>
+        This is the easiest way to understand the whole product:
+      </p>
+
+      <div class="grid grid-2">
+        <article class="card">
+          <h3>Step 0. Create or enter a workspace</h3>
+          <p>
+            A company workspace is the tenant area where that company&apos;s data, models,
+            dataset versions, snapshots, decisions, and reports live.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Step 1. Choose the data path</h3>
+          <p>
+            You can start with a live company upload, a connector path, or a sample dataset.
+            Sample mode is good for demos. Live data is needed for real company insight.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Step 2. Upload or connect sales data</h3>
+          <p>
+            The product accepts CSV and Excel files. The most common start is a sales file
+            with order date, product, quantity, price, revenue, and city.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Step 3. Parse and map the schema</h3>
+          <p>
+            Resilytics maps incoming columns into a canonical business model.
+            This is how different source files become one standard structure inside the platform.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Step 4. Build the modeled dataset</h3>
+          <p>
+            The upload pipeline counts what was received, parsed, canonicalized, modeled,
+            inserted, skipped, or rejected. A dataset version is created so that the result is tracked.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Step 5. Score data trust</h3>
+          <p>
+            The platform calculates source quality, modeling coverage, rejection rate,
+            and a trust status such as healthy, warning, or critical.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Step 6. Create KPI and intelligence snapshots</h3>
+          <p>
+            KPI snapshot, RDI, risk indexes, and drift-ready historical checkpoints are generated.
+            This is where the business starts to become readable in executive terms.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Step 7. Enter Decision OS</h3>
+          <p>
+            The executive workflow usually starts with Business Health,
+            then moves to Risk Drivers, then to Shock Simulator, then Decision Scenarios.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Step 8. Stress-test the company</h3>
+          <p>
+            Shock Simulator asks &quot;What if something bad occurs?&quot;
+            Decision Scenarios asks &quot;What should we do next?&quot;
+          </p>
+        </article>
+        <article class="card">
+          <h3>Step 9. Export the decision story</h3>
+          <p>
+            Reports, summary views, and governance pages make it easier to show evidence,
+            recommendations, and confidence to leadership, investors, or boards.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section page-break">
+      <h2>3. Roles In Resilytics</h2>
+      <p>
+        The product is organized around three main working sections:
+        <strong>Admin</strong>, <strong>Analyst</strong>, and <strong>Executive</strong>.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Role</th>
+              <th>Main goal</th>
+              <th>What this role normally does</th>
+              <th>Typical pages</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Admin</strong></td>
+              <td>Set up and control the workspace</td>
+              <td>
+                Upload data, activate dataset versions, check trust, manage governance,
+                manage alerts, use operations tools, and keep the system decision-ready
+              </td>
+              <td>Onboarding, Data Upload, Dataset Versions, Model Governance, Alerts, Operations, Subscription</td>
+            </tr>
+            <tr>
+              <td><strong>Analyst</strong></td>
+              <td>Validate evidence and prepare structured insight</td>
+              <td>
+                Inspect uploads, compare datasets, review drift and trend evidence,
+                review reports, and support the executive decision process
+              </td>
+              <td>Data Upload, Snapshot History, Dataset Versions, Drift Monitoring, Reports, Decision Ledger</td>
+            </tr>
+            <tr>
+              <td><strong>Executive</strong></td>
+              <td>Make or review business decisions</td>
+              <td>
+                Read the business verdict, understand what is driving risk,
+                simulate downside events, compare options, and export board-ready output
+              </td>
+              <td>Business Health, Risk Drivers, Shock Simulator, Decision Scenarios, Ask Resilytics, Reports</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid grid-3" style="margin-top: 16px;">
+        <article class="card">
+          <h3>Admin can usually see everything</h3>
+          <p>
+            In the current product design, admin or owner users can open admin tools,
+            analyst tools, and executive views.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Analyst usually sees analyst and executive views</h3>
+          <p>
+            Analysts normally work in platform and analytics views, but they also need
+            access to the executive story to support decisions.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Executive stays focused on decisions</h3>
+          <p>
+            Executives do not need to manage raw ingestion details every day.
+            They start from Business Health and move forward to action.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>4. What Data You Should Upload</h2>
+      <p>
+        Resilytics works best when you start with a sales dataset. The product accepts:
+      </p>
+      <p>
+        <span class="pill">.csv</span>
+        <span class="pill">.xlsx</span>
+        <span class="pill">.xls</span>
+      </p>
+
+      <div class="grid grid-2">
+        <article class="card">
+          <h3>Recommended columns</h3>
+          <ul>
+            <li>Order Date</li>
+            <li>Product</li>
+            <li>Quantity Ordered</li>
+            <li>Price Each</li>
+            <li>Sales</li>
+            <li>Margin</li>
+            <li>Discount Rate</li>
+            <li>Marketing Spend</li>
+            <li>City</li>
+            <li>channel</li>
+            <li>currency</li>
+            <li>customer_id</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Minimum business fields that must be derivable</h3>
+          <ul>
+            <li><strong>timestamp</strong> from something like Order Date</li>
+            <li><strong>sku_id</strong> from something like Product</li>
+            <li><strong>quantity</strong> from something like Quantity Ordered</li>
+            <li><strong>price_per_unit</strong> from something like Price Each</li>
+            <li><strong>revenue_amount</strong> from something like Sales</li>
+            <li><strong>region</strong> from something like City</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="note" style="margin-top: 14px;">
+        <p>
+          If you do not have live company data yet, you can use the sample dataset.
+          That is useful for demo and learning. But sample mode is not the same as live company intelligence.
+        </p>
+      </div>
+
+      <div class="danger" style="margin-top: 14px;">
+        <p>
+          A file can upload successfully and still not be decision-ready.
+          Upload success only means the system received the file.
+          Decision-ready means the modeled result has acceptable trust, usable coverage,
+          and enough history for the modules you want to use.
+        </p>
+      </div>
+    </section>
+
+    <section class="section page-break">
+      <h2>5. Admin Workflow</h2>
+      <p>
+        Admin is the role that gets the workspace ready for everybody else.
+        If you want a simple sentence for the admin job, it is this:
+      </p>
+      <div class="highlight">
+        <p>
+          <strong>Admin turns raw data into a trusted, activated, and governed workspace.</strong>
+        </p>
+      </div>
+
+      <div class="grid grid-2" style="margin-top: 16px;">
+        <article class="card">
+          <h3>5.1 Start with onboarding</h3>
+          <p>
+            Admin usually starts in onboarding or activation. At this stage,
+            the goal is to move the company from &quot;no data&quot; to &quot;workspace ready&quot;.
+          </p>
+          <ul>
+            <li>Choose sample mode or live company mode</li>
+            <li>Upload a sales file or move into connector setup</li>
+            <li>Watch the activation summary after processing finishes</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>5.2 Use Data Upload</h3>
+          <p>
+            Data Upload is where admin pushes a file into the system and gets instant analysis.
+            This page is not only for upload. It also shows what the backend learned from the file.
+          </p>
+          <ul>
+            <li>Upload the file</li>
+            <li>See ingestion counts and dataset version label</li>
+            <li>See trust status, rejection rate, source quality, and coverage</li>
+            <li>Download template, comparison package, or rejection report</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>5.3 Read the trust result</h3>
+          <p>
+            After upload, admin should always check:
+          </p>
+          <ul>
+            <li><strong>Rows received</strong> vs <strong>rows modeled</strong></li>
+            <li><strong>Rows rejected</strong> and <strong>top rejection reason</strong></li>
+            <li><strong>Source quality score</strong></li>
+            <li><strong>Modeling coverage score</strong></li>
+            <li><strong>Trust status</strong>: healthy, warning, or critical</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>5.4 Manage dataset versions</h3>
+          <p>
+            Every meaningful upload becomes a dataset version. Admin can:
+          </p>
+          <ul>
+            <li>See which version is active</li>
+            <li>Compare base vs target versions</li>
+            <li>Open quality report per version</li>
+            <li>Download sampled rejected row report</li>
+            <li>Activate another version if needed</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>5.5 Watch activation readiness</h3>
+          <p>
+            When the modeling flow completes, the Activation page explains what became available:
+          </p>
+          <ul>
+            <li>Dataset parsed</li>
+            <li>Schema mapped</li>
+            <li>Canonical model built</li>
+            <li>Intelligence engine initialized</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>5.6 Use governance and operations</h3>
+          <p>
+            Admin also owns system-level controls:
+          </p>
+          <ul>
+            <li><strong>Model Governance</strong> for lineage, version notes, and export framing</li>
+            <li><strong>Alerts</strong> for threshold rules like low RDI or high drift</li>
+            <li><strong>Operations</strong> for backend actions like recompute, snapshot, or pipeline jobs</li>
+            <li><strong>Subscription</strong> for plan-related control pages</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="note" style="margin-top: 14px;">
+        <p>
+          Some sensitive admin actions require an internal API key in addition to a normal admin login.
+          This is deliberate. It adds a second gate for high-impact actions.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>6. Analyst Workflow</h2>
+      <p>
+        Analyst is the role that turns the workspace into a reliable evidence base.
+        If admin makes the workspace possible, analyst makes the workspace trustworthy and usable.
+      </p>
+
+      <div class="grid grid-2">
+        <article class="card">
+          <h3>6.1 Validate the upload result</h3>
+          <p>
+            Analysts check whether the data tells a believable story.
+            They do not stop at &quot;upload succeeded&quot;.
+          </p>
+          <ul>
+            <li>Look at trend shape</li>
+            <li>Check whether top products make sense</li>
+            <li>Check whether city split makes sense</li>
+            <li>Check if growth and volatility signals are realistic</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>6.2 Compare dataset versions</h3>
+          <p>
+            Analysts often compare new data against previous data.
+            This helps answer questions like:
+          </p>
+          <ul>
+            <li>Did coverage improve?</li>
+            <li>Did rejection rate get worse?</li>
+            <li>Did quality improve enough to trust the new upload?</li>
+            <li>Should the new version be activated?</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>6.3 Watch drift and history</h3>
+          <p>
+            Analysts use Snapshot History and Drift Monitoring to see whether the business pattern is moving.
+            This is especially helpful when leaders ask whether a change is temporary or structural.
+          </p>
+        </article>
+        <article class="card">
+          <h3>6.4 Prepare evidence for executives</h3>
+          <p>
+            Analysts are usually the bridge between raw evidence and executive action.
+            They help explain:
+          </p>
+          <ul>
+            <li>Which signal changed</li>
+            <li>Which driver matters most</li>
+            <li>What the downside probability means</li>
+            <li>Which strategy looks strongest and why</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>6.5 Use reports and decision ledger</h3>
+          <p>
+            Analyst users often spend time in:
+          </p>
+          <ul>
+            <li><strong>Reports</strong> to create presentation-ready evidence</li>
+            <li><strong>Decision Ledger</strong> to review what strategies were recommended or simulated</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>6.6 Support simulation quality</h3>
+          <p>
+            Shock and scenario results are only as good as the data underneath them.
+            Analysts help make sure the simulation inputs are grounded in real operating history.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section page-break">
+      <h2>7. Executive Workflow</h2>
+      <p>
+        Executive is the role that uses Resilytics to answer one business question:
+        <strong>What should we do next, and why?</strong>
+      </p>
+
+      <div class="grid grid-2">
+        <article class="card">
+          <h3>7.1 Start in Business Health</h3>
+          <p>
+            Business Health is the executive front door. It gives the current business verdict,
+            the main risk driver, downside probability, and the top next action.
+          </p>
+        </article>
+        <article class="card">
+          <h3>7.2 Move to Risk Drivers</h3>
+          <p>
+            Risk Drivers explains <strong>why</strong> the business is in its current posture.
+            It breaks the situation into structural, concentration, operational, growth, and drift pressure.
+          </p>
+        </article>
+        <article class="card">
+          <h3>7.3 Use Shock Simulator</h3>
+          <p>
+            Shock Simulator is where an executive stress-tests the business.
+            Example: &quot;What happens if revenue drops 20%?&quot;
+          </p>
+        </article>
+        <article class="card">
+          <h3>7.4 Use Decision Scenarios</h3>
+          <p>
+            Decision Scenarios compares strategic pathways after or alongside simulation.
+            It answers: &quot;Which option gives the best tradeoff of gain, risk, and confidence?&quot;
+          </p>
+        </article>
+        <article class="card">
+          <h3>7.5 Ask Resilytics</h3>
+          <p>
+            Ask Resilytics acts like a decision copilot.
+            It is not meant to be generic chat. It should interpret the tenant&apos;s current state and route the user to the next step.
+          </p>
+        </article>
+        <article class="card">
+          <h3>7.6 Export reports</h3>
+          <p>
+            Executive Reports packages the story into a board-ready structure:
+            situation, risk, root cause, options, recommendation, and expected impact.
+          </p>
+        </article>
+      </div>
+
+      <div class="highlight" style="margin-top: 14px;">
+        <p>
+          The normal executive flow is:
+          <strong>Business Health -> Risk Drivers -> Shock Simulator -> Decision Scenarios -> Reports</strong>.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>8. Main Product Pages Explained</h2>
+
+      <div class="grid grid-2">
+        <article class="card">
+          <h3>Onboarding</h3>
+          <p>
+            Used when the workspace is empty. It helps the user choose sample mode or live data mode
+            and opens the correct first workflow.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Activation Complete</h3>
+          <p>
+            Appears after a successful modeling flow. It explains what the system finished
+            and what capabilities were unlocked.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Data Upload</h3>
+          <p>
+            Upload a CSV or Excel file and immediately see ingestion, quality, trend, top products,
+            revenue by city, and comparison information.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Dataset Versions</h3>
+          <p>
+            The version ledger for uploads. Lets users compare versions, inspect trust and rejection,
+            and activate the version they want to use.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Snapshot History</h3>
+          <p>
+            Shows historical RDI trend and also opens the versions and ingestion tabs.
+            Good for seeing how the company has changed over time.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Business Health</h3>
+          <p>
+            The executive health verdict page. Shows RDI, downside probability, primary risk driver,
+            confidence, history, driver mix, and top recommendations.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Risk Drivers</h3>
+          <p>
+            Explains the cause of the current posture.
+            Shows driver decomposition, drift timeline, and analytical evidence.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Shock Simulator</h3>
+          <p>
+            Lets users define a downside event, run a calibrated simulation,
+            inspect the changed probability distribution, and review ranked mitigation options.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Decision Scenarios</h3>
+          <p>
+            Compares strategy options using revenue impact, margin effect, downside risk, and confidence.
+            This is where decision tradeoffs become explicit.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Ask Resilytics</h3>
+          <p>
+            Gives a guided decision copilot experience. Good for asking what the platform thinks the next action should be.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Reports</h3>
+          <p>
+            Packages the executive story in a printable or exportable way.
+            Good for investor updates, leadership briefings, and board communication.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Model Governance, Alerts, Operations</h3>
+          <p>
+            These are admin-facing control pages for confidence, thresholds, lineage, and system actions.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section page-break">
+      <h2>9. How To Use Shock Simulator</h2>
+      <p>
+        Shock Simulator is one of the most important parts of Resilytics because it moves the user
+        from static analysis to downside planning.
+      </p>
+
+      <div class="grid grid-2">
+        <article class="card">
+          <h3>What it is for</h3>
+          <p>
+            Shock Simulator is used to test what happens if the business is hit by a negative event.
+            It helps answer questions like:
+          </p>
+          <ul>
+            <li>What if revenue drops 20%?</li>
+            <li>What if a major customer churns?</li>
+            <li>What if the top product collapses?</li>
+            <li>What if costs rise?</li>
+            <li>What if we cut marketing?</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Supported shock types</h3>
+          <ul>
+            <li>Revenue Decline</li>
+            <li>Customer Churn</li>
+            <li>Top Product Collapse</li>
+            <li>Price Change</li>
+            <li>Cost Increase</li>
+            <li>Marketing Reduction</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="table-wrap" style="margin-top: 16px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Step</th>
+              <th>What the user does</th>
+              <th>What Resilytics does</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1</strong></td>
+              <td>Write the executive question</td>
+              <td>Parses the question and uses it to shape the shock run</td>
+            </tr>
+            <tr>
+              <td><strong>2</strong></td>
+              <td>Select the shock type</td>
+              <td>Chooses the impact logic for that kind of disruption</td>
+            </tr>
+            <tr>
+              <td><strong>3</strong></td>
+              <td>Set percentage change</td>
+              <td>Applies the size of the downside or pricing move</td>
+            </tr>
+            <tr>
+              <td><strong>4</strong></td>
+              <td>Optionally set affected product or affected customer</td>
+              <td>Adds more specific concentration-aware impact</td>
+            </tr>
+            <tr>
+              <td><strong>5</strong></td>
+              <td>Set horizon days and iteration count</td>
+              <td>Runs the probabilistic simulation over that time window</td>
+            </tr>
+            <tr>
+              <td><strong>6</strong></td>
+              <td>Press Run Shock Simulation</td>
+              <td>Creates an async shock job and stores the run result</td>
+            </tr>
+            <tr>
+              <td><strong>7</strong></td>
+              <td>Read the probability distribution</td>
+              <td>Shows expected path, downside probability, and confidence interval</td>
+            </tr>
+            <tr>
+              <td><strong>8</strong></td>
+              <td>Review ranked strategies</td>
+              <td>Ranks mitigation strategies by score, recovery, risk reduction, and confidence</td>
+            </tr>
+            <tr>
+              <td><strong>9</strong></td>
+              <td>Move to Decision Scenarios</td>
+              <td>Turns the stress test into an executive recommendation flow</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid grid-3" style="margin-top: 16px;">
+        <article class="card">
+          <h3>Read this card first</h3>
+          <p><strong>Shock Type</strong> tells you what kind of bad event you are testing.</p>
+        </article>
+        <article class="card">
+          <h3>Read this card second</h3>
+          <p><strong>Severity</strong> tells you how large the event is, for example 20%.</p>
+        </article>
+        <article class="card">
+          <h3>Read this card third</h3>
+          <p><strong>Job Status</strong> tells you whether the simulation is still running or already completed.</p>
+        </article>
+      </div>
+
+      <div class="note" style="margin-top: 14px;">
+        <p>
+          Shock Simulator answers <strong>&quot;What if something bad happens?&quot;</strong>
+          Decision Scenarios answers <strong>&quot;What should we do about it?&quot;</strong>.
+          Use them together.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>10. The 4 Interface Layers And What Each Layer Tells You</h2>
+      <p>
+        Many executive-facing screens in Resilytics use a layered reading pattern.
+        This helps the user move from verdict to evidence without getting lost.
+      </p>
+
+      <div class="grid">
+        <article class="card">
+          <h3>Layer 1 - Executive Verdict</h3>
+          <p>
+            This is the first answer. It tells the user the current conclusion in one screen:
+            the main score, the main risk class or posture, the primary driver, the confidence signal,
+            and the top next action.
+          </p>
+          <p><strong>Use this layer when you want the summary first.</strong></p>
+        </article>
+        <article class="card">
+          <h3>Layer 2 - Structural Driver Overview</h3>
+          <p>
+            This layer breaks the summary into the major drivers behind it.
+            It usually answers: what parts of the business are pushing the current verdict?
+          </p>
+          <p><strong>Use this layer when you want to know what is driving the score.</strong></p>
+        </article>
+        <article class="card">
+          <h3>Layer 3 - Interpretation Rail</h3>
+          <p>
+            This is where the product explains the meaning of the evidence in words.
+            It gives context, interpretation, and an action-oriented reading instead of leaving the user alone with charts.
+          </p>
+          <p><strong>Use this layer when you want the explanation, not just the metric.</strong></p>
+        </article>
+        <article class="card">
+          <h3>Layer 4 - Strategic Simulation And Forward Intelligence</h3>
+          <p>
+            This layer connects the current picture to future action.
+            It usually points toward scenario ranking, shock simulation, forecast envelopes, or recommended pathways.
+          </p>
+          <p><strong>Use this layer when you want to move from analysis into decision-making.</strong></p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section page-break">
+      <h2>11. Scores, Metrics, And What They Mean</h2>
+      <p>
+        Resilytics has many numbers, but they are not all the same.
+        Some numbers are overall business health numbers.
+        Some numbers are data quality numbers.
+        Some numbers are alert numbers.
+        The easiest way to read the product is to ask:
+        <strong>Is this number measuring business strength, data trust, or future risk?</strong>
+      </p>
+
+      <div class="table-wrap" style="margin-top: 16px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Metric</th>
+              <th>What it means in simple words</th>
+              <th>How to use it</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>RDI Score</strong></td>
+              <td>Overall Revenue Durability Index. Tells how strong and durable revenue looks.</td>
+              <td>Use as the headline business resilience score.</td>
+            </tr>
+            <tr>
+              <td><strong>Growth</strong></td>
+              <td>How well the business is increasing revenue over time.</td>
+              <td>Read with stability so you know whether growth is strong and reliable.</td>
+            </tr>
+            <tr>
+              <td><strong>Stability</strong></td>
+              <td>How smooth or volatile revenue is.</td>
+              <td>Lower volatility usually means better durability.</td>
+            </tr>
+            <tr>
+              <td><strong>Concentration Risk</strong></td>
+              <td>How dependent the business is on a small number of customers, products, or regions.</td>
+              <td>High concentration means the business can be hit hard by one loss.</td>
+            </tr>
+            <tr>
+              <td><strong>Geo / Operational Score</strong></td>
+              <td>How diversified and operationally healthy the business looks.</td>
+              <td>Use to understand structural strength beyond just revenue growth.</td>
+            </tr>
+            <tr>
+              <td><strong>Drift</strong></td>
+              <td>How much current incoming data is moving away from the expected historical pattern.</td>
+              <td>High drift means the model should be reviewed carefully.</td>
+            </tr>
+            <tr>
+              <td><strong>Downside Probability</strong></td>
+              <td>Chance of falling into a worse business outcome in forecast or simulation.</td>
+              <td>Use for planning, risk mitigation, and decision ranking.</td>
+            </tr>
+            <tr>
+              <td><strong>Trust Status</strong></td>
+              <td>Whether the uploaded dataset looks healthy enough for reliable modeling.</td>
+              <td>Check this before making major decisions from the numbers.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>12. What RDI Really Means</h2>
+      <p>
+        <strong>RDI</strong> means <strong>Revenue Durability Index</strong>.
+        This is the main business resilience score in Resilytics.
+      </p>
+      <p>
+        In simple language, RDI answers this question:
+        <strong>How strong, stable, and dependable is this company&apos;s revenue?</strong>
+      </p>
+
+      <div class="grid grid-2">
+        <article class="card">
+          <h3>If RDI is higher</h3>
+          <ul>
+            <li>Revenue is more durable</li>
+            <li>Business performance is more stable</li>
+            <li>Concentration problems are lower</li>
+            <li>Leadership can make decisions with more confidence</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>If RDI is lower</h3>
+          <ul>
+            <li>Revenue may be fragile</li>
+            <li>The company may depend too much on one customer, one product, or one region</li>
+            <li>Instability or operational weakness may be rising</li>
+            <li>The business may be more exposed during a shock event</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="grid" style="margin-top: 16px;">
+        <article class="card">
+          <h3>How Resilytics builds RDI</h3>
+          <p>
+            The platform combines multiple components such as growth quality,
+            revenue stability, concentration risk, geographic balance, and operational signals.
+            This means RDI is not one raw sales number.
+            It is a combined strength score.
+          </p>
+        </article>
+      </div>
+
+      <div class="table-wrap" style="margin-top: 16px;">
+        <table>
+          <thead>
+            <tr>
+              <th>RDI range</th>
+              <th>Simple meaning</th>
+              <th>What leaders should do</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>75 to 100</strong></td>
+              <td>Very strong durability</td>
+              <td>Protect the strengths and test growth opportunities</td>
+            </tr>
+            <tr>
+              <td><strong>55 to 74</strong></td>
+              <td>Good, but some risk is visible</td>
+              <td>Watch the main drivers and reduce exposure early</td>
+            </tr>
+            <tr>
+              <td><strong>35 to 54</strong></td>
+              <td>Guarded or weak zone</td>
+              <td>Focus on concentration, drift, and margin pressure</td>
+            </tr>
+            <tr>
+              <td><strong>0 to 34</strong></td>
+              <td>Fragile or unstable revenue picture</td>
+              <td>Treat as urgent and investigate root causes immediately</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note" style="margin-top: 14px;">
+        <p>
+          Important: some screens may use slightly different words such as
+          <strong>High Risk</strong>, <strong>Elevated</strong>, <strong>Guarded</strong>, or <strong>Critical</strong>.
+          This is a presentation difference between modules.
+          The best reading method is: first read the score, then read the reason, then read the label.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>13. What Critical, High, Warning, Healthy, And Stale Mean</h2>
+      <p>
+        Resilytics uses status words in many places.
+        Some of these status words refer to business risk.
+        Some refer to dataset quality.
+        Some refer to platform freshness.
+      </p>
+
+      <div class="table-wrap" style="margin-top: 16px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Word</th>
+              <th>Meaning in simple language</th>
+              <th>Where you may see it</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Critical</strong></td>
+              <td>Something needs urgent attention. The risk is severe, or the data quality problem is serious.</td>
+              <td>Alerts, executive severity, drift, trust problems</td>
+            </tr>
+            <tr>
+              <td><strong>High</strong></td>
+              <td>The risk is already meaningful and should not be ignored.</td>
+              <td>Risk classes and business interpretation</td>
+            </tr>
+            <tr>
+              <td><strong>Warning</strong></td>
+              <td>Not yet a crisis, but a sign that attention is needed.</td>
+              <td>Alerts, thresholds, concentration, downside signals</td>
+            </tr>
+            <tr>
+              <td><strong>Healthy</strong></td>
+              <td>The uploaded dataset looks good enough for normal analysis.</td>
+              <td>Dataset Versions and trust status</td>
+            </tr>
+            <tr>
+              <td><strong>Stale</strong></td>
+              <td>The data is old and may no longer reflect the current business.</td>
+              <td>Data readiness and tenant data state</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid grid-2" style="margin-top: 16px;">
+        <article class="card">
+          <h3>When data trust is critical</h3>
+          <p>
+            This usually means the upload had major mapping problems,
+            too many rejected rows, or almost no usable modeled rows.
+            In that case, fix the data before trusting the business conclusions.
+          </p>
+        </article>
+        <article class="card">
+          <h3>When business risk is critical</h3>
+          <p>
+            This usually means the resilience picture is weak,
+            the downside probability is dangerous, or the business has a major concentration or drift issue.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section page-break">
+      <h2>14. Data States And What To Do Next</h2>
+      <p>
+        The platform tracks whether a workspace is ready for analysis.
+        This is important because not every workspace is equally ready on day one.
+      </p>
+
+      <div class="table-wrap" style="margin-top: 16px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Data state</th>
+              <th>What it means</th>
+              <th>What the team should do</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>No Data</strong></td>
+              <td>No usable uploaded business data is available yet.</td>
+              <td>Admin uploads the first dataset.</td>
+            </tr>
+            <tr>
+              <td><strong>Insufficient Data</strong></td>
+              <td>Some data exists, but not enough for reliable executive intelligence.</td>
+              <td>Upload more days of sales activity and confirm mappings.</td>
+            </tr>
+            <tr>
+              <td><strong>Sample Data</strong></td>
+              <td>The workspace is running on demo or placeholder data.</td>
+              <td>Replace with real company data for actual decisions.</td>
+            </tr>
+            <tr>
+              <td><strong>Live Data</strong></td>
+              <td>The system has enough recent business data for analysis.</td>
+              <td>Use executive, analyst, and simulation workflows normally.</td>
+            </tr>
+            <tr>
+              <td><strong>Stale Data</strong></td>
+              <td>The data is too old and may not represent current reality.</td>
+              <td>Upload a fresh dataset before presenting conclusions.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note" style="margin-top: 14px;">
+        <p>
+          In practice, executive features work best when the workspace has a useful history of daily revenue
+          and at least one KPI snapshot.
+          More complete and more recent data gives better results.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>15. Example End-To-End Journey Using Sales Data</h2>
+      <p>
+        This section shows a simple example from start to finish.
+        Imagine a company uploads sales data with columns like date, product, quantity, price, sales, margin, city, and customer.
+      </p>
+
+      <div class="table-wrap" style="margin-top: 16px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Stage</th>
+              <th>What happens</th>
+              <th>Who mainly uses it</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. Upload</strong></td>
+              <td>Admin uploads the sales file and confirms the field mapping.</td>
+              <td>Admin</td>
+            </tr>
+            <tr>
+              <td><strong>2. Validation</strong></td>
+              <td>System checks which rows are usable, which rows failed, and whether trust is healthy.</td>
+              <td>Admin and Analyst</td>
+            </tr>
+            <tr>
+              <td><strong>3. Snapshot creation</strong></td>
+              <td>The platform creates KPI and resilience snapshots from the uploaded data.</td>
+              <td>System</td>
+            </tr>
+            <tr>
+              <td><strong>4. Analysis</strong></td>
+              <td>Analyst reviews drift, trends, risk drivers, and the quality of the business signals.</td>
+              <td>Analyst</td>
+            </tr>
+            <tr>
+              <td><strong>5. Executive view</strong></td>
+              <td>Executive reads the high-level business health story and the main risks.</td>
+              <td>Executive</td>
+            </tr>
+            <tr>
+              <td><strong>6. Shock test</strong></td>
+              <td>Executive or analyst tests a downside event such as 20% revenue decline.</td>
+              <td>Executive and Analyst</td>
+            </tr>
+            <tr>
+              <td><strong>7. Strategy choice</strong></td>
+              <td>Decision Scenarios ranks the best response options.</td>
+              <td>Executive</td>
+            </tr>
+            <tr>
+              <td><strong>8. Reporting</strong></td>
+              <td>The team shares the summary in reports or governance discussions.</td>
+              <td>All roles</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid grid-3" style="margin-top: 16px;">
+        <article class="card">
+          <h3>Admin outcome</h3>
+          <p>The platform is loaded with clean data and ready for use.</p>
+        </article>
+        <article class="card">
+          <h3>Analyst outcome</h3>
+          <p>The analyst understands what is driving performance and where the weak points are.</p>
+        </article>
+        <article class="card">
+          <h3>Executive outcome</h3>
+          <p>The executive sees the current resilience level and what action to take next.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>16. Troubleshooting Guide</h2>
+      <p>
+        If something does not look right, use this simple checklist.
+      </p>
+
+      <div class="table-wrap" style="margin-top: 16px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Problem</th>
+              <th>Likely reason</th>
+              <th>What to do</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>No executive dashboard numbers</strong></td>
+              <td>Not enough usable data yet</td>
+              <td>Upload more recent daily sales data and confirm snapshots exist.</td>
+            </tr>
+            <tr>
+              <td><strong>Dataset shows critical trust</strong></td>
+              <td>Bad mapping, high rejection, or zero modeled rows</td>
+              <td>Review upload format and fix columns or values.</td>
+            </tr>
+            <tr>
+              <td><strong>Scores changed suddenly</strong></td>
+              <td>Fresh data introduced a new pattern or drift</td>
+              <td>Check drift, risk drivers, and recent upload changes.</td>
+            </tr>
+            <tr>
+              <td><strong>Simulation feels severe</strong></td>
+              <td>Shock percentage or concentration exposure is high</td>
+              <td>Run a smaller shock and compare the result.</td>
+            </tr>
+            <tr>
+              <td><strong>Data is stale</strong></td>
+              <td>Latest upload is too old</td>
+              <td>Upload a new file before using the dashboard for decisions.</td>
+            </tr>
+            <tr>
+              <td><strong>Different screens use different labels</strong></td>
+              <td>Modules present risk classes in different ways</td>
+              <td>Read the score, explanation, and driver evidence together.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section page-break">
+      <h2>17. Final Takeaway</h2>
+      <p>
+        Resilytics is a business resilience platform.
+        It starts with uploaded company data, turns that data into trusted analytical signals,
+        and then helps leaders understand business health, risk drivers, and decision options.
+      </p>
+      <p>
+        The easiest way to remember the product is this:
+      </p>
+      <div class="grid grid-3">
+        <article class="card">
+          <h3>Admin</h3>
+          <p>Prepares the system, uploads data, and keeps the platform reliable.</p>
+        </article>
+        <article class="card">
+          <h3>Analyst</h3>
+          <p>Investigates what the numbers mean and explains the drivers behind the business story.</p>
+        </article>
+        <article class="card">
+          <h3>Executive</h3>
+          <p>Uses the final insights to decide what to protect, fix, or change.</p>
+        </article>
+      </div>
+
+      <div class="note" style="margin-top: 16px;">
+        <p>
+          If the team follows this order
+          <strong>upload, validate, analyze, simulate, decide</strong>
+          the platform becomes much easier to use.
+          That is the full Resilytics journey from 0 to 100.
+        </p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
