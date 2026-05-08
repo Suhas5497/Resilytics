@@ -3,9 +3,13 @@ import socket
 from pathlib import Path
 from urllib.parse import quote_plus
 
-from sqlalchemy import create_engine
-from sqlalchemy.orm import declarative_base, sessionmaker
-
+# ── DATABASE_URL resolution — must happen before engine creation ──────────────
+#
+# Priority:
+#   1. DATABASE_URL env var (Railway / Render / any managed host)
+#      - "postgres://" is rewritten to "postgresql://" for SQLAlchemy psycopg2.
+#   2. Individual DB_USER / DB_PASSWORD / DB_NAME vars (local Docker dev).
+#      - Tries the Docker service hostname first; falls back to localhost.
 
 def _strip_optional_quotes(value: str) -> str:
     text = value.strip()
@@ -16,8 +20,10 @@ def _strip_optional_quotes(value: str) -> str:
 
 def _load_local_env() -> None:
     """
-    Load repo-local .env files for developer commands.
-    Existing environment variables always take precedence.
+    Load repo-local .env files for developer commands run outside Docker.
+    Existing environment variables (injected by Railway / Render / Docker)
+    always take precedence — this never overwrites a variable that is already
+    set in the process environment.
     """
     candidates = [
         Path(__file__).resolve().parents[2] / ".env",
@@ -41,21 +47,37 @@ def _load_local_env() -> None:
 _load_local_env()
 
 
-def _required_env(name: str) -> str:
-    value = os.getenv(name)
-    if value:
-        return value
-    raise RuntimeError(f"Missing required environment variable: {name}")
+def _resolve_database_url() -> str:
+    """
+    Return a SQLAlchemy-compatible PostgreSQL URL.
 
+    Checks DATABASE_URL first so Railway / Render deploys work without any
+    additional variables.  Falls back to individual DB_* vars for local Docker.
+    """
+    raw = os.getenv("DATABASE_URL", "").strip()
 
-def resolve_database_url() -> str:
-    configured = os.getenv("DATABASE_URL")
-    if configured:
-        return configured
+    if raw:
+        # Railway and older Heroku-style providers emit "postgres://" which
+        # SQLAlchemy's psycopg2 dialect does not accept — rewrite to
+        # "postgresql://" (synchronous psycopg2, compatible with create_engine).
+        if raw.startswith("postgres://"):
+            raw = raw.replace("postgres://", "postgresql://", 1)
+        return raw
 
-    db_user = _required_env("DB_USER")
-    db_password = _required_env("DB_PASSWORD")
-    db_name = _required_env("DB_NAME")
+    # ── Local Docker fallback ─────────────────────────────────────────────────
+    def _req(name: str) -> str:
+        val = os.getenv(name, "").strip()
+        if not val:
+            raise RuntimeError(
+                f"Missing required environment variable: {name}\n"
+                "Set DATABASE_URL for managed deployments, or set DB_USER / "
+                "DB_PASSWORD / DB_NAME for local Docker development."
+            )
+        return val
+
+    db_user = _req("DB_USER")
+    db_password = _req("DB_PASSWORD")
+    db_name = _req("DB_NAME")
     docker_host = os.getenv("DB_HOST_DOCKER", "db")
     local_host = os.getenv("DB_HOST_LOCAL", "localhost")
     db_port = os.getenv("DB_PORT", "5433")
@@ -64,8 +86,14 @@ def resolve_database_url() -> str:
     encoded_password = quote_plus(db_password)
     encoded_db_name = quote_plus(db_name)
 
-    docker_url = f"postgresql://{encoded_user}:{encoded_password}@{docker_host}:{db_port}/{encoded_db_name}"
-    local_url = f"postgresql://{encoded_user}:{encoded_password}@{local_host}:{db_port}/{encoded_db_name}"
+    docker_url = (
+        f"postgresql://{encoded_user}:{encoded_password}"
+        f"@{docker_host}:{db_port}/{encoded_db_name}"
+    )
+    local_url = (
+        f"postgresql://{encoded_user}:{encoded_password}"
+        f"@{local_host}:{db_port}/{encoded_db_name}"
+    )
 
     try:
         socket.gethostbyname(docker_host)
@@ -74,7 +102,10 @@ def resolve_database_url() -> str:
         return local_url
 
 
-DATABASE_URL = resolve_database_url()
+from sqlalchemy import create_engine
+from sqlalchemy.orm import declarative_base, sessionmaker
+
+DATABASE_URL = _resolve_database_url()
 
 engine = create_engine(
     DATABASE_URL,
@@ -85,7 +116,7 @@ engine = create_engine(
 SessionLocal = sessionmaker(
     autocommit=False,
     autoflush=False,
-    bind=engine
+    bind=engine,
 )
 
 Base = declarative_base()
