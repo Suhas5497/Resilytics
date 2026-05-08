@@ -60,34 +60,19 @@ services:
   # ── React Frontend (Static Site) ────────────────────────────────────────────
   # Vite build — VITE_API_BASE_URL is baked into the JS bundle at build time.
   # Update VITE_API_BASE_URL to your custom domain once DNS is live.
-  - type: static
+  - type: web
     name: resilytics-frontend
-    buildCommand: cd frontend && npm ci && npm run build
-    staticPublishPath: ./frontend/dist
-    autoDeploy: true
+    env: static
+    buildCommand: cd frontend && npm install && npm run build
+    staticPublishPath: frontend/dist
+    pullRequestPreviewsEnabled: false
     routes:
       - type: rewrite
         source: /*
         destination: /index.html
-    headers:
-      - path: /*
-        name: X-Frame-Options
-        value: DENY
-      - path: /*
-        name: X-Content-Type-Options
-        value: nosniff
-      - path: /*
-        name: Referrer-Policy
-        value: same-origin
-      - path: /index.html
-        name: Cache-Control
-        value: no-cache, no-store, must-revalidate
     envVars:
-      # Build-time variable — Vite bakes this URL into the JS bundle.
-      # Phase 1 (before DNS): use https://resilytics-backend.onrender.com
-      # Phase 2 (after DNS):  use https://api.resilytics.in
       - key: VITE_API_BASE_URL
-        value: https://api.resilytics.in
+        value: https://resilytics-backend.onrender.com
 
   # ── Redis ────────────────────────────────────────────────────────────────────
   - type: redis
