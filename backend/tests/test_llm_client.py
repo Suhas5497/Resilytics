@@ -2,52 +2,49 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.services.assistant.llm_client import OpenAILLMClient
+from app.services.assistant.llm_client import GeminiLLMClient
 
 
 class FakeResponse:
-    def __init__(self, *, status_code: int, body: dict[str, Any]):
-        self.status_code = status_code
-        self._body = body
-        self.text = str(body)
-
-    def json(self) -> dict[str, Any]:
-        return self._body
+    def __init__(self, text: str) -> None:
+        self.text = text
+        self.candidates = []
 
 
-def test_openai_llm_client_uses_responses_api_first(monkeypatch):
+class FakeModels:
+    """Captures calls to client.models.generate_content."""
+
+    def __init__(self, response_text: str = "Direct Answer\nUse Shock Simulator next.") -> None:
+        self.calls: list[dict[str, Any]] = []
+        self._response_text = response_text
+
+    def generate_content(self, *, model: str, contents: Any, config: Any = None, **kwargs: Any) -> FakeResponse:
+        self.calls.append({"model": model, "contents": contents, "config": config})
+        return FakeResponse(text=self._response_text)
+
+
+class FakeClient:
+    def __init__(self, models: FakeModels, **kwargs: Any) -> None:
+        self.models = models
+
+
+def _patch_genai(monkeypatch: Any, models: FakeModels) -> None:
+    monkeypatch.setattr(
+        "app.services.assistant.llm_client.genai.Client",
+        lambda **kw: FakeClient(models=models),
+    )
+
+
+def test_gemini_llm_client_generates_response(monkeypatch: Any) -> None:
     monkeypatch.setenv("LLM_ENABLED", "true")
-    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
-    monkeypatch.setenv("OPENAI_MODEL", "gpt-5.4-mini")
-    monkeypatch.setenv("OPENAI_REASONING_EFFORT", "low")
-    monkeypatch.setenv("OPENAI_TEXT_VERBOSITY", "low")
-    monkeypatch.setenv("OPENAI_MAX_OUTPUT_TOKENS", "900")
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-1.5-flash")
+    monkeypatch.setenv("LLM_MAX_OUTPUT_TOKENS", "900")
 
-    calls: list[tuple[str, dict[str, Any]]] = []
+    models = FakeModels("Direct Answer\nUse Shock Simulator next.")
+    _patch_genai(monkeypatch, models)
 
-    def fake_post(url: str, *, headers: dict[str, str], json: dict[str, Any], timeout: int):  # noqa: ANN001
-        _ = headers, timeout
-        calls.append((url, json))
-        return FakeResponse(
-            status_code=200,
-            body={
-                "output": [
-                    {
-                        "type": "message",
-                        "content": [
-                            {
-                                "type": "output_text",
-                                "text": "Direct Answer\nUse Shock Simulator next.",
-                            }
-                        ],
-                    }
-                ]
-            },
-        )
-
-    monkeypatch.setattr("app.services.assistant.llm_client.requests.post", fake_post)
-
-    client = OpenAILLMClient()
+    client = GeminiLLMClient()
     result = client.generate(
         message="What should I do next?",
         intent_name="decision_followup",
@@ -57,129 +54,63 @@ def test_openai_llm_client_uses_responses_api_first(monkeypatch):
     )
 
     assert result.used is True
-    assert result.model == "gpt-5.4-mini"
+    assert result.provider == "gemini"
+    assert result.model == "gemini-1.5-flash"
     assert "Direct Answer" in result.text
-    assert len(calls) == 1
-    assert calls[0][0].endswith("/responses")
-    assert calls[0][1]["reasoning"] == {"effort": "low"}
-    assert calls[0][1]["text"] == {"verbosity": "low"}
-    assert calls[0][1]["max_output_tokens"] == 420
-    assert "premium SaaS-grade AI Business Copilot" in calls[0][1]["instructions"]
+    assert len(models.calls) == 1
+    call = models.calls[0]
+    assert call["model"] == "gemini-1.5-flash"
+    assert "premium SaaS-grade AI Business Copilot" in call["config"].system_instruction
+    # History turn + current message
+    assert call["contents"][-1]["role"] == "user"
+    assert len(call["contents"]) == 2
 
 
-def test_openai_llm_client_falls_back_to_chat_completions(monkeypatch):
+def test_gemini_llm_client_tries_fallback_model_on_error(monkeypatch: Any) -> None:
     monkeypatch.setenv("LLM_ENABLED", "true")
-    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
-    monkeypatch.setenv("OPENAI_MODEL", "gpt-5.4-mini")
-
-    calls: list[str] = []
-
-    def fake_post(url: str, *, headers: dict[str, str], json: dict[str, Any], timeout: int):  # noqa: ANN001
-        _ = headers, json, timeout
-        calls.append(url)
-        if url.endswith("/responses"):
-            return FakeResponse(
-                status_code=400,
-                body={
-                    "error": {
-                        "code": "invalid_request_error",
-                        "message": "Unsupported parameter: instructions",
-                    }
-                },
-            )
-        return FakeResponse(
-            status_code=200,
-            body={
-                "choices": [
-                    {
-                        "message": {
-                            "content": "Direct Answer\nReduce SKU dependency and monitor downside probability."
-                        }
-                    }
-                ]
-            },
-        )
-
-    monkeypatch.setattr("app.services.assistant.llm_client.requests.post", fake_post)
-
-    client = OpenAILLMClient()
-    result = client.generate(
-        message="What should I do next?",
-        intent_name="decision_followup",
-        response_style="balanced",
-        tool_payload={"problem": "Revenue concentration"},
-        history=[],
-    )
-
-    assert result.used is True
-    assert result.model == "gpt-5.4-mini"
-    assert "Reduce SKU dependency" in result.text
-    assert calls == [
-        "https://api.openai.com/v1/responses",
-        "https://api.openai.com/v1/chat/completions",
-    ]
-
-
-def test_openai_llm_client_tries_fallback_model_on_model_not_found(monkeypatch):
-    monkeypatch.setenv("LLM_ENABLED", "true")
-    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
-    monkeypatch.setenv("OPENAI_MODEL", "gpt-5.4-mini")
-    monkeypatch.setenv("OPENAI_FALLBACK_MODELS", "gpt-4.1-mini")
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-1.5-flash")
+    monkeypatch.setenv("GEMINI_FALLBACK_MODELS", "gemini-1.0-pro")
 
     seen_models: list[str] = []
 
-    def fake_post(url: str, *, headers: dict[str, str], json: dict[str, Any], timeout: int):  # noqa: ANN001
-        _ = headers, timeout
-        seen_models.append(str(json.get("model")))
-        if json.get("model") == "gpt-5.4-mini":
-            return FakeResponse(
-                status_code=404,
-                body={
-                    "error": {
-                        "code": "model_not_found",
-                        "message": "The model does not exist.",
-                    }
-                },
-            )
-        assert url.endswith("/responses")
-        return FakeResponse(
-            status_code=200,
-            body={"output_text": "Fallback model answer."},
-        )
+    class ErrorThenSuccessModels:
+        def generate_content(self, *, model: str, contents: Any, config: Any = None, **kwargs: Any) -> FakeResponse:
+            seen_models.append(model)
+            if model == "gemini-1.5-flash":
+                raise RuntimeError("model not found")
+            return FakeResponse(text="Fallback model answer.")
 
-    monkeypatch.setattr("app.services.assistant.llm_client.requests.post", fake_post)
+    monkeypatch.setattr(
+        "app.services.assistant.llm_client.genai.Client",
+        lambda **kw: FakeClient(models=ErrorThenSuccessModels()),
+    )
 
-    client = OpenAILLMClient()
+    client = GeminiLLMClient()
     result = client.generate(
         message="Summarize business health.",
         intent_name="business_health_diagnosis",
         response_style="brief",
-        tool_payload={"problem": "Composite intelligence score is below target."},
+        tool_payload={"problem": "Score below target."},
         history=[],
     )
 
     assert result.used is True
-    assert result.model == "gpt-4.1-mini"
+    assert result.model == "gemini-1.0-pro"
     assert result.text == "Fallback model answer."
-    assert seen_models == ["gpt-5.4-mini", "gpt-4.1-mini"]
+    assert seen_models == ["gemini-1.5-flash", "gemini-1.0-pro"]
 
 
-def test_openai_llm_client_expands_budget_for_artifact_and_comparison_prompts(monkeypatch):
+def test_gemini_llm_client_expands_budget_for_artifact_and_comparison_prompts(monkeypatch: Any) -> None:
     monkeypatch.setenv("LLM_ENABLED", "true")
-    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
-    monkeypatch.setenv("OPENAI_MODEL", "gpt-5.4-mini")
-    monkeypatch.setenv("OPENAI_MAX_OUTPUT_TOKENS", "900")
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-1.5-flash")
+    monkeypatch.setenv("LLM_MAX_OUTPUT_TOKENS", "900")
 
-    seen_payloads: list[dict[str, Any]] = []
+    models = FakeModels("Artifact answer.")
+    _patch_genai(monkeypatch, models)
 
-    def fake_post(url: str, *, headers: dict[str, str], json: dict[str, Any], timeout: int):  # noqa: ANN001
-        _ = headers, timeout
-        seen_payloads.append(json)
-        return FakeResponse(status_code=200, body={"output_text": "Artifact answer."})
-
-    monkeypatch.setattr("app.services.assistant.llm_client.requests.post", fake_post)
-
-    client = OpenAILLMClient()
+    client = GeminiLLMClient()
     result = client.generate(
         message="Can you create a graph comparing the top strategies?",
         intent_name="strategy_recommendation",
@@ -196,25 +127,19 @@ def test_openai_llm_client_expands_budget_for_artifact_and_comparison_prompts(mo
     )
 
     assert result.used is True
-    assert seen_payloads[0]["max_output_tokens"] == 720
-    assert "artifact" in seen_payloads[0]["instructions"].lower()
+    assert len(models.calls) == 1
+    assert models.calls[0]["config"].max_output_tokens == 720
 
 
-def test_openai_llm_client_includes_named_strategy_runtime_instructions(monkeypatch):
+def test_gemini_llm_client_includes_named_strategy_runtime_instructions(monkeypatch: Any) -> None:
     monkeypatch.setenv("LLM_ENABLED", "true")
-    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
-    monkeypatch.setenv("OPENAI_MODEL", "gpt-5.4-mini")
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-1.5-flash")
 
-    seen_payloads: list[dict[str, Any]] = []
+    models = FakeModels("Strategy answer.")
+    _patch_genai(monkeypatch, models)
 
-    def fake_post(url: str, *, headers: dict[str, str], json: dict[str, Any], timeout: int):  # noqa: ANN001
-        _ = url, headers, timeout
-        seen_payloads.append(json)
-        return FakeResponse(status_code=200, body={"output_text": "Strategy answer."})
-
-    monkeypatch.setattr("app.services.assistant.llm_client.requests.post", fake_post)
-
-    client = OpenAILLMClient()
+    client = GeminiLLMClient()
     result = client.generate(
         message="How to solve Concentration Risk Reduction Program?",
         intent_name="strategy_recommendation",
@@ -227,15 +152,37 @@ def test_openai_llm_client_includes_named_strategy_runtime_instructions(monkeypa
                 "active_recommendation": "Concentration Risk Reduction Program",
                 "focused_strategy": "Concentration Risk Reduction Program",
             },
-            "focused_strategy_context": {
-                "strategy_name": "Concentration Risk Reduction Program",
-                "primary_actions": ["Shift demand toward secondary SKUs."],
-            },
         },
         history=[],
     )
 
     assert result.used is True
-    assert seen_payloads[0]["max_output_tokens"] == 520
-    assert "named strategy explanation" in seen_payloads[0]["instructions"].lower()
-    assert "Focused strategy: Concentration Risk Reduction Program." in seen_payloads[0]["instructions"]
+    system_instruction = models.calls[0]["config"].system_instruction
+    assert "named strategy explanation" in system_instruction.lower()
+    assert "Focused strategy: Concentration Risk Reduction Program." in system_instruction
+
+
+def test_gemini_llm_client_converts_assistant_history_role_to_model(monkeypatch: Any) -> None:
+    monkeypatch.setenv("LLM_ENABLED", "true")
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-1.5-flash")
+
+    models = FakeModels("Answer.")
+    _patch_genai(monkeypatch, models)
+
+    client = GeminiLLMClient()
+    client.generate(
+        message="What next?",
+        intent_name="decision_followup",
+        response_style="brief",
+        tool_payload={},
+        history=[
+            {"role": "user", "content": "What is the risk?"},
+            {"role": "assistant", "content": "SKU concentration is the main driver."},
+        ],
+    )
+
+    contents = models.calls[0]["contents"]
+    assert contents[0]["role"] == "user"
+    assert contents[1]["role"] == "model"   # "assistant" must be converted to "model"
+    assert contents[2]["role"] == "user"

@@ -4,7 +4,8 @@ import json
 import os
 from typing import Any, Dict, List, Optional
 
-import requests
+from google import genai
+from google.genai import types as genai_types
 
 from app.services.assistant.contracts import LLMGenerationResult
 
@@ -51,19 +52,18 @@ def _stringify_text(value: Any) -> str:
     return ""
 
 
-class OpenAILLMClient:
+class GeminiLLMClient:
     """
-    Optional OpenAI client.
-    Uses the Responses API first and falls back to Chat Completions when needed.
+    Optional Gemini client.
+    Uses the google-generativeai SDK (gemini-1.5-flash by default).
     If not configured, assistant falls back to deterministic narrative output.
     """
 
     def __init__(self) -> None:
-        self.provider = "openai"
-        self.base_url = os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
-        self.api_key = os.getenv("OPENAI_API_KEY")
-        self.model = (os.getenv("OPENAI_MODEL", "gpt-5.4-mini").strip() or "gpt-5.4-mini")
-        raw_fallback_models = os.getenv("OPENAI_FALLBACK_MODELS", "gpt-4.1-mini,gpt-4o-mini")
+        self.provider = "gemini"
+        self.api_key = os.getenv("GEMINI_API_KEY")
+        self.model = (os.getenv("GEMINI_MODEL", "gemini-1.5-flash").strip() or "gemini-1.5-flash")
+        raw_fallback_models = os.getenv("GEMINI_FALLBACK_MODELS", "gemini-1.0-pro")
         self.fallback_models = [
             model.strip()
             for model in raw_fallback_models.split(",")
@@ -71,9 +71,7 @@ class OpenAILLMClient:
         ]
         self.timeout_seconds = int(os.getenv("LLM_TIMEOUT_SECONDS", "25"))
         self.strict_mode = _env_flag("LLM_STRICT_MODE", False)
-        self.reasoning_effort = _env_choice("OPENAI_REASONING_EFFORT", "low", {"low", "medium", "high"})
-        self.text_verbosity = _env_choice("OPENAI_TEXT_VERBOSITY", "low", {"low", "medium", "high"})
-        self.max_output_tokens = _env_int("OPENAI_MAX_OUTPUT_TOKENS", 900, 128, 4096)
+        self.max_output_tokens = _env_int("LLM_MAX_OUTPUT_TOKENS", 900, 128, 4096)
         self.persona_name = (
             os.getenv("ASSISTANT_PERSONA_NAME", "Resilytics Principal Business Scientist").strip()
             or "Resilytics Principal Business Scientist"
@@ -86,93 +84,35 @@ class OpenAILLMClient:
         self.enabled = _env_flag("LLM_ENABLED", True) and bool(self.api_key)
 
     @staticmethod
-    def _extract_error(response: requests.Response) -> tuple[str | None, str]:
+    def _build_gemini_history(history: List[Dict[str, str]]) -> List[Dict[str, Any]]:
+        """Convert conversation history to Gemini contents format."""
+        result: List[Dict[str, Any]] = []
+        for turn in history[-6:]:
+            role = str(turn.get("role", "user")).strip().lower()
+            if role not in {"user", "assistant"}:
+                continue
+            content = str(turn.get("content", "")).strip()
+            if not content:
+                continue
+            gemini_role = "model" if role == "assistant" else "user"
+            result.append({"role": gemini_role, "parts": [content]})
+        return result
+
+    @staticmethod
+    def _extract_text(response: Any) -> str:
         try:
-            body = response.json()
-            err = body.get("error") if isinstance(body, dict) else None
-            if isinstance(err, dict):
-                code = str(err.get("code") or err.get("type") or "").strip() or None
-                message = str(err.get("message") or "").strip()
-                if message:
-                    return code, message
-            text_payload = str(response.text or "").strip()
-            return None, text_payload
+            text = response.text
+            if isinstance(text, str):
+                return text.strip()
         except Exception:  # noqa: BLE001
-            text_payload = str(response.text or "").strip()
-            return None, text_payload
-
-    @staticmethod
-    def _supports_gpt5_controls(model_name: str) -> bool:
-        return model_name.strip().lower().startswith("gpt-5")
-
-    @staticmethod
-    def _should_try_chat_fallback(status_code: int, error_code: str | None, error_message: str) -> bool:
-        lowered = error_message.lower()
-        if status_code == 404:
-            return True
-        if error_code in {
-            "invalid_request_error",
-            "unsupported_value",
-            "unsupported_parameter",
-            "unsupported_model",
-        }:
-            return True
-        return any(
-            fragment in lowered
-            for fragment in (
-                "responses api",
-                "unsupported parameter",
-                "unknown parameter",
-                "does not support",
-                "instructions",
-            )
-        )
-
-    @staticmethod
-    def _extract_responses_text(body: Dict[str, Any]) -> str:
-        top_level = _stringify_text(body.get("output_text"))
-        if top_level:
-            return top_level
-
-        fragments: List[str] = []
-        for item in body.get("output") or []:
-            if not isinstance(item, dict):
-                continue
-            for content in item.get("content") or []:
-                if not isinstance(content, dict):
-                    continue
-                fragment = _stringify_text(content.get("text"))
-                if fragment:
-                    fragments.append(fragment)
-                    continue
-                fragment = _stringify_text(content)
-                if fragment:
-                    fragments.append(fragment)
-            if fragments:
-                continue
-            fragment = _stringify_text(item.get("text"))
-            if fragment:
-                fragments.append(fragment)
-        return "\n".join(fragment for fragment in fragments if fragment).strip()
-
-    @staticmethod
-    def _extract_chat_text(body: Dict[str, Any]) -> str:
-        choices = body.get("choices") or []
-        if not choices:
-            return ""
-        message = ((choices[0] or {}).get("message") or {})
-        content = message.get("content")
-        if isinstance(content, str):
-            return content.strip()
-        if isinstance(content, list):
-            fragments: List[str] = []
-            for item in content:
-                if not isinstance(item, dict):
-                    continue
-                fragment = _stringify_text(item.get("text"))
-                if fragment:
-                    fragments.append(fragment)
-            return "\n".join(fragments).strip()
+            pass
+        try:
+            for candidate in (response.candidates or []):
+                for part in (candidate.content.parts or []):
+                    if isinstance(part.text, str) and part.text.strip():
+                        return part.text.strip()
+        except Exception:  # noqa: BLE001
+            pass
         return ""
 
     @staticmethod
@@ -188,62 +128,6 @@ class OpenAILLMClient:
             prefix = "User" if role == "user" else "Assistant"
             lines.append(f"{prefix}: {content}")
         return "\n".join(lines).strip()
-
-    def _build_messages(
-        self,
-        *,
-        system_prompt: str,
-        message: str,
-        intent_name: str,
-        serialized_context: str,
-        history: Optional[List[Dict[str, str]]],
-    ) -> List[Dict[str, str]]:
-        messages: List[Dict[str, str]] = [{"role": "system", "content": system_prompt}]
-        for turn in (history or [])[-6:]:
-            role = str(turn.get("role", "user")).strip().lower()
-            if role not in {"user", "assistant"}:
-                continue
-            content = str(turn.get("content", "")).strip()
-            if not content:
-                continue
-            messages.append({"role": role, "content": content})
-        messages.append(
-            {
-                "role": "user",
-                "content": (
-                    f"User question: {message}\n"
-                    f"Detected intent: {intent_name}\n"
-                    "Goal: maximize practical decision value for this user with product-grounded next steps only.\n"
-                    "Structured context JSON:\n"
-                    f"{serialized_context}"
-                ),
-            }
-        )
-        return messages
-
-    def _build_responses_payload(self, *, model_name: str, instructions: str, messages: List[Dict[str, str]]) -> Dict[str, Any]:
-        history_block = self._history_block(messages[1:-1])
-        latest_prompt = str(messages[-1]["content"]).strip()
-        input_parts = []
-        if history_block:
-            input_parts.append(f"Conversation history:\n{history_block}")
-        input_parts.append(latest_prompt)
-        payload: Dict[str, Any] = {
-            "model": model_name,
-            "instructions": instructions,
-            "input": "\n\n".join(part for part in input_parts if part).strip(),
-            "max_output_tokens": self.max_output_tokens,
-        }
-        if self._supports_gpt5_controls(model_name):
-            payload["reasoning"] = {"effort": self.reasoning_effort}
-            payload["text"] = {"verbosity": self.text_verbosity}
-        return payload
-
-    def _build_chat_payload(self, *, model_name: str, messages: List[Dict[str, str]]) -> Dict[str, Any]:
-        return {
-            "model": model_name,
-            "messages": messages,
-        }
 
     @staticmethod
     def _prompt_mode(*, intent_name: str, tool_payload: Dict[str, Any]) -> str:
@@ -353,7 +237,7 @@ Navigation may appear only as a supporting next step after the decision is clear
 
 7. Never use dashboard-like filler, repeated sections, or raw internal phrasing.
 
-8. If data needed for the user’s request is unavailable, say that clearly and do not substitute a different chart, strategy, or answer.
+8. If data needed for the user's request is unavailable, say that clearly and do not substitute a different chart, strategy, or answer.
 
 ======================================================================
 SOURCE OF TRUTH PRIORITY
@@ -615,7 +499,7 @@ If any answer is no, revise before responding.
 OUTPUT CONTRACT
 ======================================================================
 
-Use only the sections needed for the user’s current intent.
+Use only the sections needed for the user's current intent.
 
 Available sections:
 - Key Finding
@@ -782,41 +666,36 @@ If data is missing, say so clearly.
             tool_payload=tool_payload,
         )
 
-        messages = self._build_messages(
-            system_prompt=system_prompt,
-            message=message,
-            intent_name=intent_name,
-            serialized_context=serialized_context,
-            history=history,
+        gemini_history = self._build_gemini_history(history or [])
+        user_content = (
+            f"User question: {message}\n"
+            f"Detected intent: {intent_name}\n"
+            "Goal: maximize practical decision value for this user with product-grounded next steps only.\n"
+            "Structured context JSON:\n"
+            f"{serialized_context}"
         )
-        headers = {
-            "Authorization": f"Bearer {self.api_key}",
-            "Content-Type": "application/json",
-        }
+        contents = gemini_history + [{"role": "user", "parts": [user_content]}]
 
         candidate_models: List[str] = [self.model]
         for fallback_model in self.fallback_models:
             if fallback_model not in candidate_models:
                 candidate_models.append(fallback_model)
 
+        client = genai.Client(api_key=self.api_key)
+
         last_error = "LLM request failed."
         try:
             for model_name in candidate_models:
-                responses_payload = self._build_responses_payload(
-                    model_name=model_name,
-                    instructions=str(messages[0]["content"]).strip(),
-                    messages=messages,
-                )
-                responses_payload["max_output_tokens"] = max_output_tokens
-                responses_response = requests.post(
-                    f"{self.base_url}/responses",
-                    headers=headers,
-                    json=responses_payload,
-                    timeout=max(5, self.timeout_seconds),
-                )
-                if responses_response.status_code < 300:
-                    body = responses_response.json()
-                    text = self._extract_responses_text(body)
+                try:
+                    response = client.models.generate_content(
+                        model=model_name,
+                        contents=contents,
+                        config=genai_types.GenerateContentConfig(
+                            system_instruction=system_prompt,
+                            max_output_tokens=max_output_tokens,
+                        ),
+                    )
+                    text = self._extract_text(response)
                     if text:
                         return LLMGenerationResult(
                             used=True,
@@ -825,49 +704,15 @@ If data is missing, say so clearly.
                             text=text,
                         )
                     last_error = "LLM returned empty content."
-                    continue
-
-                error_code, error_message = self._extract_error(responses_response)
-                safe_message = (error_message or "provider_error").strip()
-                last_error = f"LLM HTTP {responses_response.status_code} ({error_code or 'unknown'}): {safe_message[:220]}"
-
-                if error_code in {"model_not_found", "invalid_model"}:
-                    continue
-                if error_code in {"insufficient_quota", "billing_hard_limit_reached"}:
-                    break
-
-                if self._should_try_chat_fallback(responses_response.status_code, error_code, safe_message):
-                    chat_response = requests.post(
-                        f"{self.base_url}/chat/completions",
-                        headers=headers,
-                        json=self._build_chat_payload(model_name=model_name, messages=messages),
-                        timeout=max(5, self.timeout_seconds),
-                    )
-                    if chat_response.status_code < 300:
-                        body = chat_response.json()
-                        text = self._extract_chat_text(body)
-                        if text:
-                            return LLMGenerationResult(
-                                used=True,
-                                provider=self.provider,
-                                model=model_name,
-                                text=text,
-                            )
-                        last_error = "LLM returned empty content."
-                        continue
-
-                    chat_error_code, chat_error_message = self._extract_error(chat_response)
-                    safe_chat_message = (chat_error_message or "provider_error").strip()
-                    last_error = (
-                        f"LLM HTTP {chat_response.status_code} ({chat_error_code or 'unknown'}): "
-                        f"{safe_chat_message[:220]}"
-                    )
-                    if chat_error_code in {"model_not_found", "invalid_model"}:
-                        continue
-                    if chat_error_code in {"insufficient_quota", "billing_hard_limit_reached"}:
+                except Exception as model_exc:  # noqa: BLE001
+                    err_str = str(model_exc).lower()
+                    last_error = str(model_exc)[:220]
+                    if any(
+                        token in err_str
+                        for token in ("quota", "billing", "invalid api key", "permission denied", "401", "403")
+                    ):
                         break
-
-                break
+                    continue
 
             return LLMGenerationResult(
                 used=False,

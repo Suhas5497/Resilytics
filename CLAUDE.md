@@ -178,4 +178,4 @@ Resilytics uses a custom migration runner, not Alembic. Migrations live under `b
 
 ### Environment
 
-Copy `.env.example` → `.env` and `frontend/.env.example` → `frontend/.env`. Key variables: `JWT_SECRET_KEY`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `INTERNAL_API_KEY`, `LLM_ENABLED`. Set `LLM_ENABLED=false` for deterministic-only mode (no OpenAI dependency).
+Copy `.env.example` → `.env` and `frontend/.env.example` → `frontend/.env`. Key variables: `JWT_SECRET_KEY`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `INTERNAL_API_KEY`, `LLM_ENABLED`, `GEMINI_API_KEY`. Set `LLM_ENABLED=false` for deterministic-only mode (no LLM dependency).

@@ -41,7 +41,7 @@ const features = [
   {
     name: 'LLM integration with controlled persona',
     added:
-      'OpenAI-based response layer with business-scientist persona, Resilytics-first recommendations, response style contracts, and creator instructions via environment variables.',
+      'Gemini-based response layer with business-scientist persona, Resilytics-first recommendations, response style contracts, and creator instructions via environment variables.',
     impact:
       'Answers are more strategic, actionable, and aligned with product workflows instead of generic chatbot behavior.',
   },

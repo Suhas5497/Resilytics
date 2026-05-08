@@ -195,13 +195,13 @@ export function AskResilyticsPage() {
         .join(' ')
     : 'Deterministic only';
   const aiLayerNote = copilotDecision?.llm?.used
-    ? 'OpenAI interpreted or narrated this answer while the business truth still came from deterministic tools.'
-    : llmErrorText.includes('insufficient_quota') || llmErrorText.includes('billing_hard_limit_reached') || llmErrorText.includes('quota')
-      ? 'OpenAI API quota or billing is exhausted, so this answer stayed fully deterministic. Update billing or replace the API key to restore hybrid copilot responses.'
-    : llmErrorText.includes('incorrect api key') || llmErrorText.includes('invalid_api_key') || llmErrorText.includes('authentication') || llmErrorText.includes('401')
-      ? 'OpenAI authentication failed, so this answer stayed fully deterministic. Update the API key in the backend environment to restore hybrid copilot responses.'
+    ? 'Gemini interpreted or narrated this answer while the business truth still came from deterministic tools.'
+    : llmErrorText.includes('insufficient_quota') || llmErrorText.includes('billing_hard_limit_reached') || llmErrorText.includes('quota') || llmErrorText.includes('RESOURCE_EXHAUSTED')
+      ? 'Gemini API quota is exhausted, so this answer stayed fully deterministic. Update billing or replace the API key to restore hybrid copilot responses.'
+    : llmErrorText.includes('incorrect api key') || llmErrorText.includes('invalid_api_key') || llmErrorText.includes('authentication') || llmErrorText.includes('401') || llmErrorText.includes('UNAUTHENTICATED') || llmErrorText.includes('API key not valid')
+      ? 'Gemini authentication failed, so this answer stayed fully deterministic. Update GEMINI_API_KEY in the backend environment to restore hybrid copilot responses.'
     : llmCircuitState === 'open'
-      ? 'OpenAI fallback is temporarily unavailable, so this answer stayed fully deterministic.'
+      ? 'Gemini fallback is temporarily unavailable, so this answer stayed fully deterministic.'
       : 'This answer stayed inside the deterministic Resilytics copilot path.';
 
   const submit = () => {

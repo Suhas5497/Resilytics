@@ -387,8 +387,8 @@ function Test-LocalDevEnvironment {
     Write-Warn 'APP_ENCRYPTION_KEY is empty. Legacy encrypted values will not be readable.'
   }
 
-  if ((Get-EnvFlag -Name 'LLM_ENABLED') -and [string]::IsNullOrWhiteSpace([Environment]::GetEnvironmentVariable('OPENAI_API_KEY'))) {
-    Write-Warn 'LLM_ENABLED=true but OPENAI_API_KEY is empty. Assistant will fall back where possible.'
+  if ((Get-EnvFlag -Name 'LLM_ENABLED') -and [string]::IsNullOrWhiteSpace([Environment]::GetEnvironmentVariable('GEMINI_API_KEY'))) {
+    Write-Warn 'LLM_ENABLED=true but GEMINI_API_KEY is empty. Assistant will fall back where possible.'
   }
 
   $nodeVersion = (& node --version)

@@ -8,18 +8,18 @@ from typing import Any, Dict, Iterable, Optional
 
 from app.services.assistant.assistant_metrics_service import AssistantMetricsService
 from app.services.assistant.contracts import LLMGenerationResult
-from app.services.assistant.llm_client import OpenAILLMClient
+from app.services.assistant.llm_client import GeminiLLMClient
 from app.services.platform.redis_cache_service import RedisCacheService
 
 
 class LLMAdapter:
     """
-    Thin adapter around the existing OpenAI client so assistant orchestration
+    Thin adapter around the Gemini client so assistant orchestration
     remains deterministic even when LLM access is unavailable.
     """
 
-    def __init__(self, client: Optional[OpenAILLMClient] = None) -> None:
-        self.client = client or OpenAILLMClient()
+    def __init__(self, client: Optional[GeminiLLMClient] = None) -> None:
+        self.client = client or GeminiLLMClient()
         self.failure_threshold = self._env_int("ASSISTANT_LLM_FAILURE_THRESHOLD", 3, 1, 20)
         self.cooldown_seconds = self._env_int("ASSISTANT_LLM_CIRCUIT_COOLDOWN_SECONDS", 60, 10, 3600)
         self.failure_ttl_seconds = self._env_int("ASSISTANT_LLM_FAILURE_TTL_SECONDS", 300, 30, 3600)
@@ -42,7 +42,7 @@ class LLMAdapter:
 
     @property
     def provider(self) -> str:
-        return str(getattr(self.client, "provider", "openai"))
+        return str(getattr(self.client, "provider", "gemini"))
 
     @property
     def model(self) -> str | None:

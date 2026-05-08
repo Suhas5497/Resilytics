@@ -66,13 +66,13 @@ export function DecisionCopilotBrief({ response, navigationActions, onNavigate }
       : 'Deterministic only';
   const llmNote =
     llmMeta?.used
-      ? 'OpenAI helped interpret or narrate this answer.'
-      : llmErrorText.includes('insufficient_quota') || llmErrorText.includes('billing_hard_limit_reached') || llmErrorText.includes('quota')
-        ? 'OpenAI API quota or billing is exhausted, so this answer stayed fully deterministic. Update billing or replace the API key to restore hybrid copilot responses.'
-      : llmErrorText.includes('incorrect api key') || llmErrorText.includes('invalid_api_key') || llmErrorText.includes('authentication') || llmErrorText.includes('401')
-        ? 'OpenAI authentication failed, so this answer stayed fully deterministic. Update the API key in the backend environment to restore hybrid copilot responses.'
+      ? 'Gemini helped interpret or narrate this answer.'
+      : llmErrorText.includes('insufficient_quota') || llmErrorText.includes('billing_hard_limit_reached') || llmErrorText.includes('quota') || llmErrorText.includes('RESOURCE_EXHAUSTED')
+        ? 'Gemini API quota is exhausted, so this answer stayed fully deterministic. Update billing or replace the API key to restore hybrid copilot responses.'
+      : llmErrorText.includes('incorrect api key') || llmErrorText.includes('invalid_api_key') || llmErrorText.includes('authentication') || llmErrorText.includes('401') || llmErrorText.includes('UNAUTHENTICATED') || llmErrorText.includes('API key not valid')
+        ? 'Gemini authentication failed, so this answer stayed fully deterministic. Update GEMINI_API_KEY in the backend environment to restore hybrid copilot responses.'
       : llmCircuitState === 'open'
-        ? 'OpenAI fallback is temporarily unavailable, so this answer stayed fully deterministic.'
+        ? 'Gemini fallback is temporarily unavailable, so this answer stayed fully deterministic.'
         : 'This answer stayed inside deterministic Resilytics engines.';
 
   return (

@@ -20,3 +20,4 @@ kafka-python==2.1.5
 duckdb==1.2.1
 sqlglot==26.29.0
 razorpay
+google-genai

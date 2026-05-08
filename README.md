@@ -271,7 +271,7 @@ Useful docs in this repository:
 
 ## Optional Assistant / LLM Configuration
 
-The platform can run without OpenAI.
+The platform can run without any LLM.
 
 If you want deterministic-only behavior:
 
@@ -279,7 +279,7 @@ If you want deterministic-only behavior:
 LLM_ENABLED=false
 ```
 
-If you enable OpenAI locally, configure the relevant env values in `.env`.
+If you enable Gemini locally, set `GEMINI_API_KEY` in `.env`.
 
 ## Current Product State
 

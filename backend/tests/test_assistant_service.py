@@ -73,7 +73,7 @@ class StubToolRouter:
 class FailingLLMClient:
     def __init__(self) -> None:
         self.enabled = True
-        self.provider = "openai"
+        self.provider = "gemini"
         self.model = "test-model"
 
     def generate(self, **_kwargs):
@@ -89,7 +89,7 @@ class FailingLLMClient:
 class QuotaFailingLLMClient:
     def __init__(self) -> None:
         self.enabled = True
-        self.provider = "openai"
+        self.provider = "gemini"
         self.model = "test-model"
 
     def generate(self, **_kwargs):
@@ -1739,7 +1739,7 @@ def test_ask_resilytics_risk_diagnosis_contract_answers_revenue_resilience_quest
                 "intent": {"name": "business_health_diagnosis"},
                 "tool_trace": [],
                 "llm_used": True,
-                "llm": {"used": True, "provider": "openai", "model": "gpt-5.4-mini", "error": None, "circuit": {"state": "closed"}},
+                "llm": {"used": True, "provider": "gemini", "model": "gemini-1.5-flash", "error": None, "circuit": {"state": "closed"}},
                 "narrative": "This wrapper text should not replace the diagnosis contract.",
                 "mode": "llm_narrated",
             }
@@ -1832,7 +1832,7 @@ def test_ask_resilytics_forecast_contract_answers_with_outlook_brief(monkeypatch
                 "intent": {"name": "forecast_request"},
                 "tool_trace": [],
                 "llm_used": True,
-                "llm": {"used": True, "provider": "openai", "model": "gpt-5.4-mini", "error": None, "circuit": {"state": "closed"}},
+                "llm": {"used": True, "provider": "gemini", "model": "gemini-1.5-flash", "error": None, "circuit": {"state": "closed"}},
                 "narrative": "This wrapper text should not replace the forecast contract.",
                 "mode": "llm_narrated",
             }
@@ -2991,7 +2991,7 @@ def test_ask_resilytics_preserves_llm_narrative_when_available(monkeypatch):
                 "intent": {"name": "strategy_recommendation"},
                 "tool_trace": [],
                 "llm_used": True,
-                "llm": {"used": True, "provider": "openai", "model": "gpt-5.4-mini", "error": None, "circuit": {"state": "closed"}},
+                "llm": {"used": True, "provider": "gemini", "model": "gemini-1.5-flash", "error": None, "circuit": {"state": "closed"}},
                 "narrative": "LLM executive narrative preserved.",
                 "mode": "llm_narrated",
             }
