@@ -16,7 +16,7 @@ VITE_API_BASE_URL = "https://resilytics-production.up.railway.app"
 
 [deploy]
 startCommand = "nginx -g 'daemon off;'"
-healthcheckPath = "/"
+healthcheckPath = "/health"
 healthcheckTimeout = 30
 restartPolicyType = "on_failure"
 restartPolicyMaxRetries = 5
