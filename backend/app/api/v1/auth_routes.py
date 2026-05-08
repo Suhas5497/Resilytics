@@ -2,7 +2,7 @@ import hmac
 import os
 from datetime import datetime, timedelta, timezone
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
@@ -16,6 +16,7 @@ from app.auth import (
     verify_password,
 )
 from app.database import get_db
+from app.models.company import Company
 from app.models.user import User
 from app.security_controls import get_client_ip, security_controls
 from app.services.audit_service import write_audit_event
@@ -28,6 +29,12 @@ LOCKOUT_MINUTES = int(os.getenv("LOCKOUT_MINUTES", "15"))
 class LoginRequest(BaseModel):
     email: str
     password: str
+
+
+class SetupRequest(BaseModel):
+    email: str
+    password: str = Field(min_length=12)
+    company_name: str = Field(default="Resilytics", min_length=1)
 
 
 def _demo_mode_enabled() -> bool:
@@ -210,4 +217,68 @@ def me(current_user: User = Depends(get_current_user)):
         "email": current_user.email,
         "company_id": current_user.company_id,
         "role": current_user.role,
+    }
+
+
+# ------------------------------------------------------------------
+# First-run setup — disabled automatically once any user exists
+# ------------------------------------------------------------------
+
+@router.post("/setup", status_code=201)
+def setup(
+    payload: SetupRequest,
+    db: Session = Depends(get_db),
+):
+    """
+    Create the very first admin user.
+
+    This endpoint is only available when the database has zero users.
+    It disables itself permanently after the first successful call —
+    any subsequent call returns 404.
+
+    Request body:
+      email        — admin email address
+      password     — minimum 12 characters
+      company_name — workspace name (default: "Resilytics")
+    """
+    user_count = db.query(User).count()
+    if user_count > 0:
+        raise HTTPException(status_code=404, detail="Not found.")
+
+    email = (payload.email or "").strip().lower()
+    if not email:
+        raise HTTPException(status_code=422, detail="email is required.")
+
+    # Create company
+    company = db.query(Company).filter(Company.name == payload.company_name).first()
+    if company is None:
+        company = Company(name=payload.company_name)
+        db.add(company)
+        db.flush()
+
+    # Create admin user
+    user = User(
+        email=email,
+        password_hash=hash_password(payload.password),
+        company_id=company.id,
+        role="admin",
+    )
+    db.add(user)
+    db.commit()
+    db.refresh(user)
+
+    token = create_access_token(
+        {
+            "sub": str(user.id),
+            "role": user.role,
+            "company_id": user.company_id,
+        }
+    )
+    return {
+        "access_token": token,
+        "token_type": "bearer",
+        "user_id": user.id,
+        "email": user.email,
+        "company_id": user.company_id,
+        "role": user.role,
     }
