@@ -22,7 +22,6 @@ services:
     region: singapore
     healthCheckPath: /health/live
     autoDeploy: true
-    ipAllowList: []
     envVars:
       - key: DATABASE_URL
         fromDatabase:
@@ -67,7 +66,6 @@ services:
     buildCommand: cd frontend && npm install && npm run build
     staticPublishPath: frontend/dist
     pullRequestPreviewsEnabled: false
-    ipAllowList: []
     routes:
       - type: rewrite
         source: /*
