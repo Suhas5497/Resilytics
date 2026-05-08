@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import os
+
 from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
@@ -11,6 +13,13 @@ from app.services.billing.plan_limits import PLAN_LIMITS
 from app.services.billing.razorpay_service import RazorpayService
 
 router = APIRouter(prefix="/billing", tags=["Billing"])
+
+_BILLING_COMING_SOON = {"message": "Billing coming soon"}
+
+
+def _billing_enabled() -> bool:
+    """Return True only when RAZORPAY_KEY_ID is set to a non-empty value."""
+    return bool(os.getenv("RAZORPAY_KEY_ID", ""))
 
 
 # ------------------------------------------------------------------
@@ -69,7 +78,7 @@ def get_subscription(
 # Create subscription
 # ------------------------------------------------------------------
 
-@router.post("/create-subscription", status_code=201)
+@router.post("/create-subscription", status_code=200)
 def create_subscription(
     payload: SubscriptionRequest,
     db: Session = Depends(get_db),
@@ -79,7 +88,10 @@ def create_subscription(
     Create a Razorpay subscription for the chosen plan.
     Returns subscription_id and short_url — redirect the user to short_url
     to complete payment on Razorpay's hosted page.
+    Returns {"message": "Billing coming soon"} when Razorpay is not configured.
     """
+    if not _billing_enabled():
+        return _BILLING_COMING_SOON
     return RazorpayService(db).create_subscription(
         company_id=int(current_user.company_id),
         user_email=str(current_user.email or ""),
@@ -101,7 +113,10 @@ def cancel_subscription(
     """
     Schedule subscription cancellation at end of current billing period.
     Requires confirm=true in the request body.
+    Returns {"message": "Billing coming soon"} when Razorpay is not configured.
     """
+    if not _billing_enabled():
+        return _BILLING_COMING_SOON
     if not payload.confirm:
         raise HTTPException(
             status_code=400,
@@ -120,6 +135,8 @@ async def razorpay_webhook(
     db: Session = Depends(get_db),
     x_razorpay_signature: str | None = Header(default=None, alias="x-razorpay-signature"),
 ):
+    if not _billing_enabled():
+        return {"received": True, "event": "billing_disabled"}
     if not x_razorpay_signature:
         raise HTTPException(status_code=400, detail="Missing X-Razorpay-Signature header.")
     payload = await request.body()
