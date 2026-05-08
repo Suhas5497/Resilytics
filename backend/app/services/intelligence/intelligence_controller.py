@@ -82,8 +82,8 @@ class IntelligenceController:
         }
 
     def _regime_weights(self, stage_profile: Dict) -> Dict[str, float]:
-        stage = stage_profile["company_stage"]
-        mitigation_mode = bool(stage_profile["mitigation_mode"])
+        stage = stage_profile.get("company_stage", "balanced")
+        mitigation_mode = bool(stage_profile.get("mitigation_mode", False))
 
         if stage == "high_growth":
             weights = {"growth": 0.34, "stability": 0.20, "concentration": 0.18, "geo": 0.16, "ops": 0.12}

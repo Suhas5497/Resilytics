@@ -1174,12 +1174,15 @@ class AskResilyticsService:
         """Return the post-result follow-up set for completed states."""
 
         existing = response.get("follow_up_questions") or []
-        # If the upstream layer already produced a coherent post-result list
-        # (i.e. one not authored by the queued template), keep it.
         joined = " ".join(str(item) for item in existing).lower()
+        # Keep existing only when they already look like post-result questions
+        # (contain "compare", "another", or "prioritize") and don't look like
+        # queued-state placeholders.
         queued_markers = ("while the run completes", "queued", "completes")
-        looks_queued = any(marker in joined for marker in queued_markers) if existing else False
-        if existing and not looks_queued:
+        completed_markers = ("compare", "another", "prioritize")
+        looks_queued = any(m in joined for m in queued_markers) if existing else False
+        looks_completed = any(m in joined for m in completed_markers) if existing else False
+        if existing and looks_completed and not looks_queued:
             return list(existing)
         trigger = self._scenario_trigger(response)
         return state_follow_ups("completed", trigger)

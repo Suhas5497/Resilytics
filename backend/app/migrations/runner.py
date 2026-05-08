@@ -1662,6 +1662,131 @@ MIGRATIONS: Sequence[Migration] = [
         statements=[],
         python=_run_dataset_transparency_migration,
     ),
+    Migration(
+        version="20260314_021_billing_monetization",
+        description=(
+            "Add Stripe billing columns to companies and create usage event ledger for plan enforcement."
+        ),
+        statements=[
+            "ALTER TABLE IF EXISTS companies ADD COLUMN IF NOT EXISTS stripe_customer_id VARCHAR",
+            "ALTER TABLE IF EXISTS companies ADD COLUMN IF NOT EXISTS stripe_subscription_id VARCHAR",
+            # Normalise legacy plan names to canonical values
+            "UPDATE companies SET subscription_plan = 'free' WHERE subscription_plan IN ('starter') AND subscription_plan IS NOT NULL",
+            """
+            DO $$
+            BEGIN
+                IF to_regclass('public.companies') IS NOT NULL THEN
+                    CREATE INDEX IF NOT EXISTS ix_companies_stripe_customer
+                    ON companies (stripe_customer_id)
+                    WHERE stripe_customer_id IS NOT NULL;
+                END IF;
+            END $$;
+            """,
+            """
+            CREATE TABLE IF NOT EXISTS fact_usage_event (
+                id SERIAL PRIMARY KEY,
+                company_id INTEGER NOT NULL REFERENCES companies(id),
+                event_type VARCHAR(50) NOT NULL,
+                quantity INTEGER NOT NULL DEFAULT 1,
+                period_month VARCHAR(7) NOT NULL,
+                metadata_json TEXT,
+                created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW()
+            )
+            """,
+            """
+            DO $$
+            BEGIN
+                IF to_regclass('public.fact_usage_event') IS NOT NULL THEN
+                    CREATE INDEX IF NOT EXISTS ix_usage_event_company_period_type
+                    ON fact_usage_event (company_id, period_month, event_type);
+                    CREATE INDEX IF NOT EXISTS ix_usage_event_company_type
+                    ON fact_usage_event (company_id, event_type);
+                END IF;
+            END $$;
+            """,
+        ],
+    ),
+    Migration(
+        version="20260314_022_razorpay_billing",
+        description=(
+            "Replace Stripe billing columns with Razorpay equivalents on the companies table."
+        ),
+        statements=[
+            # Add Razorpay columns
+            "ALTER TABLE IF EXISTS companies ADD COLUMN IF NOT EXISTS razorpay_customer_id VARCHAR",
+            "ALTER TABLE IF EXISTS companies ADD COLUMN IF NOT EXISTS razorpay_subscription_id VARCHAR",
+            # Migrate any data from Stripe columns (handles case where 021 ran but 022 has not)
+            """
+            DO $$
+            BEGIN
+                IF to_regclass('public.companies') IS NOT NULL
+                   AND EXISTS (
+                       SELECT 1 FROM information_schema.columns
+                       WHERE table_schema = 'public'
+                         AND table_name = 'companies'
+                         AND column_name = 'stripe_customer_id'
+                   )
+                THEN
+                    UPDATE companies
+                    SET razorpay_customer_id = stripe_customer_id
+                    WHERE stripe_customer_id IS NOT NULL
+                      AND razorpay_customer_id IS NULL;
+
+                    UPDATE companies
+                    SET razorpay_subscription_id = stripe_subscription_id
+                    WHERE stripe_subscription_id IS NOT NULL
+                      AND razorpay_subscription_id IS NULL;
+                END IF;
+            END $$;
+            """,
+            # Drop old Stripe columns + their index
+            """
+            DO $$
+            BEGIN
+                IF to_regclass('public.companies') IS NOT NULL THEN
+                    DROP INDEX IF EXISTS ix_companies_stripe_customer;
+                END IF;
+            END $$;
+            """,
+            """
+            DO $$
+            BEGIN
+                IF EXISTS (
+                    SELECT 1 FROM information_schema.columns
+                    WHERE table_schema = 'public'
+                      AND table_name = 'companies'
+                      AND column_name = 'stripe_customer_id'
+                ) THEN
+                    ALTER TABLE companies DROP COLUMN stripe_customer_id;
+                END IF;
+            END $$;
+            """,
+            """
+            DO $$
+            BEGIN
+                IF EXISTS (
+                    SELECT 1 FROM information_schema.columns
+                    WHERE table_schema = 'public'
+                      AND table_name = 'companies'
+                      AND column_name = 'stripe_subscription_id'
+                ) THEN
+                    ALTER TABLE companies DROP COLUMN stripe_subscription_id;
+                END IF;
+            END $$;
+            """,
+            # Index on new column
+            """
+            DO $$
+            BEGIN
+                IF to_regclass('public.companies') IS NOT NULL THEN
+                    CREATE INDEX IF NOT EXISTS ix_companies_razorpay_customer
+                    ON companies (razorpay_customer_id)
+                    WHERE razorpay_customer_id IS NOT NULL;
+                END IF;
+            END $$;
+            """,
+        ],
+    ),
 ]
 
 MIGRATION_LOCK_KEY = 2026022201

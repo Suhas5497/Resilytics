@@ -66,12 +66,12 @@ class RdiExplainService:
         return {
             "latest_snapshot_date": str(latest.snapshot_date),
             "previous_snapshot_date": str(previous.snapshot_date),
-            "delta_growth_score": round(float(latest.growth_score - previous.growth_score), 4),
-            "delta_stability_score": round(float(latest.stability_score - previous.stability_score), 4),
-            "delta_concentration_score": round(float(latest.concentration_score - previous.concentration_score), 4),
-            "delta_geo_score": round(float(latest.geo_score - previous.geo_score), 4),
-            "delta_ops_score": round(float(latest.ops_score - previous.ops_score), 4),
-            "delta_rdi_score": round(float(latest.rdi_score - previous.rdi_score), 4),
+            "delta_growth_score": round(float((latest.growth_score or 0.0) - (previous.growth_score or 0.0)), 4),
+            "delta_stability_score": round(float((latest.stability_score or 0.0) - (previous.stability_score or 0.0)), 4),
+            "delta_concentration_score": round(float((latest.concentration_score or 0.0) - (previous.concentration_score or 0.0)), 4),
+            "delta_geo_score": round(float((latest.geo_score or 0.0) - (previous.geo_score or 0.0)), 4),
+            "delta_ops_score": round(float((latest.ops_score or 0.0) - (previous.ops_score or 0.0)), 4),
+            "delta_rdi_score": round(float((latest.rdi_score or 0.0) - (previous.rdi_score or 0.0)), 4),
         }
 
     def explain(self, company_id: int, finite_diff_step: float = 1.0, as_of_date: date | None = None) -> Dict:

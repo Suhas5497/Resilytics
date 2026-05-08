@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.auth import get_current_user
 from app.database import get_db
+from app.services.billing.usage_service import UsageService
 from app.services.intelligence.strategy_optimization_service import StrategyOptimizationService
 
 router = APIRouter(prefix="/strategy", tags=["Strategy v2"])
@@ -26,8 +27,9 @@ def rank_strategies(
     db: Session = Depends(get_db),
     current_user=Depends(get_current_user),
 ):
+    UsageService(db).check_and_raise(int(current_user.company_id), "scenario_simulations")
     try:
-        return StrategyOptimizationService(db).optimize(
+        result = StrategyOptimizationService(db).optimize(
             company_id=current_user.company_id,
             user_id=current_user.id,
             question=payload.question,
@@ -37,3 +39,5 @@ def rank_strategies(
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
+    UsageService(db).record(int(current_user.company_id), "scenario_simulations")
+    return result

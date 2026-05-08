@@ -1,0 +1,33 @@
+# Dockerfile.backend — Production image for the Resilytics FastAPI backend.
+# Used by Railway backend service. Build context: repo root.
+
+FROM python:3.11-slim AS base
+
+# Install OS-level dependencies needed by scipy, psycopg2, and cryptography.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        gcc \
+        libpq-dev \
+        libffi-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /code
+
+# Install Python dependencies first (layer-cached until requirements.txt changes).
+COPY backend/requirements.txt ./requirements.txt
+RUN pip install --no-cache-dir --upgrade pip \
+ && pip install --no-cache-dir -r requirements.txt
+
+# Copy application source.
+COPY backend/app    /code/app
+COPY backend/scripts /code/scripts
+
+RUN chmod +x /code/scripts/start.sh
+
+ENV PYTHONPATH=/code
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+
+EXPOSE 8000
+
+# start.sh: runs `python -m app.migrations.cli migrate` then `exec uvicorn`.
+CMD ["/code/scripts/start.sh"]

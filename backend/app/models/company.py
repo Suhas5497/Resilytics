@@ -18,8 +18,10 @@ class Company(Base):
     shopify_credentials_encrypted = Column(Text, nullable=True)
 
     # Subscription
-    subscription_plan = Column(String, default="starter")
+    subscription_plan = Column(String, default="free")
     subscription_status = Column(String, default="active")
+    razorpay_customer_id = Column(String, nullable=True, index=True)
+    razorpay_subscription_id = Column(String, nullable=True)
     ccpa_do_not_sell = Column(Boolean, nullable=False, default=False)
     privacy_contact_email = Column(String, nullable=True)
     deleted_at = Column(DateTime(timezone=True), nullable=True)

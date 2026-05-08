@@ -148,21 +148,23 @@ class ForecastService:
             round(_percentile(total_sims.tolist(), 0.95), 2),
         ]
 
+        backtest_json = calibration.backtest_metrics_json or {}
+        parameter_json = calibration.parameter_json or {}
         reliability_score = float(calibration.reliability_score or 0.0)
         widened_interval = confidence_interval_95 if calibration.output_confidence_label == "provisional" else confidence_interval_90
-        confidence_gate = dict(calibration.backtest_metrics_json.get("confidence_gate") or {})
+        confidence_gate = dict(backtest_json.get("confidence_gate") or {})
         headline_metrics_ready = bool(confidence_gate.get("passed"))
         directional_downside_probability = round(downside_probability, 4) if headline_metrics_ready else None
         backtest_summary = {
-            "mae": calibration.backtest_metrics_json.get("mae"),
-            "rmse": calibration.backtest_metrics_json.get("rmse"),
-            "wmape": calibration.backtest_metrics_json.get("wmape"),
-            "coverage_90": calibration.backtest_metrics_json.get("coverage_90"),
-            "coverage_95": calibration.backtest_metrics_json.get("coverage_95"),
-            "folds": calibration.backtest_metrics_json.get("sample_size"),
-            "train_window_days": calibration.backtest_metrics_json.get("train_window_days"),
-            "forecast_horizon_days": calibration.backtest_metrics_json.get("forecast_horizon_days"),
-            "downside_probability_calibration_error": calibration.backtest_metrics_json.get(
+            "mae": backtest_json.get("mae"),
+            "rmse": backtest_json.get("rmse"),
+            "wmape": backtest_json.get("wmape"),
+            "coverage_90": backtest_json.get("coverage_90"),
+            "coverage_95": backtest_json.get("coverage_95"),
+            "folds": backtest_json.get("sample_size"),
+            "train_window_days": backtest_json.get("train_window_days"),
+            "forecast_horizon_days": backtest_json.get("forecast_horizon_days"),
+            "downside_probability_calibration_error": backtest_json.get(
                 "downside_probability_calibration_error"
             ),
         }
@@ -190,23 +192,23 @@ class ForecastService:
             "distribution_family": calibration.distribution_family,
             "reliability_score": round(reliability_score, 4),
             "sample_size": int(calibration.sample_size),
-            "coverage_90": calibration.backtest_metrics_json.get("coverage_90"),
-            "coverage_95": calibration.backtest_metrics_json.get("coverage_95"),
+            "coverage_90": backtest_json.get("coverage_90"),
+            "coverage_95": backtest_json.get("coverage_95"),
             "backtest": backtest_summary,
             "confidence_gate": confidence_gate,
             "output_confidence_label": calibration.output_confidence_label,
             "calibration_warning": calibration.calibration_warning,
             "signals": {
                 "raw_daily_slope": round(raw_slope, 6),
-                "bayesian_shrunk_slope": round(float(calibration.parameter_json.get("trend_slope") or 0.0), 6),
-                "level_anchor": round(float(calibration.parameter_json.get("level_anchor") or latest_value), 4),
-                "mean_reversion_strength": round(float(calibration.parameter_json.get("mean_reversion_strength") or 0.0), 6),
-                "drift_shrink_factor": round(float(calibration.parameter_json.get("drift_shrink_factor") or 0.0), 6),
+                "bayesian_shrunk_slope": round(float(parameter_json.get("trend_slope") or 0.0), 6),
+                "level_anchor": round(float(parameter_json.get("level_anchor") or latest_value), 4),
+                "mean_reversion_strength": round(float(parameter_json.get("mean_reversion_strength") or 0.0), 6),
+                "drift_shrink_factor": round(float(parameter_json.get("drift_shrink_factor") or 0.0), 6),
                 "trend_strength_ratio": round(trend_strength, 6),
-                "daily_return_volatility": round(float(calibration.parameter_json.get("volatility") or 0.0), 6),
+                "daily_return_volatility": round(float(parameter_json.get("volatility") or 0.0), 6),
                 "seasonality_profile_dow": {
                     str(k): round(float(v), 4)
-                    for k, v in (calibration.parameter_json.get("seasonality_factors") or {}).items()
+                    for k, v in (parameter_json.get("seasonality_factors") or {}).items()
                 },
                 "regression_intercept": round(intercept, 4),
             },

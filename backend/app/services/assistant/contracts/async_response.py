@@ -308,8 +308,10 @@ def causal_bridge_sentence(
         return None
     if _normalize_phrase(driver) == _normalize_phrase(trigger.subject):
         return None
+    # Strip leading articles from subject to avoid "The the …" double-article.
+    subject = re.sub(r"^(?:the|a|an)\s+", "", trigger.subject, flags=re.IGNORECASE).strip()
     return (
-        f"The {trigger.subject} shock creates downside through {driver}, "
+        f"The {subject} shock creates downside through {driver}, "
         f"so {driver} becomes the main structural amplifier of loss."
     )
 

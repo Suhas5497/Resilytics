@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 from typing import Any, Callable
 
 from rq import get_current_job
@@ -7,6 +8,8 @@ from rq import get_current_job
 from app.database import SessionLocal
 from app.services.async_job_service import AsyncJobService
 from app.services.platform.secret_manager import redact_secret_text
+
+logger = logging.getLogger(__name__)
 
 
 def _current_retries_left() -> int:
@@ -47,11 +50,14 @@ def run_job(
     except Exception as exc:  # noqa: BLE001
         error_message = redact_secret_text(str(exc)) or "Async job execution failed."
         if row is not None:
-            retries_left = _current_retries_left()
-            if retries_left > 0:
-                service.mark_retrying(row=row, error_message=error_message)
-            else:
-                service.mark_failed(row=row, error_message=error_message, dead_letter=True)
+            try:
+                retries_left = _current_retries_left()
+                if retries_left > 0:
+                    service.mark_retrying(row=row, error_message=error_message)
+                else:
+                    service.mark_failed(row=row, error_message=error_message, dead_letter=True)
+            except Exception as status_exc:  # noqa: BLE001
+                logger.error("Failed to update job status for job_id=%s: %s", job_id, status_exc)
         raise
     finally:
         db.close()

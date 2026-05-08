@@ -1,0 +1,19 @@
+# railway.toml — Resilytics backend service config.
+#
+# Railway is single-service-per-file. This file configures the BACKEND service.
+# When adding the frontend and worker services in the Railway dashboard:
+#   Frontend → set "Dockerfile Path" to Dockerfile.frontend
+#   Worker   → set "Dockerfile Path" to Dockerfile.worker
+#
+# Railway reads this file from whatever "Root Directory" is set for the service.
+# Keep Root Directory as "/" (repo root) for all three services.
+
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile.backend"
+
+[deploy]
+healthcheckPath = "/health/live"
+healthcheckTimeout = 60
+restartPolicyType = "on_failure"
+restartPolicyMaxRetries = 10

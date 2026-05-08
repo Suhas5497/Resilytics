@@ -10,6 +10,7 @@ from app.database import get_db
 from app.security import require_internal_api_key
 from app.models.company import Company
 from app.services.async_job_service import AsyncJobService
+from app.services.platform.secret_manager import SecretManager
 from app.services.shopify_data_loader import ShopifyDataLoader
 from app.services.shopify_apps_marketplace_service import ShopifyAppsMarketplaceService
 from app.services.shopify_intelligence_engine import ShopifyIntelligenceEngine

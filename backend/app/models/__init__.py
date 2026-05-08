@@ -41,6 +41,7 @@ from .fact_connector_health import FactConnectorHealth
 from .fact_shock_simulation_run import FactShockSimulationRun
 from .fact_shock_strategy_option import FactShockStrategyOption
 from .fact_simulation_calibration import FactSimulationCalibration
+from .fact_usage_event import FactUsageEvent
 
 # Shopify app marketplace domain models
 from .shopify_app import ShopifyApp

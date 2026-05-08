@@ -691,6 +691,8 @@ class HybridAgentService:
                 "result_state": (
                     "failed"
                     if str(async_result.get("status") or "").strip().lower() in {"failed", "error"}
+                    else "completed"
+                    if str(async_result.get("status") or "").strip().lower() in {"completed", "done", "success"}
                     else "queued"
                 ),
                 "polling_url": job_urls.get("result"),

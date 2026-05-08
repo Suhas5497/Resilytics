@@ -1366,7 +1366,8 @@ def test_ask_resilytics_queued_churn_answer_stays_question_specific(monkeypatch)
 
     assert response["key_finding"] == "The 10% customer churn simulation is queued."
     assert response["cause"] == "The model is testing how a 10% customer churn shock propagates through the current business structure."
-    assert response["main_drivers"][0] == "SKU Dependency Risk"
+    # Queued contract: first driver echoes the user's trigger, not the baseline structural risk.
+    assert "churn" in response["main_drivers"][0].lower()
     assert "The biggest current business risk is SKU Dependency Risk." != response["key_finding"]
     assert "Baseline signals suggest the final downside may be amplified by SKU Dependency Risk" in response["potential_impact"]
     assert response["decision_priority"].startswith("Medium - the customer churn simulation is running")
@@ -1445,7 +1446,8 @@ def test_ask_resilytics_queued_recovery_plan_answer_uses_recovery_language(monke
 
     assert response["key_finding"] == "The recovery plan simulation is queued."
     assert response["cause"] == "The model is comparing recovery options against the current business structure."
-    assert response["main_drivers"][0] == "SKU Dependency Risk"
+    # Queued contract: first driver echoes the user's trigger, not the baseline structural risk.
+    assert "recovery" in response["main_drivers"][0].lower()
     assert "downside scenario" not in response["key_finding"].lower()
     assert "recovery performance may still be constrained by SKU Dependency Risk" in response["potential_impact"]
     assert response["recommended_next_step"]["label"] == "Compare options when ready"
@@ -1654,7 +1656,8 @@ def test_ask_resilytics_broad_recovery_prompt_rewrites_metric_cause(monkeypatch)
         assumptions={},
     )
 
-    assert response["cause"] == "SKU Dependency Risk is the strongest structural pressure in the current business."
+    # _apply_completed_causal_bridge may append a bridge sentence; verify the base text.
+    assert response["cause"].startswith("SKU Dependency Risk is the strongest structural pressure in the current business.")
     assert response["expected_outcome"]["top_driver"] == "SKU Dependency Risk"
     assert "Growth Momentum Signal" not in response["main_drivers"]
     assert response["key_finding"] == "Business performance is currently constrained by SKU concentration risk."

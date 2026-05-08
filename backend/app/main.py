@@ -11,6 +11,8 @@ from fastapi.responses import JSONResponse
 from app import models  # VERY IMPORTANT: registers ALL models
 from app.api.v1.assistant_routes import router as assistant_router
 from app.api.v1.auth_routes import router as auth_router
+from app.api.v1.billing_routes import router as billing_router
+from app.api.v1.usage_routes import router as usage_router
 from app.api.v1.dashboard_routes import router as dashboard_router
 from app.api.v1.decision_routes import router as decision_router
 from app.api.v1.intelligence_routes import router as intelligence_router
@@ -219,6 +221,8 @@ async def request_observability_middleware(request: Request, call_next):
     response.headers["x-frame-options"] = "DENY"
     response.headers["referrer-policy"] = "same-origin"
     response.headers["x-robots-tag"] = "noindex, nofollow"
+    if os.getenv("HSTS_ENABLED", "false").lower() == "true":
+        response.headers["strict-transport-security"] = "max-age=31536000; includeSubDomains"
 
     request_logger.info(
         "request_id=%s ip=%s method=%s path=%s status=%s duration_ms=%s",
@@ -273,6 +277,8 @@ app.include_router(intelligence_router, prefix="/api/v1")
 app.include_router(dashboard_router, prefix="/api/v1")
 app.include_router(privacy_router, prefix="/api/v1")
 app.include_router(assistant_router, prefix="/api/v1")
+app.include_router(billing_router, prefix="/api/v1")
+app.include_router(usage_router, prefix="/api/v1")
 
 # v2 API paths (Decision Intelligence rollout)
 app.include_router(executive_v2_router, prefix="/api/v2")

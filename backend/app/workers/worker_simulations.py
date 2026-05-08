@@ -10,7 +10,7 @@ from app.services.simulation.strategic_shock_simulation_service import Strategic
 from app.workers._job_runtime import run_job
 
 
-def _execute_scenario(*, db: Session, row: FactAsyncJob, payload: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
+def _execute_scenario(*, db: Session, row: FactAsyncJob, payload: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any] | None]:
     result = ScenarioRunService(db).run(
         company_id=int(row.company_id),
         user_id=payload.get("user_id"),
@@ -27,7 +27,7 @@ def _execute_scenario(*, db: Session, row: FactAsyncJob, payload: dict[str, Any]
     }
 
 
-def _execute_shock(*, db: Session, row: FactAsyncJob, payload: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
+def _execute_shock(*, db: Session, row: FactAsyncJob, payload: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any] | None]:
     result = StrategicShockSimulationService(db).run(
         company_id=int(row.company_id),
         user_id=payload.get("user_id"),

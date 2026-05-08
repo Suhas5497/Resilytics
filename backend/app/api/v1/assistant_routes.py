@@ -12,6 +12,7 @@ from app.models.user import User
 from app.services.assistant.assistant_service import AssistantService
 from app.services.assistant.tool_rate_limiter import ToolRateLimitExceeded
 from app.services.audit_service import write_audit_event
+from app.services.billing.usage_service import UsageService
 
 router = APIRouter(prefix="/assistant", tags=["Assistant"])
 
@@ -44,6 +45,7 @@ def assistant_chat(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
+    UsageService(db).check_and_raise(int(current_user.company_id), "ai_queries")
     service = AssistantService(db)
     try:
         result = service.chat(
@@ -82,6 +84,7 @@ def assistant_chat(
         },
     )
     db.commit()
+    UsageService(db).record(int(current_user.company_id), "ai_queries")
     return result
 
 
