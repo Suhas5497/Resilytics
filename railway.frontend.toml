@@ -1,0 +1,22 @@
+# railway.frontend.toml — Railway config for the Resilytics frontend service.
+#
+# HOW TO USE:
+#   In the Railway dashboard, open the frontend service settings:
+#   Settings → Config File Path → set to: railway.frontend.toml
+#
+# Railway reads whichever config file is set for that service.
+# The backend service keeps using railway.toml (unchanged).
+
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile.frontend"
+
+[build.buildArgs]
+VITE_API_BASE_URL = "https://resilytics-production.up.railway.app"
+
+[deploy]
+startCommand = "nginx -g 'daemon off;'"
+healthcheckPath = "/"
+healthcheckTimeout = 30
+restartPolicyType = "on_failure"
+restartPolicyMaxRetries = 5
