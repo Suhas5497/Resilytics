@@ -17,7 +17,8 @@ COPY frontend/ ./
 
 # VITE_API_BASE_URL is injected at build time via --build-arg.
 # Railway: set this as a build variable in the frontend service.
-ARG VITE_API_BASE_URL
+# Default points to the Railway backend so builds work without an explicit override.
+ARG VITE_API_BASE_URL=https://resilytics-production.up.railway.app
 ENV VITE_API_BASE_URL=${VITE_API_BASE_URL}
 
 RUN npm run build
