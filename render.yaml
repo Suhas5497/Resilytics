@@ -127,22 +127,16 @@ envVarGroups:
       - key: HSTS_ENABLED
         value: "true"
 
-      # ── OpenAI / LLM ─────────────────────────────────────────────────────────
+      # ── Gemini / LLM ─────────────────────────────────────────────────────────
       - key: LLM_ENABLED
         value: "true"
-      - key: OPENAI_API_KEY
+      - key: GEMINI_API_KEY
         sync: false
-      - key: OPENAI_MODEL
-        value: gpt-4o-mini
-      - key: OPENAI_FALLBACK_MODELS
-        value: gpt-4.1-mini,gpt-4o-mini
-      - key: OPENAI_BASE_URL
-        value: https://api.openai.com/v1
-      - key: OPENAI_REASONING_EFFORT
-        value: low
-      - key: OPENAI_TEXT_VERBOSITY
-        value: low
-      - key: OPENAI_MAX_OUTPUT_TOKENS
+      - key: GEMINI_MODEL
+        value: gemini-1.5-flash
+      - key: GEMINI_FALLBACK_MODELS
+        value: gemini-1.0-pro
+      - key: LLM_MAX_OUTPUT_TOKENS
         value: "900"
       - key: LLM_TIMEOUT_SECONDS
         value: "25"
