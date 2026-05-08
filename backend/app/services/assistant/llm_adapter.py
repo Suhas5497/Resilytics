@@ -71,12 +71,13 @@ class LLMAdapter:
             context_lines.append(f"Last recommendation: {last_recommendation}")
         context_text = "\n".join(context_lines)
 
+        context_block = f"Conversation context:\n{context_text}\n" if context_text else ""
         AssistantMetricsService.record_llm_attempt()
         result = self._generate_with_resilience(
             message=(
                 "Classify the user question into exactly one of the allowed intents and return only the intent name.\n"
                 f"Allowed intents: {', '.join(allowed)}\n"
-                f"{f'Conversation context:\\n{context_text}\\n' if context_text else ''}"
+                f"{context_block}"
                 "If the question is a short follow-up to the previous recommendation, prefer the intent implied by that recommendation.\n"
                 f"Question: {question}"
             ),
