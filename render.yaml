@@ -3,7 +3,7 @@
 #
 # Defines all services in one file:
 #   backend   — FastAPI web service (Docker, Dockerfile.backend)
-#   worker    — RQ background worker (Docker, Dockerfile.worker)
+#               RQ worker runs inside the backend container via start.sh
 #   frontend  — React SPA (Static Site, Vite build)
 #   redis     — Render-managed Redis
 #   db        — Render-managed PostgreSQL
@@ -21,29 +21,6 @@ services:
     plan: free
     region: singapore
     healthCheckPath: /health/live
-    autoDeploy: true
-    envVars:
-      - key: DATABASE_URL
-        fromDatabase:
-          name: resilytics-db
-          property: connectionString
-      - key: REDIS_URL
-        fromService:
-          type: redis
-          name: resilytics-redis
-          property: connectionString
-      - fromGroup: resilytics-secrets
-
-  # ── RQ Worker ───────────────────────────────────────────────────────────────
-  # Runs python /code/scripts/run_queue_worker.py (defined in Dockerfile.worker CMD).
-  # Drains queues: simulations, ingestion, analytics.
-  - type: worker
-    name: resilytics-worker
-    env: docker
-    dockerfilePath: ./Dockerfile.worker
-    dockerContext: .
-    plan: free
-    region: singapore
     autoDeploy: true
     envVars:
       - key: DATABASE_URL
