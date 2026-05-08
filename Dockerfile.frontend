@@ -3,6 +3,9 @@
 # Stage 2: serve the static dist with nginx.
 # Build context: repo root.
 
+# Increment CACHEBUST to force a full rebuild with no layer cache.
+ARG CACHEBUST=1
+
 # ── Stage 1: build ───────────────────────────────────────────────────────────
 FROM node:20-slim AS builder
 
