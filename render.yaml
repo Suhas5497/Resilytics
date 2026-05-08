@@ -1,0 +1,215 @@
+# render.yaml — Render.com Infrastructure Blueprint for Resilytics.
+# https://render.com/docs/infrastructure-as-code
+#
+# Defines all services in one file:
+#   backend   — FastAPI web service (Docker, Dockerfile.backend)
+#   worker    — RQ background worker (Docker, Dockerfile.worker)
+#   frontend  — React SPA (Static Site, Vite build)
+#   redis     — Render-managed Redis
+#   db        — Render-managed PostgreSQL
+#
+# Deploy: Render dashboard → New → Blueprint → connect repo → render.yaml is auto-detected.
+
+services:
+
+  # ── Backend API ─────────────────────────────────────────────────────────────
+  - type: web
+    name: resilytics-backend
+    env: docker
+    dockerfilePath: ./Dockerfile.backend
+    dockerContext: .
+    plan: free
+    region: singapore
+    healthCheckPath: /health/live
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: resilytics-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: resilytics-redis
+          property: connectionString
+      - fromGroup: resilytics-secrets
+
+  # ── RQ Worker ───────────────────────────────────────────────────────────────
+  # Runs python /code/scripts/run_queue_worker.py (defined in Dockerfile.worker CMD).
+  # Drains queues: simulations, ingestion, analytics.
+  - type: worker
+    name: resilytics-worker
+    env: docker
+    dockerfilePath: ./Dockerfile.worker
+    dockerContext: .
+    plan: free
+    region: singapore
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: resilytics-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: resilytics-redis
+          property: connectionString
+      - fromGroup: resilytics-secrets
+
+  # ── React Frontend (Static Site) ────────────────────────────────────────────
+  # Vite build — VITE_API_BASE_URL is baked into the JS bundle at build time.
+  # Update VITE_API_BASE_URL to your custom domain once DNS is live.
+  - type: static
+    name: resilytics-frontend
+    buildCommand: cd frontend && npm ci && npm run build
+    staticPublishPath: ./frontend/dist
+    autoDeploy: true
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: same-origin
+      - path: /index.html
+        name: Cache-Control
+        value: no-cache, no-store, must-revalidate
+    envVars:
+      # Build-time variable — Vite bakes this URL into the JS bundle.
+      # Phase 1 (before DNS): use https://resilytics-backend.onrender.com
+      # Phase 2 (after DNS):  use https://api.resilytics.in
+      - key: VITE_API_BASE_URL
+        value: https://api.resilytics.in
+
+  # ── Redis ────────────────────────────────────────────────────────────────────
+  - type: redis
+    name: resilytics-redis
+    plan: free
+    region: singapore
+    maxmemoryPolicy: allkeys-lru
+
+databases:
+
+  # ── PostgreSQL ───────────────────────────────────────────────────────────────
+  # Free plan expires after 90 days — upgrade to Starter ($7/mo) before going live.
+  - name: resilytics-db
+    databaseName: resilytics
+    user: resilytics
+    plan: free
+    region: singapore
+
+envVarGroups:
+
+  # ── Shared secrets — used by backend AND worker ──────────────────────────────
+  # Variables marked sync: false must be filled in the Render dashboard manually.
+  # Variables with generateValue: true are auto-generated on first deploy.
+  - name: resilytics-secrets
+    envVars:
+
+      # ── Core secrets (auto-generated) ────────────────────────────────────────
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: INTERNAL_API_KEY
+        generateValue: true
+      - key: SECRET_ENCRYPTION_KEY
+        generateValue: true
+      - key: APP_ENCRYPTION_KEY
+        generateValue: true
+
+      # ── Application ──────────────────────────────────────────────────────────
+      - key: ENVIRONMENT
+        value: production
+      - key: DEBUG
+        value: "false"
+      - key: LOG_LEVEL
+        value: info
+      - key: UVICORN_WORKERS
+        value: "1"
+
+      # ── CORS ─────────────────────────────────────────────────────────────────
+      # Add resilytics-frontend.onrender.com so the site works before DNS cutover.
+      - key: CORS_ALLOW_ORIGINS
+        value: https://resilytics.in,https://www.resilytics.in,https://resilytics-frontend.onrender.com
+      - key: HSTS_ENABLED
+        value: "true"
+
+      # ── OpenAI / LLM ─────────────────────────────────────────────────────────
+      - key: LLM_ENABLED
+        value: "true"
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_MODEL
+        value: gpt-4o-mini
+      - key: OPENAI_FALLBACK_MODELS
+        value: gpt-4.1-mini,gpt-4o-mini
+      - key: OPENAI_BASE_URL
+        value: https://api.openai.com/v1
+      - key: OPENAI_REASONING_EFFORT
+        value: low
+      - key: OPENAI_TEXT_VERBOSITY
+        value: low
+      - key: OPENAI_MAX_OUTPUT_TOKENS
+        value: "900"
+      - key: LLM_TIMEOUT_SECONDS
+        value: "25"
+      - key: LLM_STRICT_MODE
+        value: "false"
+
+      # ── Razorpay billing ─────────────────────────────────────────────────────
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: RAZORPAY_WEBHOOK_SECRET
+        sync: false
+      - key: RAZORPAY_PLAN_ID_PRO
+        sync: false
+      - key: RAZORPAY_PLAN_ID_ENTERPRISE
+        sync: false
+
+      # ── Rate limiting & WAF ──────────────────────────────────────────────────
+      - key: RATE_LIMIT_ENABLED
+        value: "true"
+      - key: WAF_ENABLED
+        value: "true"
+      - key: RATE_LIMIT_WINDOW_SECONDS
+        value: "60"
+      - key: RATE_LIMIT_IP_REQUESTS_PER_WINDOW
+        value: "300"
+      - key: RATE_LIMIT_USER_REQUESTS_PER_WINDOW
+        value: "100"
+      - key: RATE_LIMIT_TENANT_REQUESTS_PER_WINDOW
+        value: "1000"
+      - key: MAX_AUTH_REQUESTS_PER_WINDOW
+        value: "25"
+      - key: MAX_CONTENT_LENGTH_BYTES
+        value: "5242880"
+      - key: MAX_UPLOAD_CONTENT_LENGTH_BYTES
+        value: "52428800"
+      # Trust Render's internal load balancer IPs.
+      - key: TRUSTED_PROXY_CIDRS
+        value: 10.0.0.0/8
+
+      # ── Disabled features ────────────────────────────────────────────────────
+      # DuckDB needs a shared volume between backend + worker — not available on Render free.
+      # Redpanda/Kafka has no managed Render equivalent.
+      - key: WAREHOUSE_DUCKDB_ENABLED
+        value: "false"
+      - key: EVENT_STREAM_ENABLED
+        value: "false"
+
+      # ── Worker ───────────────────────────────────────────────────────────────
+      - key: RQ_QUEUES
+        value: simulations,ingestion,analytics
+
+      # ── Demo mode ────────────────────────────────────────────────────────────
+      - key: DEMO_MODE
+        value: "false"

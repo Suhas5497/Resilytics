@@ -117,3 +117,8 @@ Thumbs.db
 
 # Local exports
 structure.txt
+
+# Deployment config — templates with no secrets; must be committed.
+!.env.railway
+!frontend/.env.production
+!render.yaml
