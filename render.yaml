@@ -100,7 +100,7 @@ envVarGroups:
       # ── CORS ─────────────────────────────────────────────────────────────────
       # Add resilytics-frontend.onrender.com so the site works before DNS cutover.
       - key: CORS_ALLOW_ORIGINS
-        value: https://resilytics.in,https://www.resilytics.in,https://resilytics-frontend.onrender.com
+        value: https://resilytics.in,https://www.resilytics.in,https://resilytics-frontend.onrender.com,https://resilytics.vercel.app,https://resilytics-frontend.vercel.app
       - key: HSTS_ENABLED
         value: "true"
 

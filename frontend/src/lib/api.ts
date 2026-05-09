@@ -151,14 +151,8 @@ export function clearAccessToken(): void {
 }
 
 export async function login(email: string, password: string): Promise<LoginResponse> {
-  const body = new URLSearchParams();
-  body.set('username', email);
-  body.set('password', password);
-
   try {
-    const { data } = await api.post<LoginResponse>('/api/v1/auth/login', body, {
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    });
+    const { data } = await api.post<LoginResponse>('/api/v1/auth/login-json', { email, password });
     return data;
   } catch (error) {
     throw mapAxiosError(error);
