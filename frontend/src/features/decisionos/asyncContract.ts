@@ -402,7 +402,7 @@ export function failedRecommendedDecision(trigger: ScenarioTrigger): string {
   return 'Review the simulation setup, then retry the run before locking in any mitigation.';
 }
 
-export function failedStrategicInsight(_trigger: ScenarioTrigger): string {
+export function failedStrategicInsight(): string {
   return 'No deterministic result is available, so no recommendation has been issued. Treat any prior queued narrative as setup context only.';
 }
 
