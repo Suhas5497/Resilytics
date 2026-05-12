@@ -300,7 +300,7 @@ export function ShockSimulatorPage() {
               type="button"
               onClick={onSubmit}
               disabled={shockMutation.isPending || jobResultQuery.isFetching}
-              className="rounded-xl bg-teal-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-teal-500 disabled:cursor-not-allowed disabled:opacity-70"
+              className="w-full rounded-xl bg-teal-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-teal-500 disabled:cursor-not-allowed disabled:opacity-70"
             >
               {shockMutation.isPending || jobResultQuery.isFetching ? 'Running Simulation...' : 'Run Shock Simulation'}
             </button>

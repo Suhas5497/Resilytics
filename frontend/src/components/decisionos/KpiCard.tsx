@@ -16,8 +16,8 @@ export const KpiCard = memo(function KpiCard({ label, value, note, compact = fal
     >
       <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">{label}</p>
       <p
-        className={`mt-3 font-semibold tracking-tight text-slate-50 ${
-          compact ? 'text-[1.8rem] leading-none' : 'text-[2.15rem] leading-none'
+        className={`mt-3 break-words font-semibold tracking-tight text-slate-50 ${
+          compact ? 'text-[1.8rem] leading-tight' : 'text-[2.15rem] leading-tight'
         }`}
       >
         {value}

@@ -143,7 +143,7 @@ export function Topbar({ sectionLabel, title, userEmail, onMenu, workspaceStatus
                   Workspace
                 </button>
               ) : null}
-              <div className="hidden rounded-full border border-slate-700 bg-slate-950/70 px-3 py-1 text-xs text-slate-300 lg:block">
+              <div className="hidden max-w-[200px] truncate rounded-full border border-slate-700 bg-slate-950/70 px-3 py-1 text-xs text-slate-300 lg:block">
                 {userEmail}
               </div>
             </div>

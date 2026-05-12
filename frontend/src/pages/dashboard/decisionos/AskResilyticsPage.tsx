@@ -322,7 +322,7 @@ export function AskResilyticsPage() {
           )}
         </div>
 
-        <div className="space-y-6 xl:sticky xl:top-24">
+        <div className="order-first space-y-6 xl:order-none xl:sticky xl:top-24">
           <ExecutiveSection
             title="Ask The Copilot"
             subtitle="Frame the question, review the next route, and send the next executive prompt."

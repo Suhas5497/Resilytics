@@ -174,7 +174,7 @@ export function RiskDriversPage() {
     >
       <DataStatePanel meta={risk || executive} module="risk-drivers" />
 
-      <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <section className="grid gap-4 md:grid-cols-3 xl:grid-cols-5">
         <KpiCard
           label="Structural Risk"
           value={structuralRisk.toFixed(2)}

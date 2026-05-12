@@ -91,7 +91,7 @@ export const InsightPanel = memo(function InsightPanel({
       }`}
     >
       <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">Decision Insight</p>
-      <div className={`mt-4 ${density === 'compact' ? 'space-y-3.5' : 'space-y-4.5'}`}>
+      <div className={`mt-4 ${density === 'compact' ? 'space-y-3.5' : 'space-y-5'}`}>
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-slate-500">Problem</p>
           <p className={`mt-1.5 text-sm text-slate-200 ${density === 'compact' ? 'leading-6' : 'leading-7'}`}>
