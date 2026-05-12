@@ -81,7 +81,7 @@ class ForecastService:
         self,
         company_id: int,
         horizon_days: int = 90,
-        simulations: int = 400,
+        simulations: int = 10_000,  # Monte Carlo minimum for stable P5/P95 (industry standard)
         as_of_date: date | None = None,
     ) -> Dict:
         series = self._daily_series(company_id=company_id, history_days=365, as_of_date=as_of_date)

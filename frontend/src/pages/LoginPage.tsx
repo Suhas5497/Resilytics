@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { ArrowRight, Lock, ShieldCheck, Sparkles } from 'lucide-react';
 
 import { useAuth } from '../auth/AuthContext';
@@ -173,6 +173,13 @@ export function LoginPage() {
           ) : null}
 
           {error && <p className="mt-4 text-sm text-rose-400">{error}</p>}
+
+          <p className="mt-5 text-center text-sm text-slate-400">
+            Don't have an account?{' '}
+            <Link to="/register" className="font-medium text-teal-400 hover:text-teal-300 transition">
+              Sign Up
+            </Link>
+          </p>
 
           {showDemoCredentials ? (
             <div className="mt-6 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-100">

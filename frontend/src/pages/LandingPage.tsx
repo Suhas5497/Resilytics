@@ -242,9 +242,9 @@ export function LandingPage() {
                 {isLoading ? 'Opening Demo...' : 'Try Demo Workspace'}
               </button>
             ) : (
-            <a href="#subscription" className="button-tertiary hidden sm:inline-flex">
-              Subscription
-            </a>
+              <button type="button" className="button-tertiary hidden sm:inline-flex" onClick={() => navigate('/register')}>
+                Get Started Free
+              </button>
             )}
           </div>
         </nav>
@@ -287,20 +287,19 @@ export function LandingPage() {
               </p>
 
               <div className="mt-10 flex flex-wrap justify-center gap-4">
+                <button type="button" className="button-primary" onClick={() => navigate('/register')}>
+                  Get Started Free
+                  <ArrowRight size={16} />
+                </button>
                 {demoEnabled ? (
-                  <button type="button" className="button-primary" onClick={handleDemoAccess} disabled={isLoading}>
-                    {isLoading ? 'Opening Demo Workspace...' : 'Try Demo Workspace'}
-                    <ArrowRight size={16} />
+                  <button type="button" className="button-secondary" onClick={handleDemoAccess} disabled={isLoading}>
+                    {isLoading ? 'Opening Demo...' : 'Try Demo Workspace'}
                   </button>
                 ) : (
-                  <button type="button" className="button-primary" onClick={() => navigate('/login')}>
-                    Sign In to Resilytics
-                    <ArrowRight size={16} />
-                  </button>
+                  <a href="#product-overview" className="button-secondary">
+                    View Product Overview
+                  </a>
                 )}
-                <a href="#product-overview" className="button-secondary">
-                  View Product Overview
-                </a>
               </div>
 
               {accessError ? <p className="mt-4 text-sm text-rose-300">{accessError}</p> : null}
@@ -585,10 +584,9 @@ export function LandingPage() {
                   <button
                     type="button"
                     className="button-secondary mt-6 w-full justify-center"
-                    onClick={demoEnabled ? handleDemoAccess : () => navigate('/login')}
-                    disabled={isLoading}
+                    onClick={() => navigate('/register')}
                   >
-                    {isLoading ? 'Opening Workspace...' : demoEnabled ? 'Try Demo Workspace' : 'Sign In'}
+                    Get Started Free
                   </button>
                 </motion.article>
               </Reveal>
@@ -606,15 +604,26 @@ export function LandingPage() {
               revenue risk measurable, comparable, and actionable before you commit spend.
             </p>
             <p className="mt-5 text-lg font-semibold text-slate-100">Turn Sales Data Into Decisions.</p>
-            <button
-              type="button"
-              className="button-primary mt-8"
-              onClick={demoEnabled ? handleDemoAccess : () => navigate('/login')}
-              disabled={isLoading}
-            >
-              {isLoading ? 'Opening Workspace...' : demoEnabled ? 'Try Demo Workspace' : 'Sign In to Resilytics'}
-              <ArrowRight size={16} />
-            </button>
+            <div className="mt-8 flex flex-wrap justify-center gap-4">
+              <button
+                type="button"
+                className="button-primary"
+                onClick={() => navigate('/register')}
+              >
+                Get Started Free
+                <ArrowRight size={16} />
+              </button>
+              {demoEnabled ? (
+                <button
+                  type="button"
+                  className="button-secondary"
+                  onClick={handleDemoAccess}
+                  disabled={isLoading}
+                >
+                  {isLoading ? 'Opening Demo...' : 'Try Demo Workspace'}
+                </button>
+              ) : null}
+            </div>
           </Reveal>
         </section>
       </main>

@@ -9,6 +9,7 @@ import { useWorkspaceStatus } from '../features/onboarding/hooks';
 import { resolveWorkspaceRoute } from '../features/onboarding/workspaceRoutes';
 
 const LoginPage = lazy(() => import('../pages/LoginPage').then((module) => ({ default: module.LoginPage })));
+const RegisterPage = lazy(() => import('../pages/RegisterPage').then((module) => ({ default: module.RegisterPage })));
 const LandingPage = lazy(() => import('../pages/LandingPage').then((module) => ({ default: module.LandingPage })));
 const NotFoundPage = lazy(() => import('../pages/NotFoundPage').then((module) => ({ default: module.NotFoundPage })));
 
@@ -200,6 +201,15 @@ export function AppRouter() {
         element={
           <LazyContent>
             <LoginPage />
+          </LazyContent>
+        }
+      />
+
+      <Route
+        path="/register"
+        element={
+          <LazyContent>
+            <RegisterPage />
           </LazyContent>
         }
       />

@@ -1,6 +1,6 @@
 import axios, { type AxiosError, type AxiosRequestConfig } from 'axios';
 
-import type { ApiErrorPayload, AuthUser, LoginResponse } from '../types/models';
+import type { ApiErrorPayload, AuthUser, LoginResponse, RegisterResponse } from '../types/models';
 
 const DEFAULT_API_PORT = '8001';
 
@@ -153,6 +153,21 @@ export function clearAccessToken(): void {
 export async function login(email: string, password: string): Promise<LoginResponse> {
   try {
     const { data } = await api.post<LoginResponse>('/api/v1/auth/login-json', { email, password });
+    return data;
+  } catch (error) {
+    throw mapAxiosError(error);
+  }
+}
+
+export async function register(payload: {
+  full_name: string;
+  email: string;
+  password: string;
+  company_name: string;
+  company_size?: string;
+}): Promise<RegisterResponse> {
+  try {
+    const { data } = await api.post<RegisterResponse>('/api/v1/auth/register', payload);
     return data;
   } catch (error) {
     throw mapAxiosError(error);

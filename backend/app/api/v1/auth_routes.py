@@ -1,8 +1,9 @@
 import hmac
 import os
+import re
 from datetime import datetime, timedelta, timezone
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
@@ -35,6 +36,31 @@ class SetupRequest(BaseModel):
     email: str
     password: str = Field(min_length=12)
     company_name: str = Field(default="Resilytics", min_length=1)
+
+
+class RegisterRequest(BaseModel):
+    full_name: str = Field(min_length=1, max_length=120)
+    email: str
+    password: str = Field(min_length=8)
+    company_name: str = Field(min_length=2, max_length=120)
+    company_size: str | None = None
+
+    @field_validator("password")
+    @classmethod
+    def password_strength(cls, v: str) -> str:
+        if not re.search(r"[A-Z]", v):
+            raise ValueError("Password must contain at least one uppercase letter.")
+        if not re.search(r"\d", v):
+            raise ValueError("Password must contain at least one number.")
+        return v
+
+    @field_validator("email")
+    @classmethod
+    def email_format(cls, v: str) -> str:
+        v = v.strip().lower()
+        if not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", v):
+            raise ValueError("Enter a valid email address.")
+        return v
 
 
 def _demo_mode_enabled() -> bool:
@@ -210,11 +236,62 @@ def demo_login(
     return _issue_demo_token(db=db, request=request)
 
 
+@router.post("/register", status_code=201)
+def register(
+    payload: RegisterRequest,
+    db: Session = Depends(get_db),
+):
+    """
+    Self-service registration. Creates a new company and its first admin user.
+
+    - email must be unique across all users
+    - password: minimum 8 chars, at least 1 uppercase letter, at least 1 number
+    - Returns a JWT token immediately (auto-login after registration)
+    """
+    email = payload.email  # already normalised by validator
+
+    if db.query(User).filter(User.email == email).first():
+        raise HTTPException(status_code=409, detail="An account with this email already exists.")
+
+    company = Company(name=payload.company_name.strip())
+    db.add(company)
+    db.flush()
+
+    user = User(
+        email=email,
+        full_name=payload.full_name.strip(),
+        password_hash=hash_password(payload.password),
+        company_id=company.id,
+        role="admin",
+    )
+    db.add(user)
+    db.commit()
+    db.refresh(user)
+
+    token = create_access_token(
+        {
+            "sub": str(user.id),
+            "role": user.role,
+            "company_id": user.company_id,
+        }
+    )
+    return {
+        "access_token": token,
+        "token_type": "bearer",
+        "user_id": user.id,
+        "email": user.email,
+        "full_name": user.full_name,
+        "company_id": user.company_id,
+        "role": user.role,
+    }
+
+
 @router.get("/me")
 def me(current_user: User = Depends(get_current_user)):
     return {
         "id": current_user.id,
         "email": current_user.email,
+        "full_name": current_user.full_name,
         "company_id": current_user.company_id,
         "role": current_user.role,
     }

@@ -37,8 +37,18 @@ def _to_hist(values: List[float], bins: int = 10) -> List[float]:
     return [v / norm_sum for v in normalized]
 
 
-def _kl_divergence(p: List[float], q: List[float]) -> float:
-    return sum(pi * math.log(pi / qi) for pi, qi in zip(p, q) if pi > 0 and qi > 0)
+def _js_divergence(p: List[float], q: List[float]) -> float:
+    """
+    Jensen-Shannon divergence: symmetric version of KL divergence.
+    JSD(p||q) = (KL(p||m) + KL(q||m)) / 2  where m = (p+q)/2.
+    Range: [0, ln(2)] ≈ [0, 0.693]. Values near 0 = no drift.
+    Uses JSD instead of raw KL because KL(p||q) ≠ KL(q||p) — asymmetric
+    detection would flag drift in one direction but not the reverse.
+    """
+    m = [(pi + qi) / 2.0 for pi, qi in zip(p, q)]
+    kl_pm = sum(pi * math.log(pi / mi) for pi, mi in zip(p, m) if pi > 0 and mi > 0)
+    kl_qm = sum(qi * math.log(qi / mi) for qi, mi in zip(q, m) if qi > 0 and mi > 0)
+    return (kl_pm + kl_qm) / 2.0
 
 
 class DriftService:
@@ -124,7 +134,7 @@ class DriftService:
             if len(values) <= 1:
                 return 0.0
             mean = sum(values) / len(values)
-            return sum((v - mean) ** 2 for v in values) / len(values)
+            return sum((v - mean) ** 2 for v in values) / (len(values) - 1)  # sample variance (n-1)
 
         return variance(recent) - variance(prev)
 
@@ -151,7 +161,7 @@ class DriftService:
             if len(v) <= 1:
                 return 0.0
             m = sum(v) / len(v)
-            return sum((x - m) ** 2 for x in v) / len(v)
+            return sum((x - m) ** 2 for x in v) / (len(v) - 1)  # sample variance (n-1)
 
         return variance(recent) - variance(prev)
 
@@ -175,7 +185,7 @@ class DriftService:
 
         p = _to_hist(prev_revenue, bins=10)
         q = _to_hist(recent_revenue, bins=10)
-        kl = _kl_divergence(p, q)
+        kl = _js_divergence(p, q)
 
         hhi_prev = self._hhi_by_window(company_id, prev_start, prev_end)
         hhi_recent = self._hhi_by_window(company_id, rec_start, rec_end)

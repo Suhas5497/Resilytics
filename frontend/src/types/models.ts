@@ -3,6 +3,7 @@ export type UserRole = 'admin' | 'user' | string;
 export interface AuthUser {
   id: string;
   email: string;
+  full_name?: string | null;
   company_id: number;
   role: UserRole;
 }
@@ -10,6 +11,16 @@ export interface AuthUser {
 export interface LoginResponse {
   access_token: string;
   token_type: string;
+}
+
+export interface RegisterResponse {
+  access_token: string;
+  token_type: string;
+  user_id: number;
+  email: string;
+  full_name?: string | null;
+  company_id: number;
+  role: string;
 }
 
 export interface ApiErrorPayload {

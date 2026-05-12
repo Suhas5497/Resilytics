@@ -1,0 +1,51 @@
+customer_id,company_name,industry,city,state,monthly_revenue,contract_start_date,contract_end_date,churn_risk,payment_terms
+C001,Apex Ventures,Healthcare,Mumbai,Maharashtra,50399.04,2022-04-19,2026-12-11,Medium,Net90
+C002,BlueStar Industries,Tech,Delhi,Delhi,56859.23,2022-08-05,2026-05-05,High,Net90
+C003,Cascade Systems,Manufacturing,Bangalore,Karnataka,51670.94,2022-07-19,2026-07-12,High,Net60
+C004,DeltaForce Tech,Manufacturing,Hyderabad,Telangana,30833.33,2022-02-25,2026-01-28,High,Net60
+C005,Emerald Solutions,Healthcare,Chennai,Tamil Nadu,123218.8,2022-10-03,2026-07-13,High,Net60
+C006,Falcon Enterprises,Tech,Kolkata,West Bengal,146937.15,2022-09-28,2026-01-22,High,Net60
+C007,GlobalEdge Corp,Tech,Pune,Maharashtra,96207.5,2022-02-10,2026-07-06,High,Net30
+C008,HorizonPeak Ltd,Manufacturing,Ahmedabad,Gujarat,169917.18,2022-09-04,2026-11-10,Low,Net60
+C009,Innovate Hub,Healthcare,Jaipur,Rajasthan,123799.47,2022-03-18,2026-09-01,Low,Net30
+C010,Jetstream Analytics,Retail,Surat,Gujarat,21005.78,2022-06-27,2026-05-08,Low,Net90
+C011,Keystone Partners,Manufacturing,Lucknow,Uttar Pradesh,111214.17,2022-08-27,2026-02-25,Low,Net90
+C012,Luminary Tech,Healthcare,Kanpur,Uttar Pradesh,110258.02,2022-08-18,2026-03-09,Low,Net90
+C013,Momentum Group,Tech,Nagpur,Maharashtra,69226.1,2022-12-23,2026-04-23,Medium,Net90
+C014,NexGen Solutions,Retail,Indore,Madhya Pradesh,22164.92,2022-08-04,2026-04-08,High,Net90
+C015,Orbit Technologies,Retail,Bhopal,Madhya Pradesh,23488.69,2022-04-19,2026-04-01,Low,Net30
+C016,Pinnacle Services,Tech,Visakhapatnam,Andhra Pradesh,107689.66,2022-01-28,2026-06-03,High,Net60
+C017,QuantumLeap Inc,Healthcare,Patna,Bihar,187747.71,2022-04-18,2026-03-24,Low,Net60
+C018,Radiant Systems,Tech,Vadodara,Gujarat,135206.72,2022-07-07,2026-02-04,Medium,Net60
+C019,Stellar Commerce,Retail,Ludhiana,Punjab,137939.26,2022-08-28,2026-12-02,Low,Net60
+C020,TurboGrowth Ltd,Healthcare,Agra,Uttar Pradesh,46402.11,2022-12-11,2026-02-08,Low,Net60
+C021,Unified Dynamics,Retail,Mumbai,Maharashtra,176152.33,2022-03-09,2026-08-08,Medium,Net90
+C022,Vertex Analytics,Retail,Delhi,Delhi,168845.24,2022-02-02,2026-11-18,Low,Net30
+C023,Waveform Tech,Retail,Bangalore,Karnataka,174283.57,2022-07-16,2026-08-07,Low,Net60
+C024,Xenith Corp,Tech,Hyderabad,Telangana,159174.58,2022-01-13,2026-05-26,Medium,Net90
+C025,Yield Masters,Manufacturing,Chennai,Tamil Nadu,146497.57,2022-12-26,2026-09-22,Low,Net60
+C026,Zenith Consulting,Tech,Kolkata,West Bengal,113017.09,2022-04-02,2026-10-24,Low,Net30
+C027,Alphanet Systems,Retail,Pune,Maharashtra,110913.97,2022-10-16,2026-09-28,High,Net30
+C028,Brightway Corp,Manufacturing,Ahmedabad,Gujarat,138290.39,2022-03-03,2026-10-03,Medium,Net30
+C029,Clearview Tech,Retail,Jaipur,Rajasthan,17550.92,2022-10-08,2026-10-20,Medium,Net90
+C030,DataStream Inc,Manufacturing,Surat,Gujarat,187594.19,2022-10-19,2026-09-11,High,Net90
+C031,EfficientOps Ltd,Tech,Lucknow,Uttar Pradesh,34866.87,2022-06-08,2026-05-13,Medium,Net60
+C032,Frontline Solutions,Retail,Kanpur,Uttar Pradesh,199706.34,2022-02-01,2026-08-20,Low,Net90
+C033,GrowthAxis Corp,Retail,Nagpur,Maharashtra,187319.28,2022-04-17,2026-05-05,Low,Net60
+C034,Highpoint Analytics,Tech,Indore,Madhya Pradesh,113211.41,2022-05-06,2026-08-27,High,Net90
+C035,Infinity Systems,Retail,Bhopal,Madhya Pradesh,115374.43,2022-09-01,2026-11-27,Low,Net60
+C036,JetAge Tech,Tech,Visakhapatnam,Andhra Pradesh,39535.1,2022-02-04,2026-12-18,High,Net30
+C037,KineticForce Ltd,Tech,Patna,Bihar,130505.21,2022-12-11,2026-04-22,High,Net60
+C038,LaunchPad Inc,Tech,Vadodara,Gujarat,130514.04,2022-05-28,2026-01-03,Low,Net30
+C039,MegaCorp Solutions,Manufacturing,Ludhiana,Punjab,196161.61,2022-06-25,2026-03-21,High,Net60
+C040,NorthStar Tech,Retail,Agra,Uttar Pradesh,11837.24,2022-09-23,2026-07-18,High,Net30
+C041,Openwave Systems,Healthcare,Mumbai,Maharashtra,114979.77,2022-09-02,2026-06-19,Low,Net30
+C042,Pathfinder Corp,Manufacturing,Delhi,Delhi,49914.54,2022-05-12,2026-01-12,High,Net30
+C043,QualityFirst Ltd,Manufacturing,Bangalore,Karnataka,87211.7,2022-06-25,2026-09-28,Low,Net30
+C044,RapidGrowth Inc,Tech,Hyderabad,Telangana,149947.25,2022-03-14,2026-01-06,Medium,Net90
+C045,SmartEdge Tech,Retail,Chennai,Tamil Nadu,40247.59,2022-12-26,2026-04-09,Medium,Net30
+C046,TechBridge Corp,Tech,Kolkata,West Bengal,184505.86,2022-08-08,2026-04-27,Medium,Net30
+C047,UrbanWave Ltd,Tech,Pune,Maharashtra,85708.54,2022-04-01,2026-11-07,Low,Net60
+C048,VantagePoint Inc,Tech,Ahmedabad,Gujarat,139108.44,2022-06-21,2026-09-13,Low,Net30
+C049,Westside Systems,Healthcare,Jaipur,Rajasthan,17268.87,2022-05-06,2026-10-09,Medium,Net90
+C050,XcelRate Corp,Manufacturing,Surat,Gujarat,31972.7,2022-06-14,2026-10-17,Medium,Net30

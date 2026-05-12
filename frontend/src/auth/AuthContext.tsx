@@ -17,6 +17,7 @@ import {
   getCurrentUser,
   isApiError,
   login as apiLogin,
+  register as apiRegister,
   setAccessToken,
 } from '../lib/api';
 
@@ -27,6 +28,7 @@ interface AuthContextValue {
   error: string | null;
   login: (email: string, password: string) => Promise<void>;
   loginToDemo: () => Promise<void>;
+  register: (payload: { full_name: string; email: string; password: string; company_name: string; company_size?: string }) => Promise<void>;
   logout: () => void;
   refreshUser: () => Promise<void>;
 }
@@ -85,6 +87,22 @@ export function AuthProvider({ children }: PropsWithChildren) {
     }
   }, [completeLogin]);
 
+  const register = useCallback(async (payload: { full_name: string; email: string; password: string; company_name: string; company_size?: string }) => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const response = await apiRegister(payload);
+      await completeLogin(response.access_token);
+    } catch (authError) {
+      clearAccessToken();
+      setUser(null);
+      setError(isApiError(authError) ? authError.message : 'Registration failed.');
+      throw authError;
+    } finally {
+      setIsLoading(false);
+    }
+  }, [completeLogin]);
+
   const loginToDemo = useCallback(async () => {
     setIsLoading(true);
     setError(null);
@@ -115,10 +133,11 @@ export function AuthProvider({ children }: PropsWithChildren) {
       error,
       login,
       loginToDemo,
+      register,
       logout,
       refreshUser,
     }),
-    [user, isLoading, error, login, loginToDemo, logout, refreshUser],
+    [user, isLoading, error, login, loginToDemo, register, logout, refreshUser],
   );
 
   return <AuthContext.Provider value={contextValue}>{children}</AuthContext.Provider>;

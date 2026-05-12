@@ -1,0 +1,21 @@
+product_id,product_name,category,unit_price,cost_price,margin_pct,units_sold_ytd,revenue_ytd,growth_rate
+P001,Decision OS Platform,Software,17865.24,6260.39,65.0,1945,34747891.8,31.3
+P002,Risk Analytics Engine,Software,17328.0,10138.02,41.5,1559,27014352.0,25.2
+P003,Executive Dashboard,Software,9423.43,3463.05,63.3,1410,13287036.3,36.4
+P004,Shock Simulator Pro,Software,15767.31,8133.52,48.4,305,4809029.55,27.4
+P005,Intelligence API,Software,7857.9,3357.85,57.3,886,6962099.4,9.7
+P006,Data Connector Suite,Hardware,17581.61,8590.43,51.1,442,7771071.62,13.9
+P007,Analytics Workstation,Hardware,23538.91,12224.45,48.1,1898,44676851.18,2.8
+P008,Edge Processing Unit,Hardware,14443.08,6521.32,54.8,1757,25376491.56,-5.0
+P009,Implementation Services,Services,7529.39,3444.49,54.3,1237,9313855.43,22.3
+P010,Custom Integration,Services,8395.11,3865.5,54.0,1433,12030192.63,4.6
+P011,Data Migration Service,Services,12093.06,6957.08,42.5,1680,20316340.8,28.1
+P012,Training & Onboarding,Services,16641.84,7005.33,57.9,1409,23448352.56,23.5
+P013,Premier Support Plan,Support,8712.11,4831.79,44.5,1588,13834830.68,5.6
+P014,Enterprise SLA Pack,Support,8105.28,4471.2,44.8,351,2844953.28,-3.9
+P015,24x7 Monitoring,Support,6498.64,3046.46,53.1,1790,11632565.6,29.6
+P016,Compliance Audit Service,Services,11657.7,6662.77,42.8,1228,14315655.6,3.7
+P017,Forecasting Module,Software,17560.68,8316.64,52.6,549,9640813.32,1.6
+P018,Scenario Planner,Software,17346.75,9942.55,42.7,1812,31432311.0,29.7
+P019,KPI Builder,Software,3111.39,1419.69,54.4,410,1275669.9,31.2
+P020,Reporting Toolkit,Software,17549.84,8180.64,53.4,1191,20901859.44,6.2

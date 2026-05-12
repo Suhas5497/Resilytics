@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from datetime import date
 import json
+import math
+import statistics
 from typing import Any, Dict, List
 
 from sqlalchemy.orm import Session
@@ -82,6 +84,7 @@ class CompositeIntelligenceService:
         customer_data = self.kpi.customer_concentration(company_id=company_id, as_of_date=as_of_date)
         geo_data = self.kpi.revenue_by_city(company_id=company_id, as_of_date=as_of_date)
         hourly_data = self.kpi.hourly_distribution(company_id=company_id, as_of_date=as_of_date)
+        daily_revenues = self.kpi.daily_revenue_series(company_id=company_id, as_of_date=as_of_date)
         monthly = self.kpi.monthly_trend(company_id=company_id, as_of_date=as_of_date)
         forecast = self.forecast.forecast_3m(company_id=company_id, as_of_date=as_of_date)
 
@@ -106,17 +109,20 @@ class CompositeIntelligenceService:
             0.0,
         )
 
+        # Log-normalize AOV so any AOV > Rs. 2000 doesn't pin the term to 100.
+        # log1p(10_000_000) ≈ 16.12 anchors the scale at a Rs. 1 Cr AOV ceiling.
+        aov_score = _clamp(math.log1p(max(0.0, aov)) / math.log1p(10_000_000) * 100)
         business_health_score = _clamp(
             0.30 * _clamp(50 + (avg_growth * 5.0))
             + 0.20 * positive_ratio
             + 0.20 * _clamp(100 - (growth_std * 3.0))
-            + 0.15 * _clamp(aov / 20.0)
+            + 0.15 * aov_score
             + 0.15 * _clamp(100 - downside_probability * 100.0)
         )
         revenue_fragility_index = _clamp(
             0.40 * top1
             + 0.20 * top3
-            + 0.25 * _clamp(hhi / 40.0)
+            + 0.25 * _clamp(hhi / 25.0)    # DOJ HHI: hhi/2500*100 = hhi/25 (shares as 0-100)
             + 0.15 * _clamp(downside_probability * 100.0)
         )
         sku_dependency_risk = _clamp((0.65 * top1) + (0.35 * top3))
@@ -126,11 +132,28 @@ class CompositeIntelligenceService:
             + 0.15 * _clamp(100 - growth_std * 4.0)
             + 0.15 * _clamp(50 + trend_strength * 1200.0)
         )
-        geographic_exposure_risk = _clamp((0.55 * top_city_share) + (0.45 * _clamp(geo_hhi / 40.0)))
-        operational_volatility_score = _clamp(
-            0.70 * _clamp(volatility * 130.0)
-            + 0.30 * _clamp(growth_std * 4.0)
-        )
+        geographic_exposure_risk = _clamp((0.55 * top_city_share) + (0.45 * _clamp(geo_hhi / 25.0)))
+
+        # Operational volatility: use daily CV + parametric VaR-95 as primary signal (Basel III).
+        # Hourly volatility is added as a 25% bonus only when real intra-day timestamps exist.
+        # This prevents CSV uploads with bare dates (hour_of_day=0 for all rows) from
+        # producing a false operational volatility of 0.00.
+        if len(daily_revenues) >= 2:
+            _daily_mean = sum(daily_revenues) / len(daily_revenues)
+            if _daily_mean > 0:
+                _daily_cv = statistics.stdev(daily_revenues) / _daily_mean * 100
+                _var_ratio = 1.645 * _daily_cv
+                _base_vol = _clamp(_daily_cv * 0.6 + _var_ratio * 0.4)
+            else:
+                _base_vol = 0.0
+        else:
+            _base_vol = 0.0
+
+        _hourly_buckets = len(hourly_data.get("hourly_data", []))
+        if _hourly_buckets > 1:
+            operational_volatility_score = _clamp(_base_vol * 0.75 + _clamp(volatility * 100) * 0.25)
+        else:
+            operational_volatility_score = _base_vol
 
         confidence_score = _clamp01(
             0.45 * _clamp01(total_orders / 1000.0)

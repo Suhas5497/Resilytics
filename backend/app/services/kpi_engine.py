@@ -444,7 +444,7 @@ class KPIEngine:
         revenues = [self._f(r["revenue"]) for r in ordered_rows]
         total_revenue = sum(revenues)
         avg = sum(revenues) / len(revenues)
-        std_dev = statistics.pstdev(revenues) if len(revenues) > 1 else 0
+        std_dev = statistics.stdev(revenues) if len(revenues) > 1 else 0  # sample std (n-1), Basel III
         volatility = std_dev / avg if avg else 0
 
         payload = []
@@ -476,6 +476,71 @@ class KPIEngine:
         }
 
     # --------------------------------------------------
+    # Daily Revenue Series
+    # --------------------------------------------------
+    def daily_revenue_series(self, company_id: int, as_of_date: Optional[date] = None) -> List[float]:
+        """
+        Returns daily total revenues as a list of floats ordered by date.
+        Used by HierarchicalRiskService to compute daily coefficient of variation
+        and parametric VaR — both of which require real observed variance
+        independent of whether timestamps carry hour data.
+        """
+        rows = (
+            self.db.query(
+                DimTime.date,
+                func.sum(FactSales.sales_amount).label("revenue"),
+            )
+            .join(FactSales, FactSales.time_id == DimTime.id)
+            .filter(
+                FactSales.company_id == company_id,
+                *self._valid_sales_filters(),
+                *self._as_of_filters(as_of_date),
+            )
+            .group_by(DimTime.date)
+            .order_by(DimTime.date)
+            .all()
+        )
+        return [self._f(r.revenue) for r in rows]
+
+    # --------------------------------------------------
+    # Margin Metrics
+    # --------------------------------------------------
+    def margin_metrics(self, company_id: int, as_of_date: Optional[date] = None) -> Dict[str, Any]:
+        """
+        Returns daily margin aggregates. margin_cv (coefficient of variation %)
+        is used by HierarchicalRiskService to measure margin stability.
+        """
+        rows = (
+            self.db.query(
+                DimTime.date,
+                func.sum(FactSales.margin_amount).label("margin"),
+            )
+            .join(FactSales, FactSales.time_id == DimTime.id)
+            .filter(
+                FactSales.company_id == company_id,
+                FactSales.margin_amount.isnot(None),
+                *self._valid_sales_filters(),
+                *self._as_of_filters(as_of_date),
+            )
+            .group_by(DimTime.date)
+            .order_by(DimTime.date)
+            .all()
+        )
+        if not rows:
+            return {"avg_margin": 0.0, "margin_cv": 0.0, "margin_count": 0}
+
+        margins = [self._f(r.margin) for r in rows]
+        avg = sum(margins) / len(margins)
+        std = statistics.stdev(margins) if len(margins) > 1 else 0.0  # sample std (n-1)
+        cv  = (std / avg * 100) if avg > 0 else 0.0
+
+        return {
+            "avg_margin":   round(avg, 2),
+            "margin_cv":    round(cv, 2),
+            "margin_count": len(margins),
+        }
+
+    # --------------------------------------------------
     # Growth Metrics
     # --------------------------------------------------
     def growth_metrics(self, company_id: int, as_of_date: Optional[date] = None) -> Dict[str, Any]:
@@ -490,7 +555,7 @@ class KPIEngine:
             return {}
 
         avg_growth = sum(growth_rates) / len(growth_rates)
-        growth_std = statistics.pstdev(growth_rates) if len(growth_rates) > 1 else 0
+        growth_std = statistics.stdev(growth_rates) if len(growth_rates) > 1 else 0  # sample std (n-1)
         positive_ratio = (sum(1 for g in growth_rates if g > 0) / len(growth_rates)) * 100
         latest_period_partial = bool(trend[-1].get("partial_period")) if trend else False
         comparison_modes = sorted(

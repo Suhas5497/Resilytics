@@ -1787,6 +1787,13 @@ MIGRATIONS: Sequence[Migration] = [
             """,
         ],
     ),
+    Migration(
+        version="20260512_023_user_registration",
+        description="Add full_name column to users table to support self-service registration.",
+        statements=[
+            "ALTER TABLE IF EXISTS users ADD COLUMN IF NOT EXISTS full_name VARCHAR",
+        ],
+    ),
 ]
 
 MIGRATION_LOCK_KEY = 2026022201

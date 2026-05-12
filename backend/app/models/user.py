@@ -10,6 +10,7 @@ class User(Base):
 
     email = Column(String, unique=True, nullable=False)
     password_hash = Column(String, nullable=False)
+    full_name = Column(String, nullable=True)
 
     company_id = Column(Integer, ForeignKey("companies.id"), nullable=False)
 
