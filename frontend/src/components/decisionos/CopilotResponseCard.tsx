@@ -1,4 +1,4 @@
-import { memo, type CSSProperties, type ReactNode } from 'react';
+import { memo } from 'react';
 
 interface DataTable {
   columns: string[];
@@ -11,8 +11,12 @@ interface CopilotResponseProps {
     data_table?: DataTable | string | null;
     action?: string | null;
     follow_up?: string | null;
+    key_finding?: string | null;
+    recommended_decision?: string | Record<string, unknown> | null;
+    follow_up_questions?: string[] | null;
+    expected_outcome?: string | null;
+    confidence?: { label?: string | null } | string | null;
     confidence_level?: string | null;
-    confidence?: { label?: string | null } | null;
     provenance?: { data_coverage_days?: number | null } | null;
     data_coverage?: { days?: number | null } | null;
     [key: string]: unknown;
@@ -20,107 +24,177 @@ interface CopilotResponseProps {
   onFollowUp?: (question: string) => void;
 }
 
-function renderBold(text: string): ReactNode {
-  return text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
-    part.startsWith('**') && part.endsWith('**')
-      ? <strong key={i} style={{ fontWeight: 600, color: '#f1f5f9' }}>{part.slice(2, -2)}</strong>
-      : part,
-  );
+function formatExpectedOutcome(raw: string): string {
+  if (!raw) return '';
+  return raw
+    .split('|')
+    .slice(0, 5)
+    .map((item) => {
+      const parts = item.split(';');
+      const name = parts[0]?.split(':')?.[1]?.trim();
+      const rev = parseFloat(parts[1]?.split(':')?.[1] || '0');
+      const pct = parseFloat(
+        parts.find((p) => p.includes('Percent'))?.split(':')?.[1] || '0',
+      );
+      if (!name || !rev) return null;
+      const lakhs = (rev / 100000).toFixed(1);
+      return `${name}  ₹${lakhs}L  (${pct.toFixed(1)}%)`;
+    })
+    .filter(Boolean)
+    .join('\n');
 }
 
-function renderDataTable(data_table: DataTable | string | null | undefined): ReactNode {
-  if (!data_table) return null;
+function tableToText(dt: DataTable): string {
+  if (!dt.columns.length || !dt.rows.length) return '';
+  const colWidths = dt.columns.map((col) =>
+    Math.max(col.length, ...dt.rows.map((r) => String(r[col] ?? '').length)),
+  );
+  const header = dt.columns.map((col, i) => col.padEnd(colWidths[i])).join('  ');
+  const sep = colWidths.map((w) => '-'.repeat(w)).join('  ');
+  const rows = dt.rows.map((row) =>
+    dt.columns.map((col, i) => String(row[col] ?? '—').padEnd(colWidths[i])).join('  '),
+  );
+  return [header, sep, ...rows].join('\n');
+}
 
-  if (typeof data_table === 'object' && 'columns' in data_table) {
-    const { columns, rows } = data_table;
-    if (!rows.length) return null;
-    return (
-      <div style={{ overflowX: 'auto', borderRadius: '8px', border: '1px solid #1e2433' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', fontFamily: 'ui-monospace, monospace', fontSize: '13px' }}>
-          <thead>
-            <tr style={{ borderBottom: '1px solid #1e2433', background: '#0f1117' }}>
-              {columns.map((col) => (
-                <th
-                  key={col}
-                  style={{ padding: '8px 16px', textAlign: 'left', color: '#4a5568', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.1em', whiteSpace: 'nowrap' } as CSSProperties}
-                >
-                  {col}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row, i) => (
-              <tr key={i} style={{ borderBottom: i < rows.length - 1 ? '1px solid #161b27' : 'none' }}>
-                {columns.map((col, ci) => (
-                  <td
-                    key={col}
-                    style={{ padding: '8px 16px', color: ci === 0 ? '#e2e8f0' : '#94a3b8', fontWeight: ci === 0 ? 500 : 400, whiteSpace: 'nowrap' } as CSSProperties}
-                  >
-                    {row[col] ?? '—'}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    );
+function resolveDataTable(raw: DataTable | string | null | undefined): string {
+  if (!raw) return '';
+  if (typeof raw === 'string') return raw;
+  if (typeof raw === 'object' && 'columns' in raw) return tableToText(raw);
+  return '';
+}
+
+function resolveAction(raw: unknown): string {
+  if (!raw) return '';
+  if (typeof raw === 'string') return raw;
+  if (typeof raw === 'object' && raw !== null) {
+    const obj = raw as Record<string, unknown>;
+    return String(obj.primary || obj.recommendation || JSON.stringify(raw));
   }
-
-  return (
-    <div style={{ background: '#0f1117', borderRadius: '8px', padding: '12px 16px', fontFamily: 'ui-monospace, monospace', fontSize: '13px', color: '#94a3b8', whiteSpace: 'pre', overflowX: 'auto', lineHeight: '1.8' }}>
-      {String(data_table)}
-    </div>
-  );
+  return '';
 }
 
-export const CopilotResponseCard = memo(function CopilotResponseCard({ response, onFollowUp }: CopilotResponseProps) {
-  const { message, data_table, action, follow_up } = response;
-  const confidence = response.confidence?.label || response.confidence_level;
-  const coverageDays = response.provenance?.data_coverage_days ?? response.data_coverage?.days ?? null;
+function normalize(r: CopilotResponseProps['response']) {
+  const message = r.message || r.key_finding || '';
+  const dataTableText =
+    resolveDataTable(r.data_table) ||
+    formatExpectedOutcome(String(r.expected_outcome || ''));
+  const action =
+    r.action ||
+    resolveAction(r.recommended_decision);
+  const follow_up =
+    r.follow_up ||
+    (Array.isArray(r.follow_up_questions) && r.follow_up_questions.length
+      ? r.follow_up_questions[0]
+      : 'What should I do this week?');
+  const confidenceLabel =
+    typeof r.confidence === 'object' && r.confidence !== null
+      ? r.confidence.label || ''
+      : typeof r.confidence === 'string'
+        ? r.confidence
+        : r.confidence_level || 'high';
+  const coverageDays =
+    r.provenance?.data_coverage_days ?? r.data_coverage?.days ?? 365;
+  return {
+    message: String(message || '').trim(),
+    data_table: String(dataTableText || '').trim(),
+    action: String(action || '').trim(),
+    follow_up: String(follow_up || '').trim(),
+    meta: { confidence: confidenceLabel, coverage_days: coverageDays },
+  };
+}
+
+export const CopilotResponseCard = memo(function CopilotResponseCard({
+  response,
+  onFollowUp,
+}: CopilotResponseProps) {
+  // eslint-disable-next-line no-console
+  console.log('Copilot response:', response);
+
+  const r = normalize(response);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', padding: '16px', background: '#1a1d27', borderRadius: '12px', border: '1px solid #1e2433' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', maxWidth: '640px' }}>
+      {r.message && (
+        <p
+          style={{
+            color: '#e2e8f0',
+            fontSize: '14px',
+            lineHeight: '1.7',
+            margin: 0,
+            whiteSpace: 'pre-line',
+          }}
+        >
+          {r.message}
+        </p>
+      )}
 
-      {message && (
-        <div style={{ color: '#e2e8f0', fontSize: '14px', lineHeight: '1.7', whiteSpace: 'pre-line' }}>
-          {renderBold(message)}
+      {r.data_table && (
+        <pre
+          style={{
+            background: '#0f1117',
+            border: '1px solid #2a2d3a',
+            borderRadius: '8px',
+            padding: '12px 16px',
+            fontFamily: 'ui-monospace, monospace',
+            fontSize: '13px',
+            color: '#94a3b8',
+            margin: 0,
+            overflowX: 'auto',
+            lineHeight: '1.8',
+          }}
+        >
+          {r.data_table}
+        </pre>
+      )}
+
+      {r.action && (
+        <div
+          style={{
+            borderLeft: '3px solid #10b981',
+            background: 'rgba(16,185,129,0.08)',
+            padding: '8px 14px',
+            borderRadius: '0 8px 8px 0',
+            color: '#10b981',
+            fontSize: '13px',
+          }}
+        >
+          → {r.action}
         </div>
       )}
 
-      {renderDataTable(data_table)}
-
-      {action && (
-        <div style={{ borderLeft: '3px solid #10b981', background: '#0d2d1f', padding: '10px 14px', borderRadius: '0 8px 8px 0', color: '#10b981', fontSize: '13px', lineHeight: '1.5' }}>
-          → {renderBold(action)}
-        </div>
+      {r.follow_up && (
+        <button
+          type="button"
+          onClick={() => onFollowUp?.(r.follow_up)}
+          style={{
+            alignSelf: 'flex-start',
+            background: 'transparent',
+            border: '1px solid #2a2d3a',
+            color: '#6b7280',
+            padding: '5px 14px',
+            borderRadius: '20px',
+            fontSize: '12px',
+            cursor: 'pointer',
+          }}
+        >
+          Ask: {r.follow_up}
+        </button>
       )}
 
-      {follow_up && onFollowUp && (
-        <FollowUpButton question={follow_up} onFollowUp={onFollowUp} />
-      )}
-
-      {(confidence || coverageDays != null) && (
-        <div style={{ fontSize: '11px', color: '#4a5568', display: 'flex', gap: '12px', paddingTop: '4px', borderTop: '1px solid #1e2433' }}>
-          {confidence && <span>Confidence: {confidence}</span>}
-          {coverageDays != null && <span>{coverageDays} days data</span>}
+      {r.meta && (
+        <div
+          style={{
+            fontSize: '11px',
+            color: '#374151',
+            display: 'flex',
+            gap: '12px',
+          }}
+        >
+          <span>{r.meta.confidence} confidence</span>
+          <span>{r.meta.coverage_days}d data</span>
         </div>
       )}
     </div>
   );
 });
-
-function FollowUpButton({ question, onFollowUp }: { question: string; onFollowUp: (q: string) => void }) {
-  return (
-    <button
-      type="button"
-      onClick={() => onFollowUp(question)}
-      style={{ alignSelf: 'flex-start', background: 'transparent', border: '1px solid #2a2d3a', color: '#888', padding: '6px 14px', borderRadius: '20px', fontSize: '12px', cursor: 'pointer', transition: 'all 0.2s' }}
-      onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.borderColor = '#10b981'; (e.currentTarget as HTMLButtonElement).style.color = '#10b981'; }}
-      onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.borderColor = '#2a2d3a'; (e.currentTarget as HTMLButtonElement).style.color = '#888'; }}
-    >
-      Ask: {question}
-    </button>
-  );
-}

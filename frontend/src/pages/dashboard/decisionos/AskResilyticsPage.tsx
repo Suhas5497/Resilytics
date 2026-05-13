@@ -259,7 +259,8 @@ export function AskResilyticsPage() {
       executiveQuestion="What decision should we make now?"
       keyVerdict={
         prettifyAssistantText(
-          copilotDecision?.key_finding ||
+          copilotDecision?.message ||
+            copilotDecision?.key_finding ||
             latestDecision?.problem ||
             (assistantMode === 'onboarding'
               ? 'The tenant is still in onboarding, so the assistant is guiding setup instead of generating company-specific intelligence.'
