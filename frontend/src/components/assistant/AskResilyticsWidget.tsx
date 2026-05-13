@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Bot, Compass, Loader2, SendHorizonal, Sparkles } from 'lucide-react';
 
 import { useAssistantGuide } from '../../features/assistantGuide/AssistantGuideContext';
+import { CopilotResponseCard } from '../decisionos/CopilotResponseCard';
 import type { AssistantNavigationAction } from '../../features/decisionos/types';
 
 function hasRoute(action: AssistantNavigationAction): action is AssistantNavigationAction & { path: string } {
@@ -17,6 +18,7 @@ export function AskResilyticsWidget() {
     isOpen,
     setIsOpen,
     messages,
+    latestDecision,
     assistantError,
     clearConversation,
     sendQuestion,
@@ -119,18 +121,30 @@ export function AskResilyticsWidget() {
           </div>
         ) : (
           <div className="space-y-3">
-            {messages.map((message) => (
-              <article
-                key={message.id}
-                className={`max-w-[92%] rounded-2xl border px-4 py-3 text-sm leading-6 ${
-                  message.role === 'user'
-                    ? 'ml-auto border-teal-500/35 bg-teal-500/10 text-teal-50'
-                    : 'border-slate-800 bg-slate-950/55 text-slate-200'
-                }`}
-              >
-                <p className="whitespace-pre-wrap">{message.content}</p>
-              </article>
-            ))}
+            {messages.map((message, index) => {
+              const isLastAssistant =
+                message.role === 'assistant' &&
+                index === messages.findLastIndex((m) => m.role === 'assistant');
+              if (isLastAssistant && latestDecision) {
+                return (
+                  <article key={message.id} className="w-full rounded-2xl border border-slate-800 bg-slate-950/55 px-4 py-3">
+                    <CopilotResponseCard response={latestDecision} onFollowUp={sendQuestion} />
+                  </article>
+                );
+              }
+              return (
+                <article
+                  key={message.id}
+                  className={`max-w-[92%] rounded-2xl border px-4 py-3 text-sm leading-6 ${
+                    message.role === 'user'
+                      ? 'ml-auto border-teal-500/35 bg-teal-500/10 text-teal-50'
+                      : 'border-slate-800 bg-slate-950/55 text-slate-200'
+                  }`}
+                >
+                  <p className="whitespace-pre-wrap">{message.content}</p>
+                </article>
+              );
+            })}
 
             {isRunning ? (
               <article className="max-w-[92%] rounded-2xl border border-slate-800 bg-slate-950/55 px-4 py-3 text-sm text-slate-300">
