@@ -10,7 +10,7 @@ from app.services.intelligence.strategy_playbook_service import StrategyPlaybook
 
 
 class IntentClassifier:
-    VERSION = "intent_classifier_v3"
+    VERSION = "intent_classifier_v4"
 
     ALLOWED_INTENTS = (
         "business_health_diagnosis",
@@ -21,6 +21,10 @@ class IntentClassifier:
         "strategy_recommendation",
         "executive_report_request",
         "decision_followup",
+        "granular_product_analysis",
+        "granular_region_analysis",
+        "granular_customer_analysis",
+        "monthly_trend_analysis",
         "unknown",
     )
 
@@ -62,6 +66,11 @@ class IntentClassifier:
             entities["target"] = "customer"
         if "top product" in normalized or "hero sku" in normalized:
             entities["target"] = "product"
+        exclude_match = re.search(
+            r"outside\s+([a-z][a-z\s]{1,30}?)(?:\s+market|\s+region|\s+city|\s*$)", normalized
+        )
+        if exclude_match:
+            entities["exclude_region"] = exclude_match.group(1).strip().title()
         return entities
 
     @staticmethod
@@ -357,6 +366,117 @@ class IntentClassifier:
                 secondary=["risk_driver_analysis", "forecast_request"],
             )
 
+        if (
+            any(
+                token in normalized
+                for token in (
+                    "which product",
+                    "top product",
+                    "best product",
+                    "sells best",
+                    "product outside",
+                    "products outside",
+                    "best selling",
+                    "bestselling",
+                    "highest revenue product",
+                    "product revenue",
+                    "product breakdown",
+                    "what product",
+                    "which sku",
+                    "hero sku",
+                )
+            )
+            or re.search(r"top\s+\d+\s+product", normalized)
+        ):
+            return build(
+                name="granular_product_analysis",
+                confidence=0.93,
+                rationale="Matched granular product analysis keywords.",
+                secondary=["business_health_diagnosis"],
+            )
+
+        if any(
+            token in normalized
+            for token in (
+                "which region",
+                "which city",
+                "what region",
+                "what city",
+                "region revenue",
+                "city revenue",
+                "by region",
+                "by city",
+                "region should",
+                "city should",
+                "geographic breakdown",
+                "top region",
+                "top city",
+                "where is revenue",
+                "where does revenue",
+                "revenue from region",
+                "revenue from city",
+            )
+        ) or (
+            any(token in normalized for token in ("expand into",))
+            and any(token in normalized for token in ("city", "region", "market", "area"))
+        ):
+            return build(
+                name="granular_region_analysis",
+                confidence=0.93,
+                rationale="Matched granular region analysis keywords.",
+                secondary=["business_health_diagnosis"],
+            )
+
+        if any(
+            token in normalized
+            for token in (
+                "top customer",
+                "largest customer",
+                "most important customer",
+                "biggest customer",
+                "who buys",
+                "customer dependency",
+                "best customer",
+                "key customer",
+                "customer breakdown",
+                "largest buyer",
+                "top buyer",
+            )
+        ):
+            return build(
+                name="granular_customer_analysis",
+                confidence=0.93,
+                rationale="Matched granular customer analysis keywords.",
+                secondary=["risk_driver_analysis"],
+            )
+
+        if any(
+            token in normalized
+            for token in (
+                "which month",
+                "best month",
+                "worst month",
+                "monthly revenue",
+                "monthly trend",
+                "revenue trend",
+                "revenue growing",
+                "revenue declining",
+                "month by month",
+                "revenue by month",
+                "trend over",
+                "sales trend",
+                "seasonal pattern",
+                "peak month",
+                "slow month",
+            )
+        ):
+            return build(
+                name="monthly_trend_analysis",
+                confidence=0.92,
+                rationale="Matched monthly trend analysis keywords.",
+                secondary=["business_health_diagnosis"],
+            )
+
         if any(token in normalized for token in ("forecast", "next quarter", "next 90 days", "project revenue")):
             secondary = ["risk_driver_analysis"] if interpretation.business_goal in {"risk_reduction", "stability"} else []
             return build(
@@ -372,10 +492,7 @@ class IntentClassifier:
                 "what happens if",
                 "revenue drops",
                 "revenue declines",
-                "top customer",
-                "largest customer",
                 "customer churn",
-                "top product",
                 "demand collapse",
                 "cost increase",
                 "marketing budget",

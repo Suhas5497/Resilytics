@@ -1052,6 +1052,292 @@ class HybridAgentService:
             }
         return health
 
+    def _response_granular_product_analysis(
+        self,
+        *,
+        question: str,
+        assumptions: Dict[str, Any],
+        tool_map: Dict[str, Dict[str, Any]],
+    ) -> Dict[str, Any]:
+        payload = tool_map.get("get_product_analysis") or {}
+        top_products = list(payload.get("top_products") or [])
+        total_revenue = float(payload.get("total_revenue") or 0)
+        concentration = payload.get("concentration_summary") or {}
+        top1_share = float(concentration.get("top_1_product_share_percent") or 0)
+        top_product = top_products[0] if top_products else {}
+        top_name = str(top_product.get("product") or "Unknown")
+        top_revenue = float(top_product.get("revenue") or 0)
+        top_share = float(top_product.get("revenue_share_percent") or 0)
+
+        exclude_region = str(payload.get("exclude_region") or "").strip()
+        products_outside = list(payload.get("products_outside_region") or [])
+
+        if exclude_region and products_outside:
+            outside_top = products_outside[0]
+            problem = (
+                f"Top products outside {exclude_region} have been identified."
+            )
+            cause = (
+                f"{outside_top.get('product')} leads revenue outside {exclude_region} "
+                f"at ₹{outside_top.get('revenue', 0):,.0f}."
+            )
+            recommended_decision = (
+                f"Expand {outside_top.get('product')} distribution into non-{exclude_region} markets "
+                f"to reduce geographic concentration."
+            )
+        elif top_products:
+            product_list = ", ".join(
+                f"{p.get('product')} ({p.get('revenue_share_percent', 0):.1f}%)"
+                for p in top_products[:3]
+            )
+            problem = (
+                f"{top_name} is the top revenue driver at {top_share:.1f}% of total revenue "
+                f"(₹{top_revenue:,.0f})."
+            )
+            cause = (
+                f"Top 3 products by revenue: {product_list}. "
+                f"{'High product concentration — top SKU contributes over 25% of revenue.' if top1_share >= 25 else 'Revenue is moderately distributed across products.'}"
+            )
+            recommended_decision = (
+                f"Protect revenue from {top_name} with inventory and pricing priority. "
+                f"{'Diversify by expanding the second-tier products to reduce concentration risk.' if top1_share >= 25 else 'Continue expanding the product mix to reduce top-SKU dependency.'}"
+            )
+        else:
+            problem = "Product revenue analysis is available."
+            cause = "No product data available for analysis."
+            recommended_decision = "Upload sales data with product details to enable product analysis."
+
+        return {
+            "problem": problem,
+            "cause": cause,
+            "impact": {
+                "top_product": top_name,
+                "top_product_revenue": top_revenue,
+                "top_product_share_pct": top_share,
+                "top1_sku_share_percent": top1_share,
+                "total_revenue": total_revenue,
+                "exclude_region": exclude_region or None,
+            },
+            "recommended_decision": recommended_decision,
+            "expected_outcome": {
+                "top_products": top_products[:5],
+                "products_outside_region": products_outside[:5] if exclude_region else None,
+            },
+            "confidence_level": "high" if top_products else "low",
+            "supporting_metrics": {
+                "top_products": top_products[:5],
+                "total_revenue": total_revenue,
+                "top1_sku_share_percent": top1_share,
+                "hhi_index": concentration.get("hhi_index"),
+            },
+            "assumptions": assumptions,
+            "llm_used": False,
+        }
+
+    def _response_granular_region_analysis(
+        self,
+        *,
+        question: str,
+        assumptions: Dict[str, Any],
+        tool_map: Dict[str, Dict[str, Any]],
+    ) -> Dict[str, Any]:
+        payload = tool_map.get("get_region_analysis") or {}
+        cities = list(payload.get("cities") or [])
+        total_revenue = float(payload.get("total_revenue") or 0)
+        geo_summary = payload.get("geographic_summary") or {}
+        top_city_share = float(geo_summary.get("top_city_share_percent") or 0)
+        top_city = cities[0] if cities else {}
+        top_name = str(top_city.get("city") or "Unknown")
+        top_revenue = float(top_city.get("revenue") or 0)
+        top_share = float(top_city.get("share_percent") or 0)
+
+        if cities:
+            city_list = ", ".join(
+                f"{c.get('city')} ({c.get('share_percent', 0):.1f}%)"
+                for c in cities[:4]
+            )
+            low_penetration = [c for c in cities[1:] if float(c.get("share_percent") or 0) < 10.0]
+            expand_target = low_penetration[0].get("city") if low_penetration else None
+            problem = (
+                f"{top_name} contributes {top_share:.1f}% of revenue (₹{top_revenue:,.0f}), "
+                f"making it the dominant market."
+            )
+            cause = (
+                f"Revenue distribution by city: {city_list}. "
+                f"{'Geographic concentration is high — top city drives over 35% of revenue.' if top_city_share >= 35 else 'Revenue is spread across multiple cities.'}"
+            )
+            recommended_decision = (
+                f"{'Reduce dependency on ' + top_name + ' by aggressively expanding in ' + (expand_target or 'secondary markets') + '.' if top_city_share >= 35 else 'Sustain growth in ' + top_name + ' while building presence in emerging cities.'}"
+            )
+        else:
+            problem = "Regional revenue analysis is available."
+            cause = "No city/region data available for analysis."
+            recommended_decision = "Upload sales data with city/region details to enable regional analysis."
+
+        return {
+            "problem": problem,
+            "cause": cause,
+            "impact": {
+                "top_city": top_name,
+                "top_city_revenue": top_revenue,
+                "top_city_share_pct": top_share,
+                "top_city_share_percent": top_city_share,
+                "total_revenue": total_revenue,
+            },
+            "recommended_decision": recommended_decision,
+            "expected_outcome": {
+                "cities": cities[:6],
+            },
+            "confidence_level": "high" if cities else "low",
+            "supporting_metrics": {
+                "cities": cities[:6],
+                "total_revenue": total_revenue,
+                "top_city_share_percent": top_city_share,
+                "geographic_hhi_index": geo_summary.get("geographic_hhi_index"),
+            },
+            "assumptions": assumptions,
+            "llm_used": False,
+        }
+
+    def _response_granular_customer_analysis(
+        self,
+        *,
+        question: str,
+        assumptions: Dict[str, Any],
+        tool_map: Dict[str, Dict[str, Any]],
+    ) -> Dict[str, Any]:
+        payload = tool_map.get("get_customer_analysis") or {}
+        top_customers = list(payload.get("top_customers") or [])
+        total_revenue = float(payload.get("total_revenue") or 0)
+        concentration = payload.get("concentration_summary") or {}
+        top1_share = float(concentration.get("top_customer_share_percent") or 0)
+        top_customer = top_customers[0] if top_customers else {}
+        top_name = str(top_customer.get("customer") or "Unknown")
+        top_revenue = float(top_customer.get("revenue") or 0)
+        top_share = float(top_customer.get("revenue_share_percent") or 0)
+        danger = top_share >= 35.0
+
+        if top_customers:
+            customer_list = ", ".join(
+                f"{c.get('customer')} ({c.get('revenue_share_percent', 0):.1f}%)"
+                for c in top_customers[:3]
+            )
+            problem = (
+                f"{'DANGER: ' if danger else ''}{top_name} accounts for {top_share:.1f}% of revenue "
+                f"(₹{top_revenue:,.0f}) — "
+                f"{'this is a critical single-customer dependency.' if danger else 'a significant but manageable concentration.'}"
+            )
+            cause = (
+                f"Top 3 customers by revenue: {customer_list}. "
+                f"Customer HHI: {concentration.get('customer_hhi_index', 0):.3f}. "
+                f"{'Revenue is dangerously concentrated — losing this customer would be a major crisis.' if danger else 'Revenue concentration is elevated but spread across multiple customers.'}"
+            )
+            recommended_decision = (
+                f"{'Immediately begin customer diversification — add at least 3 new enterprise accounts to reduce ' + top_name + ' below 25%.' if danger else 'Nurture the top 3 customers while actively acquiring 2-3 new accounts per quarter.'}"
+            )
+        else:
+            problem = "Customer revenue analysis is available."
+            cause = "No customer data available for analysis."
+            recommended_decision = "Upload sales data with customer details to enable customer analysis."
+
+        return {
+            "problem": problem,
+            "cause": cause,
+            "impact": {
+                "top_customer": top_name,
+                "top_customer_revenue": top_revenue,
+                "top_customer_share_pct": top_share,
+                "top_customer_share_percent": top1_share,
+                "customer_count": len(top_customers),
+                "danger_flag": danger,
+                "total_revenue": total_revenue,
+            },
+            "recommended_decision": recommended_decision,
+            "expected_outcome": {
+                "top_customers": top_customers[:5],
+            },
+            "confidence_level": "high" if top_customers else "low",
+            "supporting_metrics": {
+                "top_customers": top_customers[:5],
+                "total_revenue": total_revenue,
+                "top_customer_share_percent": top1_share,
+                "customer_hhi_index": concentration.get("customer_hhi_index"),
+            },
+            "assumptions": assumptions,
+            "llm_used": False,
+        }
+
+    def _response_monthly_trend_analysis(
+        self,
+        *,
+        question: str,
+        assumptions: Dict[str, Any],
+        tool_map: Dict[str, Dict[str, Any]],
+    ) -> Dict[str, Any]:
+        payload = tool_map.get("get_monthly_trend") or {}
+        monthly_trend = list(payload.get("monthly_trend") or [])
+        summary = dict(payload.get("summary") or {})
+        best = summary.get("best_month") or {}
+        worst = summary.get("worst_month") or {}
+        avg = float(summary.get("average_monthly_revenue") or 0)
+        direction = str(summary.get("trend_direction") or "unknown")
+        total_months = int(summary.get("total_months") or 0)
+
+        best_month_name = self._month_name(int(best.get("month") or 0), int(best.get("year") or 0))
+        worst_month_name = self._month_name(int(worst.get("month") or 0), int(worst.get("year") or 0))
+        best_rev = float(best.get("revenue") or 0)
+        worst_rev = float(worst.get("revenue") or 0)
+        best_growth = best.get("growth_rate")
+
+        if total_months > 0:
+            problem = (
+                f"Revenue is {direction} over the last {total_months} months. "
+                f"Best month: {best_month_name} at ₹{best_rev:,.0f}. "
+                f"Worst month: {worst_month_name} at ₹{worst_rev:,.0f}."
+            )
+            cause = (
+                f"Average monthly revenue: ₹{avg:,.0f}. "
+                f"Revenue spread: ₹{worst_rev:,.0f} (low) to ₹{best_rev:,.0f} (peak), "
+                f"a {((best_rev - worst_rev) / worst_rev * 100):.0f}% variation. "
+                f"{'Growth momentum is positive — revenue has been climbing.' if direction == 'growing' else 'Declining trend signals structural pressure — revenue has been falling.'}"
+            )
+            recommended_decision = (
+                f"{'Focus on replicating the conditions of ' + best_month_name + ' in lower-performing months.' if direction == 'growing' else 'Investigate the root cause of the ' + direction + ' trend — check if it is seasonal or structural.'}"
+            )
+        else:
+            problem = "Monthly revenue trend analysis is available."
+            cause = "Insufficient monthly data to compute trend."
+            recommended_decision = "Upload at least 3 months of sales data to enable trend analysis."
+
+        return {
+            "problem": problem,
+            "cause": cause,
+            "impact": {
+                "trend_direction": direction,
+                "best_month": best_month_name,
+                "best_month_revenue": best_rev,
+                "worst_month": worst_month_name,
+                "worst_month_revenue": worst_rev,
+                "average_monthly_revenue": avg,
+                "total_months_analyzed": total_months,
+            },
+            "recommended_decision": recommended_decision,
+            "expected_outcome": {
+                "monthly_trend": monthly_trend[-6:] if len(monthly_trend) > 6 else monthly_trend,
+                "best_growth_rate": best_growth,
+            },
+            "confidence_level": "high" if total_months >= 3 else "guarded",
+            "supporting_metrics": {
+                "monthly_trend": monthly_trend,
+                "trend_direction": direction,
+                "best_month_revenue": best_rev,
+                "worst_month_revenue": worst_rev,
+                "average_monthly_revenue": avg,
+            },
+            "assumptions": assumptions,
+            "llm_used": False,
+        }
+
     def _response_unknown(
         self,
         *,
@@ -1130,6 +1416,38 @@ class HybridAgentService:
                 "ranked_strategies": payload.get("ranked_strategies") or [],
                 "recommended_decision": payload.get("recommended_decision"),
             })
+        if "get_product_analysis" in tool_map:
+            payload = tool_map.get("get_product_analysis") or {}
+            concentration = payload.get("concentration_summary") or {}
+            metrics.update({
+                "top_products": payload.get("top_products") or [],
+                "top1_sku_share_percent": concentration.get("top_1_product_share_percent"),
+                "product_hhi_index": concentration.get("hhi_index"),
+            })
+        if "get_region_analysis" in tool_map:
+            payload = tool_map.get("get_region_analysis") or {}
+            geo_summary = payload.get("geographic_summary") or {}
+            metrics.update({
+                "cities": payload.get("cities") or [],
+                "top_city_share_percent": geo_summary.get("top_city_share_percent"),
+                "geographic_hhi_index": geo_summary.get("geographic_hhi_index"),
+            })
+        if "get_customer_analysis" in tool_map:
+            payload = tool_map.get("get_customer_analysis") or {}
+            concentration = payload.get("concentration_summary") or {}
+            metrics.update({
+                "top_customers": payload.get("top_customers") or [],
+                "top_customer_share_percent": concentration.get("top_customer_share_percent"),
+                "customer_hhi_index": concentration.get("customer_hhi_index"),
+            })
+        if "get_monthly_trend" in tool_map:
+            payload = tool_map.get("get_monthly_trend") or {}
+            summary = payload.get("summary") or {}
+            metrics.update({
+                "monthly_trend": payload.get("monthly_trend") or [],
+                "trend_direction": summary.get("trend_direction"),
+                "average_monthly_revenue": summary.get("average_monthly_revenue"),
+            })
         return metrics
 
     def _strategic_insight(
@@ -1162,6 +1480,34 @@ class HybridAgentService:
             if self._forecast_headline_ready(forecast_payload) and forecast_payload.get("downside_probability_3m") is not None:
                 return "The near-term outlook is decision-useful, but it should be paired with risk-driver review before committing to an aggressive move."
             return "The forecast is directional only because the calibration gate has not passed, so it should be validated in Business Health or Decision Scenarios before acting."
+        if intent.primary_intent == "granular_product_analysis":
+            impact = response.get("impact") or {}
+            top_product = str(impact.get("top_product") or "your top product")
+            top_share = self._as_float(impact.get("top_product_share_pct"))
+            if top_share is not None and top_share >= 25.0:
+                return f"{top_product} is both your strongest asset and your biggest risk — protecting and diversifying around it is the priority decision."
+            return f"Focus on expanding {top_product}'s distribution while building the second tier of products to reduce concentration risk."
+        if intent.primary_intent == "granular_region_analysis":
+            impact = response.get("impact") or {}
+            top_city = str(impact.get("top_city") or "your top city")
+            top_city_share = self._as_float(impact.get("top_city_share_percent"))
+            if top_city_share is not None and top_city_share >= 35.0:
+                return f"Geographic concentration in {top_city} is high — the clearest resilience move is expanding into one new city this quarter."
+            return f"Revenue is spread across cities, but {top_city} anchors the business. Build secondary markets to create a buffer against local disruption."
+        if intent.primary_intent == "granular_customer_analysis":
+            impact = response.get("impact") or {}
+            top_customer = str(impact.get("top_customer") or "your top customer")
+            danger = bool(impact.get("danger_flag"))
+            if danger:
+                return f"Single-customer dependency on {top_customer} is an existential risk. Add 3 new enterprise accounts this quarter before this becomes a crisis."
+            return f"Customer revenue is moderately healthy, but {top_customer} should be a protected account with a dedicated retention plan."
+        if intent.primary_intent == "monthly_trend_analysis":
+            impact = response.get("impact") or {}
+            direction = str(impact.get("trend_direction") or "unknown")
+            best_month = str(impact.get("best_month") or "the peak month")
+            if direction == "growing":
+                return f"Revenue is on a growth trajectory — the priority is sustaining the momentum from {best_month} by protecting top drivers."
+            return f"Revenue decline is structural, not seasonal — identify and fix the root cause before the trend compounds."
         if top_driver:
             return f"Business performance is currently most exposed to {driver_label}, which should anchor the next executive decision."
         return (
@@ -1176,7 +1522,7 @@ class HybridAgentService:
         response: Dict[str, Any],
         tool_map: Dict[str, Dict[str, Any]],
     ) -> List[str]:
-        _ = response, tool_map
+        _ = tool_map
         if intent.primary_intent == "strategy_recommendation":
             return [
                 "Would you like to compare the top strategies side by side?",
@@ -1194,6 +1540,46 @@ class HybridAgentService:
                 "Would you like to stress test the forecast with a downside scenario?",
                 "Should we compare the forecast against current risk drivers?",
                 "Do you want a strategy recommendation based on this outlook?",
+            ]
+        if intent.primary_intent == "granular_product_analysis":
+            impact = response.get("impact") or {}
+            top = str(impact.get("top_product") or "the top product")
+            return [
+                f"What happens if {top} loses 30% of its volume?",
+                "Which region sells this product the most?",
+                "Should we run a shock simulation on product concentration?",
+            ]
+        if intent.primary_intent == "granular_region_analysis":
+            impact = response.get("impact") or {}
+            top = str(impact.get("top_city") or "the top city")
+            return [
+                f"What products sell best outside {top}?",
+                "Which customers are concentrated in the top region?",
+                "Should we run a scenario to test expanding into a new city?",
+            ]
+        if intent.primary_intent == "granular_customer_analysis":
+            impact = response.get("impact") or {}
+            top = str(impact.get("top_customer") or "the top customer")
+            danger = bool(impact.get("danger_flag"))
+            if danger:
+                return [
+                    f"What happens if {top} churns entirely?",
+                    "Which product does this customer buy most?",
+                    "How do we reduce dependency on a single customer?",
+                ]
+            return [
+                f"What is the revenue trend for {top}?",
+                "Which city does the top customer come from?",
+                "Should we run a shock simulation on customer concentration?",
+            ]
+        if intent.primary_intent == "monthly_trend_analysis":
+            impact = response.get("impact") or {}
+            best = str(impact.get("best_month") or "the best month")
+            direction = str(impact.get("trend_direction") or "unknown")
+            return [
+                f"What products drove revenue in {best}?",
+                f"Is the {direction} trend linked to a specific customer or region?",
+                "Should we run a 90-day forecast based on this trend?",
             ]
         return [
             "Would you like to review business health next?",
@@ -1299,6 +1685,13 @@ class HybridAgentService:
             "error": item.error,
             "duration_ms": item.duration_ms,
         }
+
+    @staticmethod
+    def _month_name(month: int, year: int) -> str:
+        months = ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+        if 1 <= month <= 12:
+            return f"{months[month]} {year}" if year else months[month]
+        return "Unknown"
 
     @staticmethod
     def _confidence_label(score: float) -> str:

@@ -41,6 +41,18 @@ class PlannerService:
             PlanStep(tool="get_business_health"),
             PlanStep(tool="get_risk_drivers"),
         ],
+        "granular_product_analysis": [
+            PlanStep(tool="get_product_analysis"),
+        ],
+        "granular_region_analysis": [
+            PlanStep(tool="get_region_analysis"),
+        ],
+        "granular_customer_analysis": [
+            PlanStep(tool="get_customer_analysis"),
+        ],
+        "monthly_trend_analysis": [
+            PlanStep(tool="get_monthly_trend"),
+        ],
         "unknown": [
             PlanStep(tool="get_business_health"),
         ],
@@ -124,6 +136,14 @@ class PlannerService:
                 PlanStep(tool="get_risk_drivers"),
                 PlanStep(tool="run_forecast"),
             ]
+        if primary == "granular_product_analysis":
+            return [PlanStep(tool="get_product_analysis")]
+        if primary == "granular_region_analysis":
+            return [PlanStep(tool="get_region_analysis")]
+        if primary == "granular_customer_analysis":
+            return [PlanStep(tool="get_customer_analysis")]
+        if primary == "monthly_trend_analysis":
+            return [PlanStep(tool="get_monthly_trend")]
         if primary == "unknown" and self._looks_broad_business(intent=intent, question=question):
             return self._dedupe(self._broad_follow_up_plan(intent=intent))
         return list(self.PLAN_TEMPLATES.get(primary, []))

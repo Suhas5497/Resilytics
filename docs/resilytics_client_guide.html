@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resilytics — Business Intelligence Guide</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'IBM Plex Sans', 'Segoe UI', Arial, sans-serif;
+    font-size: 10.5pt;
+    line-height: 1.65;
+    color: #1e293b;
+    background: #ffffff;
+  }
+
+  /* Cover page */
+  .cover {
+    page-break-after: always;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 60px 64px;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #0f172a 100%);
+    color: white;
+  }
+  .cover-logo {
+    font-size: 11pt;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #5eead4;
+    margin-bottom: 32px;
+  }
+  .cover h1 {
+    font-size: 34pt;
+    font-weight: 700;
+    color: #f8fafc;
+    line-height: 1.2;
+    border: none;
+    margin-bottom: 12px;
+  }
+  .cover-tagline {
+    font-size: 14pt;
+    color: #94a3b8;
+    font-style: italic;
+    margin-bottom: 48px;
+  }
+  .cover-meta {
+    font-size: 9.5pt;
+    color: #64748b;
+    line-height: 2;
+  }
+  .cover-meta a { color: #5eead4; text-decoration: none; }
+  .cover-divider {
+    width: 56px;
+    height: 3px;
+    background: #14b8a6;
+    margin: 40px 0;
+    border-radius: 2px;
+  }
+
+  /* Main content */
+  .content {
+    padding: 48px 64px;
+    max-width: 780px;
+    margin: 0 auto;
+  }
+
+  h1 {
+    font-size: 22pt;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 40px 0 14px;
+    border-bottom: 2px solid #14b8a6;
+    padding-bottom: 8px;
+    page-break-after: avoid;
+  }
+  h2 {
+    font-size: 15pt;
+    font-weight: 600;
+    color: #0f172a;
+    margin: 32px 0 10px;
+    page-break-after: avoid;
+  }
+  h3 {
+    font-size: 12pt;
+    font-weight: 600;
+    color: #1e3a5f;
+    margin: 24px 0 8px;
+    page-break-after: avoid;
+  }
+  h4 {
+    font-size: 10.5pt;
+    font-weight: 600;
+    color: #334155;
+    margin: 16px 0 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    page-break-after: avoid;
+  }
+
+  p { margin: 0 0 10px; }
+
+  strong { font-weight: 600; color: #0f172a; }
+  em { font-style: italic; color: #475569; }
+  code {
+    font-family: 'IBM Plex Mono', 'Courier New', monospace;
+    font-size: 9pt;
+    background: #f1f5f9;
+    padding: 1px 5px;
+    border-radius: 3px;
+    color: #0f172a;
+  }
+  pre {
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 16px 20px;
+    border-radius: 8px;
+    margin: 12px 0;
+    overflow: auto;
+    font-size: 8.5pt;
+    line-height: 1.6;
+    page-break-inside: avoid;
+  }
+  pre code { background: none; color: inherit; padding: 0; }
+
+  ul {
+    margin: 8px 0 12px 22px;
+    padding: 0;
+  }
+  ul li {
+    margin-bottom: 4px;
+    line-height: 1.6;
+  }
+  ul.checklist { list-style: none; margin-left: 8px; }
+  ul.checklist li { font-weight: 500; }
+
+  ol { margin: 8px 0 12px 22px; }
+  ol li { margin-bottom: 6px; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 9.5pt;
+    page-break-inside: avoid;
+  }
+  th {
+    background: #0f172a;
+    color: #e2e8f0;
+    font-weight: 600;
+    padding: 8px 12px;
+    text-align: left;
+    font-size: 8.5pt;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  td {
+    padding: 7px 12px;
+    border-bottom: 1px solid #e2e8f0;
+    vertical-align: top;
+  }
+  tr:nth-child(even) td { background: #f8fafc; }
+  tr:hover td { background: #f0fdf4; }
+
+  hr {
+    border: none;
+    border-top: 1px solid #e2e8f0;
+    margin: 28px 0;
+  }
+
+  blockquote {
+    border-left: 3px solid #14b8a6;
+    padding: 8px 16px;
+    margin: 12px 0;
+    color: #475569;
+    background: #f0fdf4;
+    border-radius: 0 6px 6px 0;
+    font-style: italic;
+  }
+
+  a { color: #0d9488; text-decoration: none; }
+
+  /* Section heading accent */
+  h2::before {
+    content: '';
+    display: inline-block;
+    width: 4px;
+    height: 14px;
+    background: #14b8a6;
+    border-radius: 2px;
+    margin-right: 10px;
+    vertical-align: middle;
+  }
+
+  /* Print */
+  @media print {
+    body { font-size: 10pt; }
+    .cover { min-height: 100vh; page-break-after: always; }
+    h1, h2, h3 { page-break-after: avoid; }
+    table, pre, blockquote { page-break-inside: avoid; }
+    @page {
+      size: A4;
+      margin: 18mm 18mm 18mm 18mm;
+    }
+    @page :first { margin: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="cover-logo">Resilytics</div>
+  <h1>Your Business<br>Intelligence Guide</h1>
+  <div class="cover-tagline">"Know Your Business. Protect Your Revenue."</div>
+  <div class="cover-divider"></div>
+  <div class="cover-meta">
+    Version 1.0 &nbsp;|&nbsp; 2026<br>
+    <a href="https://resilytics.vercel.app">resilytics.vercel.app</a><br>
+    <a href="mailto:admin@resilytics.in">admin@resilytics.in</a>
+  </div>
+</div>
+
+<div class="content">
+<h1>Resilytics — Your Business Intelligence Guide</h1>
+<h3>"Know Your Business. Protect Your Revenue."</h3>
+
+<p><strong>Version 1.0 | 2026</strong></p>
+
+<p>Website: resilytics.vercel.app  </p>
+<p>Support: admin@resilytics.in</p>
+
+<hr>
+
+<h2>Introduction: What Is Resilytics?</h2>
+
+<p>Resilytics is like having a team of expert business analysts working for your company 24/7.</p>
+
+<p>You give it your sales data.  </p>
+<p>It tells you:</p>
+<ul><li>Where your business is strong</li><li>Where it is at risk</li><li>What you should do next</li><li>What will happen if things go wrong</li></ul>
+
+<p>No accounting degree needed.  </p>
+<p>No data science knowledge needed.  </p>
+<p>Just upload your sales file and read the results.</p>
+
+<h3>Who Is It For?</h3>
+
+<ul><li>Business owners with 50L+ annual revenue</li><li>CFOs and finance managers</li><li>Sales directors</li><li>Any manager who makes revenue decisions</li></ul>
+
+<h3>What Problem Does It Solve?</h3>
+
+<p>Most businesses discover problems too late.  </p>
+<p>Resilytics shows you problems <strong>BEFORE</strong> they hurt you.</p>
+
+<p><strong>Example:</strong></p>
+
+<p>Ramesh runs a textile business in Surat. 60% of his revenue comes from 2 customers. He does not know this is dangerous. One customer leaves. Revenue drops 40%. Business struggles to pay salaries.</p>
+
+<p><strong>With Resilytics:</strong> Ramesh would have seen the WARNING 6 months earlier. He would have found 5 new customers before the crisis. His business stays safe.</p>
+
+<hr>
+
+<h2>Section 1: Your Business Health Score</h2>
+
+<h3>1.1 What Is the Business Health Score?</h3>
+
+<p>Think of it like a health checkup report. When you go to a doctor, they check your blood pressure, blood sugar, cholesterol, and heart rate — and give you an overall health verdict.</p>
+
+<p>Resilytics does the same for your business:</p>
+<ul><li>Checks your revenue patterns</li><li>Checks your customer dependency</li><li>Checks your product mix</li><li>Checks your growth stability</li></ul>
+
+<p>And gives you an overall <strong>Business Health</strong> verdict.</p>
+
+<p><strong>The Verdict:</strong></p>
+
+<table><thead><tr><th>Verdict</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><strong>STRONG</strong></td><td>Business is healthy. Keep going.</td></tr>
+<tr><td><strong>STABLE</strong></td><td>Business is fine but monitor closely.</td></tr>
+<tr><td><strong>GUARDED</strong></td><td>Some risks found. Take action soon.</td></tr>
+<tr><td><strong>FRAGILE</strong></td><td>Serious risks. Act immediately.</td></tr>
+<tr><td><strong>CRITICAL</strong></td><td>Emergency situation. Get help now.</td></tr>
+</tbody></table>
+
+<p><strong>Real Example:</strong></p>
+
+<p>Priya runs a B2B software company in Pune. Her Resilytics verdict: <strong>GUARDED</strong>. Reason: 3 customers = 70% of her revenue. If any one leaves, she loses 23% revenue overnight. Action: Find 10 more customers in the next 6 months.</p>
+
+<hr>
+
+<h3>1.2 What Is the RDI Score?</h3>
+
+<p><strong>RDI = Revenue Durability Index</strong></p>
+
+<p>Think of it like a building's strength rating. A building rated 8/10 can survive earthquakes. A building rated 3/10 collapses in small storms.</p>
+
+<p>Your RDI score (0–100) shows how strong your revenue is against business shocks.</p>
+
+<table><thead><tr><th>Score</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><strong>80–100</strong></td><td>Very strong. Revenue will survive most business shocks.</td></tr>
+<tr><td><strong>60–80</strong></td><td>Durable. Revenue is mostly safe but has some weak points.</td></tr>
+<tr><td><strong>40–60</strong></td><td>Moderate. Some risks need attention.</td></tr>
+<tr><td><strong>20–40</strong></td><td>Fragile. Revenue could drop significantly if problems occur.</td></tr>
+<tr><td><strong>0–20</strong></td><td>Critical. Revenue is at serious risk.</td></tr>
+</tbody></table>
+
+<p><strong>Real Example:</strong></p>
+
+<p>Amit's manufacturing company has an RDI of 58. This means his revenue is moderately durable. It can survive small shocks (losing 1 small customer) but not large shocks (losing his biggest client or a market downturn). Action: Diversify customer base and product mix.</p>
+
+<hr>
+
+<h2>Section 2: The 5 Risk Indices — Explained Simply</h2>
+
+<p>Resilytics measures 5 types of business risk. Each one tells you something different about your business health.</p>
+
+<p>Think of it like 5 warning lights in your car — engine, oil, battery, fuel, temperature. Each light means something different. Each needs a different action.</p>
+
+<hr>
+
+<h3>2.1 Structural Risk Index</h3>
+
+<p><strong>What it measures in simple words:</strong>  </p>
+<p>"How stable is your revenue month to month?"</p>
+
+<p><strong>Simple explanation:</strong>  </p>
+<p>Structural risk looks at whether your monthly revenue goes up and down a lot (unstable) or stays consistent (stable). It also checks whether your revenue is growing over time or slowly declining.</p>
+
+<p><strong>Think of it like this:</strong></p>
+
+<p>Imagine two rivers:</p>
+<ul><li><strong>River 1:</strong> Flows smoothly all year. Never floods. Never dries up. → STABLE</li><li><strong>River 2:</strong> Floods in July. Dries up in February. Unpredictable every month. → RISKY</li></ul>
+
+<p>Your business revenue is like a river. Structural Risk tells you which river yours looks like.</p>
+
+<p><strong>Score Meaning:</strong></p>
+
+<table><thead><tr><th>Score</th><th>Level</th><th>What it means</th></tr></thead><tbody>
+<tr><td>0–25</td><td>🟢 LOW</td><td>Revenue is very consistent month to month. Growing steadily.</td></tr>
+<tr><td>26–40</td><td>🟡 MODERATE</td><td>Some months better or worse but overall trend is okay.</td></tr>
+<tr><td>41–60</td><td>🟠 ELEVATED</td><td>Revenue swings significantly between months. Hard to predict.</td></tr>
+<tr><td>61–80</td><td>🔴 HIGH</td><td>Very volatile. Some months very good, some very bad.</td></tr>
+<tr><td>81–100</td><td>⚫ CRITICAL</td><td>Revenue is severely unstable or declining consistently.</td></tr>
+</tbody></table>
+
+<p><strong>Real Business Example:</strong></p>
+
+<p>Suresh runs an event management company in Mumbai. His monthly revenue: Jan ₹5L, Feb ₹2L, Mar ₹8L, Apr ₹1L, May ₹9L, Jun ₹2L.</p>
+
+<p>His Structural Risk = <strong>68 (HIGH)</strong></p>
+
+<p>Reason: Revenue swings from ₹1L to ₹9L. Very hard to plan expenses and salaries.</p>
+
+<p>Resilytics recommends:</p>
+<ul><li>Create retainer contracts with corporate clients</li><li>Offer monthly event packages to spread income</li><li>Build a corporate training division for steady monthly income</li><li>Target 40% revenue from recurring contracts</li></ul>
+
+<p><strong>What action to take:</strong></p>
+
+<table><thead><tr><th>Score</th><th>Action</th></tr></thead><tbody>
+<tr><td>Low (0–25)</td><td>Nothing urgent. Keep doing what works.</td></tr>
+<tr><td>Moderate (26–40)</td><td>Start building more recurring revenue.</td></tr>
+<tr><td>Elevated (41–60)</td><td>Create at least 2 new stable income streams in next 90 days.</td></tr>
+<tr><td>High (61–80)</td><td>URGENT. Get recurring contracts immediately. Reduce variable expenses.</td></tr>
+<tr><td>Critical (81+)</td><td>Emergency restructuring needed. Seek business advisor help.</td></tr>
+</tbody></table>
+
+<hr>
+
+<h3>2.2 Concentration Risk Index</h3>
+
+<p><strong>What it measures in simple words:</strong>  </p>
+<p>"Are too many eggs in one basket?"</p>
+
+<p><strong>Simple explanation:</strong>  </p>
+<p>Concentration risk measures how dependent your business is on a small number of customers or products. If a few customers or products make up most of your revenue, your business is highly concentrated — and therefore risky.</p>
+
+<p><strong>Think of it like this:</strong></p>
+
+<p>Imagine you have ₹100 to invest.</p>
+
+<p><strong>Risky approach:</strong> Put all ₹100 in one stock. If that company fails, you lose everything.</p>
+
+<p><strong>Safe approach:</strong> Put ₹10 each in 10 different stocks. Even if 2 fail, you still have ₹80.</p>
+
+<p>Same principle applies to your customers.</p>
+
+<p><strong>Score Meaning:</strong></p>
+
+<table><thead><tr><th>Score</th><th>Level</th><th>What it means</th></tr></thead><tbody>
+<tr><td>0–25</td><td>🟢 LOW</td><td>Revenue spread across many customers. Very safe.</td></tr>
+<tr><td>26–40</td><td>🟡 MODERATE</td><td>Some dependency on top customers but manageable.</td></tr>
+<tr><td>41–60</td><td>🟠 ELEVATED</td><td>Top 3–4 customers = 50%+ of revenue. Losing one is painful.</td></tr>
+<tr><td>61–80</td><td>🔴 HIGH</td><td>Top 1–2 customers = 60%+ of revenue. One call can devastate you.</td></tr>
+<tr><td>81–100</td><td>⚫ CRITICAL</td><td>Single customer = 70%+ of revenue. Extremely dangerous.</td></tr>
+</tbody></table>
+
+<p><strong>Real Business Example:</strong></p>
+
+<p>Neha runs a packaging company in Delhi:</p>
+<ul><li>Customer A (Reliance): ₹80L/year = 45% of revenue</li><li>Customer B (Tata): ₹35L/year = 20% of revenue</li><li>Others: ₹60L/year = 35% of revenue</li></ul>
+
+<p>Her Concentration Risk = <strong>52 (ELEVATED)</strong></p>
+
+<p>If Reliance shifts supplier, she loses ₹80L overnight.</p>
+
+<p>Resilytics recommends:</p>
+<ul><li>Find 5 new mid-size customers in next 6 months</li><li>Target each new customer to be max 10% of revenue</li><li>Goal: No single customer > 20% of revenue</li><li>Attend 2 industry exhibitions to find new clients</li></ul>
+
+<p><strong>What action to take:</strong></p>
+
+<table><thead><tr><th>Score</th><th>Action</th></tr></thead><tbody>
+<tr><td>Low (0–25)</td><td>Great diversification! Maintain it.</td></tr>
+<tr><td>Moderate (26–40)</td><td>Actively look for 2–3 new customers.</td></tr>
+<tr><td>Elevated (41–60)</td><td>Make customer diversification your top sales priority.</td></tr>
+<tr><td>High (61–80)</td><td>URGENT. Start finding new customers TODAY.</td></tr>
+<tr><td>Critical (81+)</td><td>Serious danger. Immediately start 10 new sales conversations.</td></tr>
+</tbody></table>
+
+<hr>
+
+<h3>2.3 Operational Volatility Index</h3>
+
+<p><strong>What it measures in simple words:</strong>  </p>
+<p>"How consistent are your daily operations and revenue delivery?"</p>
+
+<p><strong>Simple explanation:</strong>  </p>
+<p>Operational volatility measures how much your daily revenue fluctuates. High volatility means your operations are unpredictable and hard to manage.</p>
+
+<p><strong>Think of it like this:</strong></p>
+
+<p>Imagine two restaurants:</p>
+
+<p><strong>Restaurant A:</strong> Mon 80 customers, Tue 78, Wed 82, Thu 79 — very consistent. Easy to plan staff and ingredients. <strong>LOW VOLATILITY.</strong></p>
+
+<p><strong>Restaurant B:</strong> Mon 20 customers, Tue 150, Wed 10, Thu 200 — completely unpredictable. Cannot plan anything. <strong>HIGH VOLATILITY.</strong></p>
+
+<p><strong>Score Meaning:</strong></p>
+
+<table><thead><tr><th>Score</th><th>Level</th><th>What it means</th></tr></thead><tbody>
+<tr><td>0–25</td><td>🟢 LOW</td><td>Daily operations very consistent. Easy to plan inventory, staff and costs.</td></tr>
+<tr><td>26–40</td><td>🟡 MODERATE</td><td>Some day-to-day variation but within manageable range.</td></tr>
+<tr><td>41–60</td><td>🟠 ELEVATED</td><td>Significant daily swings. Difficult to manage cash flow.</td></tr>
+<tr><td>61–80</td><td>🔴 HIGH</td><td>Very unpredictable. High waste, overstaffing or understaffing.</td></tr>
+<tr><td>81–100</td><td>⚫ CRITICAL</td><td>Chaotic operations. Serious management problems.</td></tr>
+</tbody></table>
+
+<p><strong>Real Business Example:</strong></p>
+
+<p>Vikram runs a wholesale electronics distributor in Bangalore.  </p>
+<p>Some days: ₹5 lakhs (bulk orders). Other days: ₹20,000 (no orders). Average: ₹1.2 lakhs per day.</p>
+
+<p>His Operational Volatility = <strong>71 (HIGH)</strong></p>
+
+<p>He must keep huge cash reserves for slow days. Bank overdraft is always stressed.</p>
+
+<p>Resilytics recommends:</p>
+<ul><li>Create monthly subscription/retainer contracts with top 10 retailers</li><li>Minimum monthly order commitments</li><li>Launch e-commerce channel for steady small orders</li><li>Target: 30% revenue from recurring orders</li></ul>
+
+<p><strong>What action to take:</strong></p>
+
+<table><thead><tr><th>Score</th><th>Action</th></tr></thead><tbody>
+<tr><td>Low (0–25)</td><td>Excellent operations! Stable cash flow.</td></tr>
+<tr><td>Moderate (26–40)</td><td>Create some recurring revenue streams.</td></tr>
+<tr><td>Elevated (41–60)</td><td>Introduce subscription or retainer models urgently.</td></tr>
+<tr><td>High (61–80)</td><td>URGENT. Operations need restructuring. Cash flow crisis risk is real.</td></tr>
+<tr><td>Critical (81+)</td><td>Immediate operational review needed. Consider business model change.</td></tr>
+</tbody></table>
+
+<hr>
+
+<h3>2.4 Growth Fragility Index</h3>
+
+<p><strong>What it measures in simple words:</strong>  </p>
+<p>"How dependent is your growth on things outside your control?"</p>
+
+<p><strong>Simple explanation:</strong>  </p>
+<p>Growth Fragility measures how consistent your month-over-month growth is, how dependent your annual revenue is on one season, and how dependent your growth is on your top customers staying with you.</p>
+
+<p><strong>Think of it like this:</strong></p>
+
+<p>Imagine two farmers:</p>
+
+<p><strong>Farmer A</strong> grows ONLY mangoes. Revenue: ₹0 for 9 months, ₹50L in 3 mango months. If mango season is bad = zero income. <strong>HIGHLY FRAGILE.</strong></p>
+
+<p><strong>Farmer B</strong> grows mangoes + wheat + vegetables. Revenue: Steady income all 12 months. Bad mango season = only 30% loss. <strong>RESILIENT.</strong></p>
+
+<p>Your business growth fragility works the same way.</p>
+
+<p><strong>Score Meaning:</strong></p>
+
+<table><thead><tr><th>Score</th><th>Level</th><th>What it means</th></tr></thead><tbody>
+<tr><td>0–25</td><td>🟢 LOW</td><td>Growth consistent throughout the year. Not seasonal.</td></tr>
+<tr><td>26–40</td><td>🟡 MODERATE</td><td>Some seasonal dependency but reasonably consistent.</td></tr>
+<tr><td>41–60</td><td>🟠 ELEVATED</td><td>Growth heavily dependent on peak season or top customers.</td></tr>
+<tr><td>61–80</td><td>🔴 HIGH</td><td>Business almost entirely dependent on one season or one customer group.</td></tr>
+<tr><td>81–100</td><td>⚫ CRITICAL</td><td>Extreme fragility. One bad quarter could threaten survival.</td></tr>
+</tbody></table>
+
+<p><strong>Real Business Example:</strong></p>
+
+<p>Deepa runs a gift hamper business in Jaipur.  </p>
+<p>Jan–Sep: ₹2–3L per month. Oct: ₹8L. Nov: ₹18L (Diwali). Dec: ₹12L.  </p>
+<p>Q4 = <strong>55% of her annual revenue.</strong></p>
+
+<p>Her Growth Fragility = <strong>67 (HIGH)</strong></p>
+
+<p>If Diwali orders disappoint, the entire year is ruined.</p>
+
+<p>Resilytics recommends:</p>
+<ul><li>Launch corporate gifting program (steady orders all year)</li><li>Create wedding season products (Feb–May)</li><li>Launch monthly subscription gift boxes</li><li>Partner with HR companies for employee recognition programs</li><li>Target: Q4 should be max 35% of revenue</li></ul>
+
+<p><strong>What action to take:</strong></p>
+
+<table><thead><tr><th>Score</th><th>Action</th></tr></thead><tbody>
+<tr><td>Low (0–25)</td><td>Excellent! Revenue not seasonal.</td></tr>
+<tr><td>Moderate (26–40)</td><td>Add 1–2 off-season revenue streams.</td></tr>
+<tr><td>Elevated (41–60)</td><td>Build 3 new non-seasonal products or services urgently.</td></tr>
+<tr><td>High (61–80)</td><td>URGENT. Diversify NOW before next off-season hits.</td></tr>
+<tr><td>Critical (81+)</td><td>Business survival risk. Immediate diversification needed.</td></tr>
+</tbody></table>
+
+<hr>
+
+<h3>2.5 Portfolio Risk Index</h3>
+
+<p><strong>What it measures in simple words:</strong>  </p>
+<p>"Overall — how risky is your entire business portfolio?"</p>
+
+<p><strong>Simple explanation:</strong>  </p>
+<p>Portfolio Risk combines all 4 risk indices above into one master score. It weights each risk area by how much it matters to your overall business health.</p>
+
+<p>Think of your business like an investment portfolio. A financial advisor looks at how diversified your investments are, how stable the daily returns are, how consistent long-term growth is, and how seasonal or cyclical things are — and gives you one overall risk rating.</p>
+
+<p><strong>Score Meaning:</strong></p>
+
+<table><thead><tr><th>Score</th><th>Level</th><th>What it means</th></tr></thead><tbody>
+<tr><td>0–25</td><td>🟢 LOW</td><td>Well-diversified and stable. Low overall risk.</td></tr>
+<tr><td>26–40</td><td>🟡 MODERATE</td><td>Some risks exist but overall business is manageable.</td></tr>
+<tr><td>41–60</td><td>🟠 ELEVATED</td><td>Multiple risk areas need attention. Vulnerable to shocks.</td></tr>
+<tr><td>61–80</td><td>🔴 HIGH</td><td>Serious portfolio risk. Multiple problems compounding.</td></tr>
+<tr><td>81–100</td><td>⚫ CRITICAL</td><td>Serious danger. Immediate action on all fronts needed.</td></tr>
+</tbody></table>
+
+<p><strong>Real Business Example:</strong></p>
+
+<p>Rajesh runs a B2B textile export company.</p>
+
+<table><thead><tr><th>Risk Area</th><th>Score</th><th>Status</th></tr></thead><tbody>
+<tr><td>Concentration Risk</td><td>65</td><td>HIGH — 2 US buyers = 70% of revenue</td></tr>
+<tr><td>Operational Volatility</td><td>42</td><td>ELEVATED — seasonal orders</td></tr>
+<tr><td>Structural Risk</td><td>38</td><td>MODERATE — some month-on-month swings</td></tr>
+<tr><td>Growth Fragility</td><td>58</td><td>ELEVATED — Q4 heavy</td></tr>
+<tr><td><strong>Portfolio Risk</strong></td><td><strong>52</strong></td><td><strong>ELEVATED</strong></td></tr>
+</tbody></table>
+
+<p>Resilytics recommendation:</p>
+<ul><li>Priority 1: Find 3 new buyers in Europe or Australia</li><li>Priority 2: Create a domestic sales channel</li><li>Priority 3: Launch a year-round basic product line</li></ul>
+
+<hr>
+
+<h2>Section 3: Shock Simulator — What-If Analysis</h2>
+
+<h3>What Is the Shock Simulator?</h3>
+
+<p>It answers your most important business question: <em>"What happens to my business if something bad occurs?"</em></p>
+
+<p>Airlines practice emergency landings in simulators before they happen. Armies do war simulations before real battles. Banks run stress tests before a recession hits.</p>
+
+<p>Resilytics gives <strong>YOUR business</strong> this same power.</p>
+
+<h3>Understanding 10,000-Scenario Analysis</h3>
+
+<p>When we run a shock simulation, we do not just calculate one outcome. We calculate <strong>10,000 different possible outcomes</strong> and show you the range.</p>
+
+<p><strong>Simple analogy:</strong></p>
+
+<p>You are driving from Pune to Mumbai.</p>
+
+<p>Simple estimate: "It takes 3 hours."</p>
+
+<p>Full-range analysis:</p>
+<ul><li>Good traffic: 2.5 hours (best case)</li><li>Normal traffic: 3 hours (expected)</li><li>Heavy traffic: 4 hours (bad case)</li><li>Accident/rain: 5+ hours (worst case)</li></ul>
+
+<p>We tell you: "90% of the time you arrive in 2.5 to 4 hours. Worst 5% of cases: 5+ hours."</p>
+
+<p>This is MORE useful than just "3 hours."</p>
+
+<p>Resilytics does the same for your revenue:</p>
+<ul><li>90% of scenarios: Revenue between ₹45L–₹68L</li><li>Worst case (5%): Revenue drops to ₹32L</li><li>Expected: Revenue around ₹56L</li></ul>
+
+<h3>How to Use the Shock Simulator</h3>
+
+<p><strong>Step 1:</strong> Choose your shock type</p>
+<ul><li>Revenue Decline: "What if sales drop 20%?"</li><li>Customer Churn: "What if customers start leaving?"</li><li>Top Product Collapse: "What if my best product stops selling?"</li><li>Price Change: "What if I raise or lower my prices?"</li><li>Cost Increase: "What if my costs go up?"</li><li>Marketing Reduction: "What if I cut my marketing budget?"</li></ul>
+
+<p><strong>Step 2:</strong> Set the severity</p>
+<ul><li>10% = Small shock (one bad month)</li><li>20% = Medium shock (lost a major client)</li><li>30% = Large shock (market downturn)</li><li>50% = Severe shock (economic crisis)</li></ul>
+
+<p><strong>Step 3:</strong> Set the time horizon</p>
+<ul><li>30 days: Short-term impact</li><li>90 days: Quarter impact</li><li>180 days: Half-year impact</li></ul>
+
+<p><strong>Step 4:</strong> Click <strong>"Run Shock Simulation"</strong> and wait 30–60 seconds. 10,000 scenarios are calculated.</p>
+
+<p><strong>Step 5:</strong> Read the results:</p>
+<ul><li><strong>Expected Revenue:</strong> Most likely outcome</li><li><strong>Best Case:</strong> If things go well</li><li><strong>Worst Case:</strong> If things go badly</li><li><strong>Recovery Time:</strong> How long to recover</li></ul>
+
+<p><strong>Real Example:</strong></p>
+
+<p>Meena's pharma distribution company. She runs: Revenue Decline 25% shock. Horizon: 90 days.</p>
+
+<p>Results:</p>
+<ul><li>Expected Revenue: ₹38L (down from ₹51L)</li><li>Best Case: ₹44L (if she wins new customers fast)</li><li>Worst Case: ₹28L (if existing customers also reduce)</li><li>Recovery Time: 4–6 months</li></ul>
+
+<p>Recommendation: Build cash reserve of ₹15L before this happens. Sign 3-month minimum order contracts with top 5 clients.</p>
+
+<hr>
+
+<h2>Section 4: Decision Scenarios</h2>
+
+<h3>What Are Decision Scenarios?</h3>
+
+<p>Decision Scenarios compares different business strategies and tells you which one is most likely to improve your revenue.</p>
+
+<p>You are at a crossroads with 3 paths:</p>
+<ul><li>Path A: Hire 5 new salespeople</li><li>Path B: Launch a new product line</li><li>Path C: Enter a new geographic market</li></ul>
+
+<p>Which path gives you the best return? Decision Scenarios calculates this for you.</p>
+
+<h3>Understanding the Results Table</h3>
+
+<p><strong>STRATEGY:</strong> The name of the business approach.  </p>
+<p>Example: "Concentration Risk Reduction Program" means "Reduce dependency on top customers."</p>
+
+<p><strong>SCORE:</strong> Overall ranking score (higher is better). The highest score = best strategy for your situation.</p>
+
+<p><strong>REVENUE DELTA:</strong> How much more revenue this strategy could generate.  </p>
+<p>Example: "+2.50% revenue delta" means this strategy could increase your revenue by 2.5% compared to doing nothing. If current revenue is ₹1 crore, 2.5% delta = ₹2.5 lakhs more per year.</p>
+
+<p><strong>MARGIN DELTA:</strong> How it affects your profit margin. Positive number = profit improves. Negative number = costs increase.</p>
+
+<p><strong>DOWNSIDE PROBABILITY:</strong> Chance this strategy makes things WORSE.  </p>
+<p>Example: "0.3% downside" means only 3 in 1,000 scenarios this hurts you. Very low downside = safer strategy.</p>
+
+<p><strong>CONFIDENCE:</strong> How certain Resilytics is about this recommendation.  </p>
+<p>Example: "82% confidence" means in 82 out of 100 simulations, this strategy showed positive results. Above 70% = good confidence. Above 80% = high confidence.</p>
+
+<h3>Real Example</h3>
+
+<p>Arjun's IT services company. Decision Scenarios shows 3 options:</p>
+
+<table><thead><tr><th>Rank</th><th>Strategy</th><th>Score</th><th>Revenue</th><th>Confidence</th></tr></thead><tbody>
+<tr><td>1</td><td>Concentration Risk Reduction</td><td>3.05</td><td>+2.5%</td><td>82%</td></tr>
+<tr><td>2</td><td>Operational Volatility Compression</td><td>1.23</td><td>+2.0%</td><td>84%</td></tr>
+<tr><td>3</td><td>Margin Defense With Controlled Growth</td><td>0.17</td><td>+2.8%</td><td>79%</td></tr>
+</tbody></table>
+
+<p><strong>Recommendation:</strong> Go with Rank 1. Even though Rank 3 has the highest revenue delta, Rank 1 has the best overall risk-adjusted score. Start with customer diversification.</p>
+
+<h3>How to Use Decision Scenarios</h3>
+
+<ol>
+</ol>
+<ol start="1"><li>Look at <strong>Rank 1</strong> — this is Resilytics' top recommendation</li></ol>
+</ol>
+<ol start="2"><li>Check the <strong>Confidence %</strong> — above 75% means trust the recommendation</li></ol>
+</ol>
+<ol start="3"><li>Calculate your <strong>Revenue Delta</strong> — multiply your annual revenue by the delta percentage</li></ol>
+</ol>
+<ol start="4"><li>Check <strong>Downside Probability</strong> — under 5% = very safe to try</li></ol>
+</ol>
+<ol start="5"><li>Take action on Rank 1 recommendation, then review again after 90 days</li></ol>
+<ul></ul>
+
+<hr>
+
+<h2>Section 5: Ask Resilytics — Your AI Business Advisor</h2>
+
+<h3>What Is Ask Resilytics?</h3>
+
+<p>Ask Resilytics is your personal AI business advisor that knows YOUR business data.</p>
+
+<p>It is not a generic chatbot. It knows your revenue numbers, your risk scores, your customer patterns, your product performance, and your seasonal trends — and answers questions specifically about <strong>YOUR</strong> business.</p>
+
+<p>Imagine you could call an expert business consultant any time of day or night — a consultant who has studied your business data in detail and gives you specific advice. That is Ask Resilytics.</p>
+
+<h3>Good Questions to Ask</h3>
+
+<p><strong>About your current situation:</strong></p>
+<ul><li>"What is my biggest business risk right now?"</li><li>"Which month is my strongest month?"</li><li>"Which customer gives me the most revenue?"</li></ul>
+
+<p><strong>About problems:</strong></p>
+<ul><li>"Why is my concentration risk high?"</li><li>"How do I reduce my operational volatility?"</li><li>"What does my structural risk score of 58 mean?"</li></ul>
+
+<p><strong>About future decisions:</strong></p>
+<ul><li>"Should I focus on new customers or more orders from existing ones?"</li><li>"What would happen if I lose my top 3 customers?"</li><li>"How can I make my revenue more predictable?"</li></ul>
+
+<p><strong>About actions:</strong></p>
+<ul><li>"What are the top 3 things I should do this month to improve my business health?"</li><li>"How can I reduce my concentration risk in the next 90 days?"</li></ul>
+
+<h3>Tips for Best Answers</h3>
+
+<p>Be specific. Instead of: <em>"How is my business?"</em></p>
+
+<p>Ask: <em>"What does my concentration risk of 52 mean for my business and what are 3 specific things I can do this month?"</em></p>
+
+<p>The more specific your question, the more useful the answer.</p>
+
+<h3>Plan Limits</h3>
+
+<table><thead><tr><th>Plan</th><th>AI Questions Per Month</th></tr></thead><tbody>
+<tr><td>Free</td><td>5 questions</td></tr>
+<tr><td>Pro</td><td>200 questions</td></tr>
+<tr><td>Enterprise</td><td>Unlimited</td></tr>
+</tbody></table>
+
+<hr>
+
+<h2>Section 6: How to Read Your Complete Report in 10 Minutes</h2>
+
+<p><strong>Step 1 (1 minute):</strong> Look at the Business Health verdict. Is it Strong / Stable / Guarded / Fragile / Critical?</p>
+
+<p><strong>Step 2 (2 minutes):</strong> Look at the RDI score. Is your revenue durable? (60+ = yes)</p>
+
+<p><strong>Step 3 (3 minutes):</strong> Look at all 5 risk scores. Which one is highest? That is your main problem.</p>
+
+<table><thead><tr><th>Colour</th><th>Score</th><th>Level</th></tr></thead><tbody>
+<tr><td>🟢 Green</td><td>0–25</td><td>Low risk</td></tr>
+<tr><td>🟡 Yellow</td><td>26–40</td><td>Moderate</td></tr>
+<tr><td>🟠 Orange</td><td>41–60</td><td>Elevated</td></tr>
+<tr><td>🔴 Red</td><td>61–80</td><td>High</td></tr>
+<tr><td>⚫ Dark Red</td><td>81–100</td><td>Critical</td></tr>
+</tbody></table>
+
+<p><strong>Step 4 (2 minutes):</strong> Look at the top recommendation. What is Resilytics telling you to do?</p>
+
+<p><strong>Step 5 (2 minutes):</strong> Ask Resilytics one question: <em>"What is the single most important action I should take this week?"</em></p>
+
+<p><strong>Total time: 10 minutes. One action to take this week.</strong></p>
+
+<hr>
+
+<h2>Section 7: Your Data File — Complete Guide</h2>
+
+<h3>What File Format Do You Need?</h3>
+
+<p>A CSV file (Comma Separated Values). You can create this from:</p>
+<ul><li>Excel → File → Save As → CSV format</li><li>Google Sheets → File → Download As → CSV</li><li>Tally → Reports → Export → Excel → Save As CSV</li><li>Busy Accounting → Reports → Export → Excel → Save As CSV</li></ul>
+
+<h3>Required Columns</h3>
+
+<table><thead><tr><th>Column</th><th>What to Enter</th><th>Example</th><th>Common Mistake</th></tr></thead><tbody>
+<tr><td><strong>date</strong></td><td>Date of the sale (YYYY-MM-DD format)</td><td>2025-01-15</td><td>Writing 15/01/2025 (wrong format)</td></tr>
+<tr><td><strong>revenue</strong></td><td>Total sale amount. Number only — no ₹ symbol, no commas</td><td>85000</td><td>Writing ₹85,000</td></tr>
+<tr><td><strong>customer_id</strong></td><td>Your customer code or name</td><td>CUST001 or "Reliance Ltd"</td><td>Different spellings for same customer</td></tr>
+<tr><td><strong>sku_id</strong></td><td>Your product or service code</td><td>PROD001 or "Cotton Fabric"</td><td>Leaving blank for service companies</td></tr>
+<tr><td><strong>quantity</strong></td><td>Number of units sold</td><td>50</td><td>Leaving blank</td></tr>
+<tr><td><strong>region</strong></td><td>Geographic area of sale</td><td>North, Mumbai, Export</td><td>Using "Mumbai" and "Bombay" for same city</td></tr>
+<tr><td><strong>channel</strong></td><td>How the sale was made</td><td>Online, Retail, Wholesale</td><td>Mixing "online" and "Online"</td></tr>
+</tbody></table>
+
+<h3>Sample Data</h3>
+
+<pre><code>date,revenue,customer_id,sku_id,quantity,region,channel
+2025-01-01,85000,C001,P001,50,North,Wholesale
+2025-01-01,42000,C002,P003,25,South,Online
+2025-01-02,95000,C001,P002,60,North,Wholesale
+2025-01-03,28000,C003,P001,18,East,Retail</code></pre>
+
+<h3>How Much Data Do You Need?</h3>
+
+<table><thead><tr><th>Amount</th><th>Result Quality</th></tr></thead><tbody>
+<tr><td>30 days</td><td>Minimum — basic analysis</td></tr>
+<tr><td>90 days</td><td>Recommended — good accuracy</td></tr>
+<tr><td>1 full year</td><td>Best — highest accuracy with seasonal patterns</td></tr>
+</tbody></table>
+
+<p>More data = more accurate analysis.</p>
+
+<hr>
+
+<h2>Section 8: Plans and Pricing</h2>
+
+<h3>Free Plan (₹0/month)</h3>
+
+<ul><li>Upload up to 10,000 data rows</li><li>Business Health dashboard</li><li>All 5 risk scores</li><li>Basic recommendations</li><li>5 AI questions per month</li><li>1 user account</li><li>Shock Simulator and Decision Scenarios not available</li></ul>
+
+<p>Best for: Small businesses trying Resilytics for the first time.</p>
+
+<hr>
+
+<h3>Pro Plan (₹24,900/month)</h3>
+
+<ul><li>Unlimited data rows</li><li>Everything in Free plan</li><li>Shock Simulator (25 runs/month)</li><li>Decision Scenarios (25 runs/month)</li><li>200 AI questions per month</li><li>Up to 5 team members</li><li>Priority email support</li><li>Monthly business review report</li></ul>
+
+<p>Best for: Growing businesses that want full decision-making power.</p>
+
+<p><strong>Return on Investment:</strong> If Resilytics helps you avoid losing even ONE major client, it pays for itself 3–4 years over. If it helps you find ONE new revenue stream, it pays for itself in the first month.</p>
+
+<hr>
+
+<h3>Enterprise Plan (Custom pricing)</h3>
+
+<ul><li>Everything in Pro</li><li>Unlimited shock simulations</li><li>Unlimited AI questions</li><li>Unlimited team members</li><li>Dedicated account manager</li><li>Custom integrations with your software</li><li>Quarterly business strategy sessions</li><li>On-site training available</li></ul>
+
+<p>Best for: Companies with ₹10 crore+ revenue.</p>
+
+<p>Contact: admin@resilytics.in — Subject: "Enterprise Plan Inquiry"</p>
+
+<hr>
+
+<h2>Section 9: Frequently Asked Questions</h2>
+
+<p><strong>Q: Is my business data safe and private?</strong>  </p>
+<p>A: Absolutely. Your data is encrypted during upload and storage, completely isolated from other companies, never shared with any third party, deletable at any time by you, and stored on secure cloud servers. We follow enterprise-grade security standards.</p>
+
+<p><strong>Q: What if I have a service business with no "products"?</strong>  </p>
+<p>A: Use your service type as sku_id. Example: "Consulting", "Training", "Design". The analysis works for any business type.</p>
+
+<p><strong>Q: My business is seasonal. Will the analysis be wrong?</strong>  </p>
+<p>A: No. Resilytics understands seasonality. Your Growth Fragility score specifically measures seasonal dependency. More data (full year) gives better results.</p>
+
+<p><strong>Q: How is this different from Excel analysis?</strong>  </p>
+<p>A: Excel shows you WHAT happened. Resilytics tells you WHY it happened, WHAT RISK it creates, and WHAT TO DO. It also predicts future scenarios which Excel cannot do.</p>
+
+<p><strong>Q: What if my risk score is very high?</strong>  </p>
+<p>A: A high risk score is a WARNING, not a death sentence. It means you have time to fix problems before they hurt you. Ask Resilytics: "What are 3 actions I can take this month to reduce my specific risk?"</p>
+
+<p><strong>Q: How often should I upload new data?</strong>  </p>
+<p>A: Monthly minimum. Weekly for most accurate results. After every major business event — winning a big client, losing a client, new product launch.</p>
+
+<p><strong>Q: Can multiple people in my team use it?</strong>  </p>
+<p>A: Yes. Pro plan allows 5 team members. Each gets their own login. Share reports with your management team.</p>
+
+<p><strong>Q: The AI gave me advice I disagree with. What should I do?</strong>  </p>
+<p>A: Resilytics provides data-driven suggestions. You always make the final decision. Ask the AI to explain its reasoning: "Why are you recommending this?" Then decide based on your business knowledge.</p>
+
+<p><strong>Q: How accurate are the predictions?</strong>  </p>
+<p>A: Predictions are based on YOUR historical data using industry-standard formulas. More historical data = more accurate. Predictions show probability ranges, not exact numbers, because business has many variables.</p>
+
+<p><strong>Q: What if I need help setting up?</strong>  </p>
+<p>A: Email admin@resilytics.in. We offer a free 30-minute onboarding call for Pro plan customers.</p>
+
+<hr>
+
+<h2>Section 10: Quick Reference Card</h2>
+
+<h3>Risk Score Quick Guide</h3>
+
+<table><thead><tr><th>Score</th><th>Level</th><th>Action Required</th></tr></thead><tbody>
+<tr><td>0–25</td><td>🟢 LOW</td><td>Monitor. No action needed.</td></tr>
+<tr><td>26–40</td><td>🟡 MODERATE</td><td>Plan improvement in 90 days.</td></tr>
+<tr><td>41–60</td><td>🟠 ELEVATED</td><td>Act within 30 days.</td></tr>
+<tr><td>61–80</td><td>🔴 HIGH</td><td>Urgent. Act this week.</td></tr>
+<tr><td>81–100</td><td>⚫ CRITICAL</td><td>Emergency. Act today.</td></tr>
+</tbody></table>
+
+<h3>5 Risk Indices Summary</h3>
+
+<table><thead><tr><th>Index</th><th>What it measures</th></tr></thead><tbody>
+<tr><td><strong>Structural Risk</strong></td><td>Monthly revenue stability</td></tr>
+<tr><td><strong>Concentration Risk</strong></td><td>Customer and product dependency</td></tr>
+<tr><td><strong>Operational Volatility</strong></td><td>Daily operations consistency</td></tr>
+<tr><td><strong>Growth Fragility</strong></td><td>Seasonal and customer dependency</td></tr>
+<tr><td><strong>Portfolio Risk</strong></td><td>Overall business risk</td></tr>
+</tbody></table>
+
+<h3>10-Minute Weekly Review Checklist</h3>
+
+<ul class="checklist"><li>☐ Check Business Health verdict</li></ul>
+<ul class="checklist"><li>☐ Note your highest risk score</li></ul>
+<ul class="checklist"><li>☐ Read top recommendation</li></ul>
+<ul class="checklist"><li>☐ Ask AI one strategic question</li></ul>
+<ul class="checklist"><li>☐ Take one action this week</li></ul>
+
+<hr>
+
+<h2>Contact and Support</h2>
+
+<p><strong>Website:</strong> resilytics.vercel.app  </p>
+<p><strong>Email:</strong> admin@resilytics.in  </p>
+<p><strong>Support hours:</strong> Monday–Saturday, 9AM–6PM IST</p>
+
+<p>For Enterprise inquiries, email with subject: "Enterprise Plan Inquiry"</p>
+
+<hr>
+
+<p><em>Resilytics — Know Your Business. Protect Your Revenue.</em>  </p>
+<p><em>Version 1.0 | 2026</em></p>
+
+</div>
+
+</body>
+</html>

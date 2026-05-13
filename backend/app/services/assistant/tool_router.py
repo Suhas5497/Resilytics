@@ -1,10 +1,15 @@
 from __future__ import annotations
 
+import re
 import time
 from typing import Any, Dict, List, Optional
 
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
+from app.models.dim_product import DimProduct
+from app.models.dim_region import DimRegion
+from app.models.fact_sales import FactSales
 from app.services.async_job_service import AsyncJobService
 from app.services.assistant.contracts import ExecutionPlan, ToolExecutionResult
 from app.services.assistant.tool_rate_limiter import AssistantToolRateLimiter, ToolRateLimitExceeded
@@ -12,6 +17,7 @@ from app.services.assistant.tool_registry import ToolRegistry
 from app.services.intelligence.composite_intelligence_service import CompositeIntelligenceService
 from app.services.intelligence.forecast_service import ForecastService
 from app.services.intelligence.strategy_optimization_service import StrategyOptimizationService
+from app.services.kpi_engine import KPIEngine
 
 
 class ToolRouter:
@@ -181,6 +187,116 @@ class ToolRouter:
             iterations=bounded_iterations,
         )
 
+    def _tool_get_product_analysis(
+        self,
+        *,
+        company_id: int,
+        user_id: int | None,
+        question: str,
+        assumptions: Dict[str, Any],
+        iterations: int,
+    ) -> Dict[str, Any]:
+        _ = user_id, assumptions, iterations
+        result = KPIEngine(self.db).top_products(company_id=company_id, limit=5)
+        exclude_match = re.search(
+            r"outside\s+([a-z][a-z\s]{1,30}?)(?:\s+market|\s+region|\s+city|\s*$)",
+            str(question or "").lower(),
+        )
+        if exclude_match:
+            exclude_region = exclude_match.group(1).strip().title()
+            result["exclude_region"] = exclude_region
+            result["products_outside_region"] = self._products_outside_region(
+                company_id=company_id, exclude_region=exclude_region
+            )
+        return result
+
+    def _products_outside_region(self, *, company_id: int, exclude_region: str) -> List[Dict[str, Any]]:
+        try:
+            rows = (
+                self.db.query(
+                    DimProduct.product_name,
+                    func.sum(FactSales.sales_amount).label("revenue"),
+                    func.sum(FactSales.quantity).label("quantity"),
+                )
+                .join(FactSales, FactSales.product_id == DimProduct.product_id)
+                .join(DimRegion, FactSales.region_id == DimRegion.region_id)
+                .filter(
+                    FactSales.company_id == company_id,
+                    FactSales.sales_amount.isnot(None),
+                    FactSales.sales_amount > 0,
+                    func.lower(DimRegion.city).notlike(f"%{exclude_region.lower()}%"),
+                )
+                .group_by(DimProduct.product_name)
+                .order_by(func.sum(FactSales.sales_amount).desc())
+                .limit(5)
+                .all()
+            )
+            return [
+                {"product": row.product_name, "revenue": float(row.revenue or 0), "quantity": int(row.quantity or 0)}
+                for row in rows
+            ]
+        except Exception:  # noqa: BLE001
+            return []
+
+    def _tool_get_region_analysis(
+        self,
+        *,
+        company_id: int,
+        user_id: int | None,
+        question: str,
+        assumptions: Dict[str, Any],
+        iterations: int,
+    ) -> Dict[str, Any]:
+        _ = user_id, question, assumptions, iterations
+        return KPIEngine(self.db).revenue_by_city(company_id=company_id)
+
+    def _tool_get_customer_analysis(
+        self,
+        *,
+        company_id: int,
+        user_id: int | None,
+        question: str,
+        assumptions: Dict[str, Any],
+        iterations: int,
+    ) -> Dict[str, Any]:
+        _ = user_id, question, assumptions, iterations
+        return KPIEngine(self.db).customer_concentration(company_id=company_id, limit=10)
+
+    def _tool_get_monthly_trend(
+        self,
+        *,
+        company_id: int,
+        user_id: int | None,
+        question: str,
+        assumptions: Dict[str, Any],
+        iterations: int,
+    ) -> Dict[str, Any]:
+        _ = user_id, question, assumptions, iterations
+        data = KPIEngine(self.db).monthly_trend(company_id=company_id)
+        months = data if isinstance(data, list) else []
+        valid = [m for m in months if m.get("revenue") is not None and not m.get("partial_period")]
+        if not valid:
+            return {"monthly_trend": months, "summary": {}}
+        best = max(valid, key=lambda m: float(m.get("revenue") or 0))
+        worst = min(valid, key=lambda m: float(m.get("revenue") or 0))
+        total = sum(float(m.get("revenue") or 0) for m in valid)
+        avg = round(total / len(valid), 2)
+        latest = valid[-1]
+        earliest = valid[0]
+        trend_direction = (
+            "growing" if float(latest.get("revenue") or 0) > float(earliest.get("revenue") or 0) else "declining"
+        )
+        return {
+            "monthly_trend": months,
+            "summary": {
+                "best_month": best,
+                "worst_month": worst,
+                "average_monthly_revenue": avg,
+                "trend_direction": trend_direction,
+                "total_months": len(valid),
+            },
+        }
+
     @staticmethod
     def _summarize(tool_name: str, payload: Dict[str, Any]) -> str:
         if tool_name == "get_business_health":
@@ -205,4 +321,21 @@ class ToolRouter:
                 "Strategy rankings computed. "
                 f"Top recommendation={payload.get('recommended_decision') or 'unknown'}."
             )
+        if tool_name == "get_product_analysis":
+            products = payload.get("top_products") or []
+            top = products[0].get("product") if products else "unknown"
+            return f"Product analysis computed. Top product={top}, total products analyzed={len(products)}."
+        if tool_name == "get_region_analysis":
+            cities = payload.get("cities") or []
+            top = cities[0].get("city") if cities else "unknown"
+            return f"Region analysis computed. Top city={top}, total cities={len(cities)}."
+        if tool_name == "get_customer_analysis":
+            customers = payload.get("top_customers") or []
+            top = customers[0].get("customer") if customers else "unknown"
+            return f"Customer analysis computed. Top customer={top}, total customers={len(customers)}."
+        if tool_name == "get_monthly_trend":
+            summary = payload.get("summary") or {}
+            direction = summary.get("trend_direction") or "unknown"
+            months = summary.get("total_months") or 0
+            return f"Monthly trend computed. Trend={direction}, months analyzed={months}."
         return f"{tool_name} completed."

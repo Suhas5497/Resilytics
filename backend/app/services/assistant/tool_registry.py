@@ -20,7 +20,7 @@ class ToolSpec:
 
 
 class ToolRegistry:
-    VERSION = "tool_registry_v3"
+    VERSION = "tool_registry_v4"
 
     def __init__(self) -> None:
         specs = [
@@ -105,6 +105,42 @@ class ToolRegistry:
                 execution_cost_class="heavy",
                 tool_dependencies=["get_risk_drivers"],
                 estimated_duration_seconds=4.0,
+            ),
+            ToolSpec(
+                name="get_product_analysis",
+                description="Return top products by revenue with concentration metrics.",
+                allowed_intents=["granular_product_analysis"],
+                input_schema={"question": "string"},
+                output_schema={"top_products": "array", "total_revenue": "number"},
+                backend_mapping="KPIEngine.top_products",
+                estimated_duration_seconds=0.5,
+            ),
+            ToolSpec(
+                name="get_region_analysis",
+                description="Return revenue breakdown by city/region.",
+                allowed_intents=["granular_region_analysis"],
+                input_schema={"question": "string"},
+                output_schema={"cities": "array", "total_revenue": "number"},
+                backend_mapping="KPIEngine.revenue_by_city",
+                estimated_duration_seconds=0.5,
+            ),
+            ToolSpec(
+                name="get_customer_analysis",
+                description="Return top customers by revenue with concentration metrics.",
+                allowed_intents=["granular_customer_analysis"],
+                input_schema={"question": "string"},
+                output_schema={"top_customers": "array", "total_revenue": "number"},
+                backend_mapping="KPIEngine.customer_concentration",
+                estimated_duration_seconds=0.5,
+            ),
+            ToolSpec(
+                name="get_monthly_trend",
+                description="Return month-by-month revenue trend with growth rates.",
+                allowed_intents=["monthly_trend_analysis"],
+                input_schema={"question": "string"},
+                output_schema={"monthly_trend": "array", "summary": "object"},
+                backend_mapping="KPIEngine.monthly_trend",
+                estimated_duration_seconds=0.5,
             ),
         ]
         self._registry = {spec.name: spec for spec in specs}
