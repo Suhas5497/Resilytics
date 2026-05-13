@@ -439,8 +439,9 @@ export interface AskResilyticsResponse extends StructuredDecisionPayload {
   response_signature?: Record<string, unknown>;
   model_version?: Record<string, unknown>;
   provenance?: ProvenanceMetadata | null;
-  chat_message?: string | null;
-  chat_table?: { columns: string[]; rows: Record<string, string>[] } | null;
-  chat_action?: string | null;
+  message?: string | null;
+  data_table?: { columns: string[]; rows: Record<string, string>[] } | null;
+  action?: string | null;
+  follow_up?: string | null;
   chat_meta?: Record<string, unknown> | null;
 }

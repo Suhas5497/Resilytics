@@ -1,106 +1,126 @@
-import { memo, type ReactNode } from 'react';
+import { memo, type CSSProperties, type ReactNode } from 'react';
 
-interface ChatTable {
+interface DataTable {
   columns: string[];
   rows: Record<string, string>[];
 }
 
-interface CopilotResponseCardProps {
-  message: string;
-  table?: ChatTable | null;
-  action?: string | null;
-  followUp?: string[] | null;
+interface CopilotResponseProps {
+  response: {
+    message?: string | null;
+    data_table?: DataTable | string | null;
+    action?: string | null;
+    follow_up?: string | null;
+    confidence_level?: string | null;
+    confidence?: { label?: string | null } | null;
+    provenance?: { data_coverage_days?: number | null } | null;
+    data_coverage?: { days?: number | null } | null;
+    [key: string]: unknown;
+  };
   onFollowUp?: (question: string) => void;
 }
 
-function renderBoldText(text: string): ReactNode {
-  const parts = text.split(/(\*\*[^*]+\*\*)/g);
-  return parts.map((part, i) => {
-    if (part.startsWith('**') && part.endsWith('**')) {
-      return (
-        <strong key={i} className="font-semibold text-white">
-          {part.slice(2, -2)}
-        </strong>
-      );
-    }
-    return part;
-  });
+function renderBold(text: string): ReactNode {
+  return text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
+    part.startsWith('**') && part.endsWith('**')
+      ? <strong key={i} style={{ fontWeight: 600, color: '#f1f5f9' }}>{part.slice(2, -2)}</strong>
+      : part,
+  );
 }
 
-export const CopilotResponseCard = memo(function CopilotResponseCard({
-  message,
-  table,
-  action,
-  followUp,
-  onFollowUp,
-}: CopilotResponseCardProps) {
-  return (
-    <section className="rounded-[24px] border border-slate-800 bg-gradient-to-b from-slate-950/90 to-slate-950/65 shadow-[0_10px_28px_rgba(2,6,23,0.18)] p-5">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">Copilot Answer</p>
-      <div className="mt-4 space-y-5">
-        <p className="text-base leading-7 text-slate-100">{renderBoldText(message)}</p>
+function renderDataTable(data_table: DataTable | string | null | undefined): ReactNode {
+  if (!data_table) return null;
 
-        {table && table.rows.length > 0 && (
-          <div className="overflow-x-auto rounded-2xl border border-slate-800">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-slate-800 bg-slate-900/60">
-                  {table.columns.map((col) => (
-                    <th
-                      key={col}
-                      className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-[0.1em] text-slate-500"
-                    >
-                      {col}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {table.rows.map((row, i) => (
-                  <tr
-                    key={i}
-                    className="border-b border-slate-800/60 last:border-0 hover:bg-slate-800/30 transition"
-                  >
-                    {table.columns.map((col, ci) => (
-                      <td
-                        key={col}
-                        className={`px-4 py-2.5 text-sm ${ci === 0 ? 'font-medium text-slate-100' : 'text-slate-300'}`}
-                      >
-                        {row[col] ?? '—'}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-
-        {action && (
-          <div className="rounded-2xl border border-teal-500/18 bg-teal-500/8 p-3.5">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-teal-300">Recommended Action</p>
-            <p className="mt-2 text-sm leading-7 text-slate-100">{renderBoldText(action)}</p>
-          </div>
-        )}
-
-        {followUp && followUp.length > 0 && onFollowUp && (
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-slate-500">Ask Next</p>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {followUp.slice(0, 3).map((q) => (
-                <button
-                  key={q}
-                  type="button"
-                  onClick={() => onFollowUp(q)}
-                  className="rounded-full border border-slate-700 bg-slate-950/70 px-3 py-2 text-left text-sm text-slate-200 transition hover:border-teal-500/60 hover:text-white"
+  if (typeof data_table === 'object' && 'columns' in data_table) {
+    const { columns, rows } = data_table;
+    if (!rows.length) return null;
+    return (
+      <div style={{ overflowX: 'auto', borderRadius: '8px', border: '1px solid #1e2433' }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse', fontFamily: 'ui-monospace, monospace', fontSize: '13px' }}>
+          <thead>
+            <tr style={{ borderBottom: '1px solid #1e2433', background: '#0f1117' }}>
+              {columns.map((col) => (
+                <th
+                  key={col}
+                  style={{ padding: '8px 16px', textAlign: 'left', color: '#4a5568', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.1em', whiteSpace: 'nowrap' } as CSSProperties}
                 >
-                  {q}
-                </button>
+                  {col}
+                </th>
               ))}
-            </div>
-          </div>
-        )}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row, i) => (
+              <tr key={i} style={{ borderBottom: i < rows.length - 1 ? '1px solid #161b27' : 'none' }}>
+                {columns.map((col, ci) => (
+                  <td
+                    key={col}
+                    style={{ padding: '8px 16px', color: ci === 0 ? '#e2e8f0' : '#94a3b8', fontWeight: ci === 0 ? 500 : 400, whiteSpace: 'nowrap' } as CSSProperties}
+                  >
+                    {row[col] ?? '—'}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
-    </section>
+    );
+  }
+
+  return (
+    <div style={{ background: '#0f1117', borderRadius: '8px', padding: '12px 16px', fontFamily: 'ui-monospace, monospace', fontSize: '13px', color: '#94a3b8', whiteSpace: 'pre', overflowX: 'auto', lineHeight: '1.8' }}>
+      {String(data_table)}
+    </div>
+  );
+}
+
+export const CopilotResponseCard = memo(function CopilotResponseCard({ response, onFollowUp }: CopilotResponseProps) {
+  const { message, data_table, action, follow_up } = response;
+  const confidence = response.confidence?.label || response.confidence_level;
+  const coverageDays = response.provenance?.data_coverage_days ?? response.data_coverage?.days ?? null;
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', padding: '16px', background: '#1a1d27', borderRadius: '12px', border: '1px solid #1e2433' }}>
+
+      {message && (
+        <div style={{ color: '#e2e8f0', fontSize: '14px', lineHeight: '1.7', whiteSpace: 'pre-line' }}>
+          {renderBold(message)}
+        </div>
+      )}
+
+      {renderDataTable(data_table)}
+
+      {action && (
+        <div style={{ borderLeft: '3px solid #10b981', background: '#0d2d1f', padding: '10px 14px', borderRadius: '0 8px 8px 0', color: '#10b981', fontSize: '13px', lineHeight: '1.5' }}>
+          → {renderBold(action)}
+        </div>
+      )}
+
+      {follow_up && onFollowUp && (
+        <FollowUpButton question={follow_up} onFollowUp={onFollowUp} />
+      )}
+
+      {(confidence || coverageDays != null) && (
+        <div style={{ fontSize: '11px', color: '#4a5568', display: 'flex', gap: '12px', paddingTop: '4px', borderTop: '1px solid #1e2433' }}>
+          {confidence && <span>Confidence: {confidence}</span>}
+          {coverageDays != null && <span>{coverageDays} days data</span>}
+        </div>
+      )}
+    </div>
   );
 });
+
+function FollowUpButton({ question, onFollowUp }: { question: string; onFollowUp: (q: string) => void }) {
+  return (
+    <button
+      type="button"
+      onClick={() => onFollowUp(question)}
+      style={{ alignSelf: 'flex-start', background: 'transparent', border: '1px solid #2a2d3a', color: '#888', padding: '6px 14px', borderRadius: '20px', fontSize: '12px', cursor: 'pointer', transition: 'all 0.2s' }}
+      onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.borderColor = '#10b981'; (e.currentTarget as HTMLButtonElement).style.color = '#10b981'; }}
+      onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.borderColor = '#2a2d3a'; (e.currentTarget as HTMLButtonElement).style.color = '#888'; }}
+    >
+      Ask: {question}
+    </button>
+  );
+}

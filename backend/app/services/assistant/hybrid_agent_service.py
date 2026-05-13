@@ -1729,9 +1729,9 @@ class HybridAgentService:
     @staticmethod
     def _fallback_response_chat(reason: str = "") -> Dict[str, Any]:
         return {
-            "chat_message": reason or "No data available for analysis.",
-            "chat_table": None,
-            "chat_action": "Upload sales data to enable this analysis.",
+            "message": reason or "No data available for analysis.",
+            "data_table": None,
+            "action": "Upload sales data to enable this analysis.",
             "chat_meta": {"source": "fallback"},
         }
 
@@ -1768,9 +1768,9 @@ class HybridAgentService:
             else f"Expand **{top.get('product')}** distribution while building out the product mix."
         )
         return {
-            "chat_message": message,
-            "chat_table": {"columns": ["Product", "Revenue", "Share"], "rows": table_rows},
-            "chat_action": action,
+            "message": message,
+            "data_table": {"columns": ["Product", "Revenue", "Share"], "rows": table_rows},
+            "action": action,
             "chat_meta": {"source": "KPIEngine.top_products"},
         }
 
@@ -1805,9 +1805,9 @@ class HybridAgentService:
             else f"Build on **{top.get('city')}** momentum while seeding growth in other cities."
         )
         return {
-            "chat_message": message,
-            "chat_table": {"columns": ["City", "Revenue", "Share"], "rows": table_rows},
-            "chat_action": action,
+            "message": message,
+            "data_table": {"columns": ["City", "Revenue", "Share"], "rows": table_rows},
+            "action": action,
             "chat_meta": {"source": "KPIEngine.revenue_by_city"},
         }
 
@@ -1841,9 +1841,9 @@ class HybridAgentService:
             else f"Protect **{top.get('customer')}** with a dedicated retention plan while adding 2–3 new accounts per quarter."
         )
         return {
-            "chat_message": message,
-            "chat_table": {"columns": ["Customer", "Revenue", "Share"], "rows": table_rows},
-            "chat_action": action,
+            "message": message,
+            "data_table": {"columns": ["Customer", "Revenue", "Share"], "rows": table_rows},
+            "action": action,
             "chat_meta": {"source": "KPIEngine.customer_concentration"},
         }
 
@@ -1886,9 +1886,9 @@ class HybridAgentService:
             else "Investigate the declining trend — determine if it is seasonal or structural before acting."
         )
         return {
-            "chat_message": message,
-            "chat_table": {"columns": ["Month", "Revenue", "vs. Prev"], "rows": table_rows},
-            "chat_action": action,
+            "message": message,
+            "data_table": {"columns": ["Month", "Revenue", "vs. Prev"], "rows": table_rows},
+            "action": action,
             "chat_meta": {"source": "KPIEngine.monthly_trend"},
         }
 
@@ -1900,34 +1900,38 @@ class HybridAgentService:
         tool_map: Dict[str, Any],
     ) -> Dict[str, Any]:
         if intent_name == "granular_product_analysis":
-            return self._build_product_response(tool_map.get("get_product_analysis") or {})
-        if intent_name == "granular_region_analysis":
-            return self._build_region_response(tool_map.get("get_region_analysis") or {})
-        if intent_name == "granular_customer_analysis":
-            return self._build_customer_response(tool_map.get("get_customer_analysis") or {})
-        if intent_name == "monthly_trend_analysis":
-            return self._build_monthly_response(tool_map.get("get_monthly_trend") or {})
-        problem = str(structured.get("problem") or "").strip()
-        action = structured.get("recommended_decision") or ""
-        if isinstance(action, dict):
-            action = str(action.get("primary") or "")
-        return {
-            "chat_message": problem or None,
-            "chat_table": None,
-            "chat_action": str(action).strip() or None,
-            "chat_meta": {"source": "deterministic_fallback"},
-        }
+            fields = self._build_product_response(tool_map.get("get_product_analysis") or {})
+        elif intent_name == "granular_region_analysis":
+            fields = self._build_region_response(tool_map.get("get_region_analysis") or {})
+        elif intent_name == "granular_customer_analysis":
+            fields = self._build_customer_response(tool_map.get("get_customer_analysis") or {})
+        elif intent_name == "monthly_trend_analysis":
+            fields = self._build_monthly_response(tool_map.get("get_monthly_trend") or {})
+        else:
+            problem = str(structured.get("problem") or "").strip()
+            rec = structured.get("recommended_decision") or ""
+            if isinstance(rec, dict):
+                rec = str(rec.get("primary") or "")
+            fields = {
+                "message": problem or None,
+                "data_table": None,
+                "action": str(rec).strip() or None,
+                "chat_meta": {"source": "deterministic_fallback"},
+            }
+        follow_up_list = structured.get("follow_up_questions") or []
+        fields["follow_up"] = follow_up_list[0] if follow_up_list else None
+        return fields
 
     @staticmethod
     def _quality_check(chat_fields: Dict[str, Any]) -> None:
-        table = chat_fields.get("chat_table")
+        table = chat_fields.get("data_table")
         if isinstance(table, dict) and not (table.get("rows") or []):
-            chat_fields["chat_table"] = None
-        message = str(chat_fields.get("chat_message") or "").strip()
+            chat_fields["data_table"] = None
+        message = str(chat_fields.get("message") or "").strip()
         if not message:
-            chat_fields["chat_message"] = None
+            chat_fields["message"] = None
         elif len(message) > 600:
-            chat_fields["chat_message"] = message[:597] + "..."
+            chat_fields["message"] = message[:597] + "..."
 
     @staticmethod
     def _confidence_label(score: float) -> str:

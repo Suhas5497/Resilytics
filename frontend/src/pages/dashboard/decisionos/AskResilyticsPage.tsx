@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { Compass, Loader2, SendHorizonal } from 'lucide-react';
 
 import { useIntelligenceContext } from '../../../app/IntelligenceContext';
-import { DecisionCopilotBrief } from '../../../components/assistant/DecisionCopilotBrief';
 import { StateBlock } from '../../../components/common/StateBlock';
 import { CopilotResponseCard } from '../../../components/decisionos/CopilotResponseCard';
 import { ExecutiveSection } from '../../../components/decisionos/ExecutiveSection';
@@ -62,6 +61,45 @@ function extractRankingRows(result: ScenarioRunResult | ShockResult | AskResilyt
   }
 
   return [];
+}
+
+function renderResponse(
+  copilotDecision: AskResilyticsResponse | null,
+  latestDecision: AskResilyticsResponse | ScenarioRunResult | ShockResult | null,
+  latestDecisionLabel: string,
+  onFollowUp: (q: string) => void,
+) {
+  // New format: backend returned clean 4-field response
+  if (copilotDecision?.message || copilotDecision?.data_table) {
+    return <CopilotResponseCard response={copilotDecision} onFollowUp={onFollowUp} />;
+  }
+
+  // Old format fallback: map legacy fields to CopilotResponseCard shape
+  if (copilotDecision || latestDecision) {
+    const fallbackResponse = {
+      ...(copilotDecision || {}),
+      message:
+        copilotDecision?.key_finding ||
+        (typeof latestDecision?.problem === 'string' ? latestDecision.problem : null) ||
+        'Analysis complete.',
+      data_table: null as null,
+      action:
+        typeof latestDecision?.recommended_decision === 'string'
+          ? latestDecision.recommended_decision
+          : latestDecisionLabel,
+      follow_up: Array.isArray(copilotDecision?.follow_up_questions) && copilotDecision.follow_up_questions.length
+        ? copilotDecision.follow_up_questions[0]
+        : null,
+    };
+    return <CopilotResponseCard response={fallbackResponse} onFollowUp={onFollowUp} />;
+  }
+
+  return (
+    <InsightPanel
+      problem="No assistant output yet."
+      cause="Ask Resilytics will explain the current state and next best action."
+    />
+  );
 }
 
 export function AskResilyticsPage() {
@@ -255,27 +293,7 @@ export function AskResilyticsPage() {
         <div className="space-y-6">
           {hasConversationStarted ? (
             <>
-              <DecisionCopilotBrief response={latestDecision} navigationActions={navigationActions} onNavigate={navigate} />
-              {copilotDecision?.chat_message ? (
-                <CopilotResponseCard
-                  message={copilotDecision.chat_message}
-                  table={copilotDecision.chat_table}
-                  action={copilotDecision.chat_action}
-                  followUp={copilotDecision.follow_up_questions}
-                  onFollowUp={sendQuestion}
-                />
-              ) : (
-                <InsightPanel
-                  problem={copilotDecision?.key_finding || latestDecision?.problem || 'No assistant output yet.'}
-                  cause={latestDecision?.cause || 'Ask Resilytics will explain the current state and next best action.'}
-                  impact={latestDecision?.impact || null}
-                  recommendedDecision={latestDecision?.recommended_decision || latestDecisionLabel}
-                  expectedOutcome={latestDecision?.expected_outcome || null}
-                  strategicInsight={copilotDecision?.strategic_insight || null}
-                  decisionPriority={copilotDecision?.decision_priority || null}
-                  confidenceInterpretation={copilotDecision?.confidence_interpretation || null}
-                />
-              )}
+              {renderResponse(copilotDecision, latestDecision, latestDecisionLabel, sendQuestion)}
             </>
           ) : (
             <>
