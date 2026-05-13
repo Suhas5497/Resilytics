@@ -67,7 +67,8 @@ class IntentClassifier:
         if "top product" in normalized or "hero sku" in normalized:
             entities["target"] = "product"
         exclude_match = re.search(
-            r"outside\s+([a-z][a-z\s]{1,30}?)(?:\s+market|\s+region|\s+city|\s*$)", normalized
+            r"(?:outside|except)\s+([a-z][a-z\s]{1,30}?)(?:\s+(?:market|region|city)|[^a-z]*$)",
+            normalized,
         )
         if exclude_match:
             entities["exclude_region"] = exclude_match.group(1).strip().title()

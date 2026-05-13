@@ -5,6 +5,7 @@ import { Compass, Loader2, SendHorizonal } from 'lucide-react';
 import { useIntelligenceContext } from '../../../app/IntelligenceContext';
 import { DecisionCopilotBrief } from '../../../components/assistant/DecisionCopilotBrief';
 import { StateBlock } from '../../../components/common/StateBlock';
+import { CopilotResponseCard } from '../../../components/decisionos/CopilotResponseCard';
 import { ExecutiveSection } from '../../../components/decisionos/ExecutiveSection';
 import { InsightPanel } from '../../../components/decisionos/InsightPanel';
 import { KpiCard } from '../../../components/decisionos/KpiCard';
@@ -255,16 +256,26 @@ export function AskResilyticsPage() {
           {hasConversationStarted ? (
             <>
               <DecisionCopilotBrief response={latestDecision} navigationActions={navigationActions} onNavigate={navigate} />
-              <InsightPanel
-                problem={copilotDecision?.key_finding || latestDecision?.problem || 'No assistant output yet.'}
-                cause={latestDecision?.cause || 'Ask Resilytics will explain the current state and next best action.'}
-                impact={latestDecision?.impact || null}
-                recommendedDecision={latestDecision?.recommended_decision || latestDecisionLabel}
-                expectedOutcome={latestDecision?.expected_outcome || null}
-                strategicInsight={copilotDecision?.strategic_insight || null}
-                decisionPriority={copilotDecision?.decision_priority || null}
-                confidenceInterpretation={copilotDecision?.confidence_interpretation || null}
-              />
+              {copilotDecision?.chat_message ? (
+                <CopilotResponseCard
+                  message={copilotDecision.chat_message}
+                  table={copilotDecision.chat_table}
+                  action={copilotDecision.chat_action}
+                  followUp={copilotDecision.follow_up_questions}
+                  onFollowUp={sendQuestion}
+                />
+              ) : (
+                <InsightPanel
+                  problem={copilotDecision?.key_finding || latestDecision?.problem || 'No assistant output yet.'}
+                  cause={latestDecision?.cause || 'Ask Resilytics will explain the current state and next best action.'}
+                  impact={latestDecision?.impact || null}
+                  recommendedDecision={latestDecision?.recommended_decision || latestDecisionLabel}
+                  expectedOutcome={latestDecision?.expected_outcome || null}
+                  strategicInsight={copilotDecision?.strategic_insight || null}
+                  decisionPriority={copilotDecision?.decision_priority || null}
+                  confidenceInterpretation={copilotDecision?.confidence_interpretation || null}
+                />
+              )}
             </>
           ) : (
             <>

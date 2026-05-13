@@ -784,6 +784,9 @@ class HybridAgentService:
         structured["decision_priority"] = self._decision_priority(tool_map=tool_map, response=structured)
         structured["confidence_interpretation"] = self._confidence_interpretation(tool_map=tool_map, response=structured)
         structured["follow_up_questions"] = self._follow_up_questions(intent=intent, response=structured, tool_map=tool_map)
+        chat_fields = self._build_chat_fields(structured=structured, intent_name=intent.primary_intent, tool_map=tool_map)
+        self._quality_check(chat_fields)
+        structured.update(chat_fields)
         return structured
 
     def _response_business_health_diagnosis(
@@ -1229,7 +1232,7 @@ class HybridAgentService:
             )
             cause = (
                 f"Top 3 customers by revenue: {customer_list}. "
-                f"Customer HHI: {concentration.get('customer_hhi_index', 0):.3f}. "
+                f"Customer HHI: {float(concentration.get('customer_hhi_index') or 0):.3f}. "
                 f"{'Revenue is dangerously concentrated — losing this customer would be a major crisis.' if danger else 'Revenue concentration is elevated but spread across multiple customers.'}"
             )
             recommended_decision = (
@@ -1248,7 +1251,6 @@ class HybridAgentService:
                 "top_customer_revenue": top_revenue,
                 "top_customer_share_pct": top_share,
                 "top_customer_share_percent": top1_share,
-                "customer_count": len(top_customers),
                 "danger_flag": danger,
                 "total_revenue": total_revenue,
             },
@@ -1692,6 +1694,240 @@ class HybridAgentService:
         if 1 <= month <= 12:
             return f"{months[month]} {year}" if year else months[month]
         return "Unknown"
+
+    @staticmethod
+    def _lakhs(amount: float) -> str:
+        if amount >= 1_00_00_000:
+            return f"₹{amount / 1_00_00_000:.1f}Cr"
+        if amount >= 1_00_000:
+            return f"₹{amount / 1_00_000:.1f}L"
+        return f"₹{amount:,.0f}"
+
+    @staticmethod
+    def _pct(value: float) -> str:
+        return f"{value:.1f}%"
+
+    @staticmethod
+    def _arrow(rate: float | None) -> str:
+        if rate is None:
+            return "→"
+        return "↑" if rate > 0 else ("↓" if rate < 0 else "→")
+
+    @staticmethod
+    def _warning(pct: float, threshold: float = 15.0) -> str:
+        if pct >= 35.0:
+            return "\U0001f534 "
+        if pct >= threshold:
+            return "⚠️ "
+        return ""
+
+    @staticmethod
+    def _month_short(month_num: int) -> str:
+        months = ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+        return months[month_num] if 1 <= month_num <= 12 else "?"
+
+    @staticmethod
+    def _fallback_response_chat(reason: str = "") -> Dict[str, Any]:
+        return {
+            "chat_message": reason or "No data available for analysis.",
+            "chat_table": None,
+            "chat_action": "Upload sales data to enable this analysis.",
+            "chat_meta": {"source": "fallback"},
+        }
+
+    def _build_product_response(self, data: Dict[str, Any]) -> Dict[str, Any]:
+        top_products = list(data.get("top_products") or [])
+        concentration = data.get("concentration_summary") or {}
+        top1_share = float(concentration.get("top_1_product_share_percent") or 0)
+        exclude_region = str(data.get("exclude_region") or "").strip()
+        products_outside = list(data.get("products_outside_region") or [])
+        source = products_outside if (exclude_region and products_outside) else top_products
+        if not source:
+            return self._fallback_response_chat("No product data available.")
+        top = source[0]
+        top_rev = float(top.get("revenue") or 0)
+        top_share = float(top.get("revenue_share_percent") or 0)
+        share_signal = top1_share or top_share
+        warn = self._warning(share_signal, threshold=25.0)
+        prefix = f"outside {exclude_region} " if exclude_region else ""
+        message = (
+            f"{warn}**{top.get('product')}** is the top seller {prefix}at "
+            f"{self._lakhs(top_rev)} ({self._pct(top_share)} of revenue)."
+        )
+        table_rows = [
+            {
+                "Product": str(p.get("product") or ""),
+                "Revenue": self._lakhs(float(p.get("revenue") or 0)),
+                "Share": self._pct(float(p.get("revenue_share_percent") or 0)),
+            }
+            for p in source[:5]
+        ]
+        action = (
+            f"Protect **{top.get('product')}** inventory while diversifying the second tier to reduce concentration risk."
+            if share_signal >= 25
+            else f"Expand **{top.get('product')}** distribution while building out the product mix."
+        )
+        return {
+            "chat_message": message,
+            "chat_table": {"columns": ["Product", "Revenue", "Share"], "rows": table_rows},
+            "chat_action": action,
+            "chat_meta": {"source": "KPIEngine.top_products"},
+        }
+
+    def _build_region_response(self, data: Dict[str, Any]) -> Dict[str, Any]:
+        cities = list(data.get("cities") or [])
+        geo_summary = data.get("geographic_summary") or {}
+        top_city_share = float(geo_summary.get("top_city_share_percent") or 0)
+        if not cities:
+            return self._fallback_response_chat("No city/region data available.")
+        top = cities[0]
+        top_rev = float(top.get("revenue") or 0)
+        top_share = float(top.get("share_percent") or 0)
+        share_signal = top_city_share or top_share
+        warn = self._warning(share_signal, threshold=35.0)
+        message = (
+            f"{warn}**{top.get('city')}** leads at "
+            f"{self._lakhs(top_rev)} ({self._pct(top_share)} of revenue)."
+        )
+        table_rows = [
+            {
+                "City": str(c.get("city") or ""),
+                "Revenue": self._lakhs(float(c.get("revenue") or 0)),
+                "Share": self._pct(float(c.get("share_percent") or 0)),
+            }
+            for c in cities[:6]
+        ]
+        low_pen = [c for c in cities[1:] if float(c.get("share_percent") or 0) < 10.0]
+        expand_target = low_pen[0].get("city") if low_pen else "secondary cities"
+        action = (
+            f"Expand into **{expand_target}** to reduce geographic dependency on **{top.get('city')}**."
+            if share_signal >= 35
+            else f"Build on **{top.get('city')}** momentum while seeding growth in other cities."
+        )
+        return {
+            "chat_message": message,
+            "chat_table": {"columns": ["City", "Revenue", "Share"], "rows": table_rows},
+            "chat_action": action,
+            "chat_meta": {"source": "KPIEngine.revenue_by_city"},
+        }
+
+    def _build_customer_response(self, data: Dict[str, Any]) -> Dict[str, Any]:
+        top_customers = list(data.get("top_customers") or [])
+        concentration = data.get("concentration_summary") or {}
+        top1_share = float(concentration.get("top_customer_share_percent") or 0)
+        if not top_customers:
+            return self._fallback_response_chat("No customer data available.")
+        top = top_customers[0]
+        top_rev = float(top.get("revenue") or 0)
+        top_share = float(top.get("revenue_share_percent") or 0)
+        share_signal = top1_share or top_share
+        warn = self._warning(share_signal, threshold=25.0)
+        message = (
+            f"{warn}**{top.get('customer')}** is the top customer at "
+            f"{self._lakhs(top_rev)} ({self._pct(top_share)} of revenue)."
+        )
+        table_rows = [
+            {
+                "Customer": str(c.get("customer") or ""),
+                "Revenue": self._lakhs(float(c.get("revenue") or 0)),
+                "Share": self._pct(float(c.get("revenue_share_percent") or 0)),
+            }
+            for c in top_customers[:5]
+        ]
+        danger = share_signal >= 35.0
+        action = (
+            f"Urgently diversify — add 3+ new enterprise accounts to reduce **{top.get('customer')}** below 25%."
+            if danger
+            else f"Protect **{top.get('customer')}** with a dedicated retention plan while adding 2–3 new accounts per quarter."
+        )
+        return {
+            "chat_message": message,
+            "chat_table": {"columns": ["Customer", "Revenue", "Share"], "rows": table_rows},
+            "chat_action": action,
+            "chat_meta": {"source": "KPIEngine.customer_concentration"},
+        }
+
+    def _build_monthly_response(self, data: Dict[str, Any]) -> Dict[str, Any]:
+        monthly_trend = list(data.get("monthly_trend") or [])
+        summary = data.get("summary") or {}
+        direction = str(summary.get("trend_direction") or "unknown")
+        best = summary.get("best_month") or {}
+        avg = float(summary.get("average_monthly_revenue") or 0)
+        total_months = int(summary.get("total_months") or 0)
+        if total_months == 0:
+            return self._fallback_response_chat("Insufficient monthly data for trend analysis.")
+        best_rev = float(best.get("revenue") or 0)
+        best_name = self._month_name(int(best.get("month") or 0), int(best.get("year") or 0))
+        arrow = "↑" if direction == "growing" else "↓"
+        message = (
+            f"{arrow} Revenue is **{direction}** over {total_months} months. "
+            f"Peak: **{best_name}** at {self._lakhs(best_rev)}. "
+            f"Monthly avg: {self._lakhs(avg)}."
+        )
+        display = monthly_trend[-6:] if len(monthly_trend) > 6 else monthly_trend
+        table_rows = []
+        for m in display:
+            if m.get("revenue") is None or m.get("partial_period"):
+                continue
+            growth = m.get("growth_rate")
+            vs_prev = (
+                f"{self._arrow(growth)}{self._pct(abs(float(growth or 0)))}"
+                if growth is not None
+                else "—"
+            )
+            table_rows.append({
+                "Month": self._month_name(int(m.get("month") or 0), int(m.get("year") or 0)),
+                "Revenue": self._lakhs(float(m.get("revenue") or 0)),
+                "vs. Prev": vs_prev,
+            })
+        action = (
+            f"Replicate **{best_name}** conditions in slower months to sustain growth momentum."
+            if direction == "growing"
+            else "Investigate the declining trend — determine if it is seasonal or structural before acting."
+        )
+        return {
+            "chat_message": message,
+            "chat_table": {"columns": ["Month", "Revenue", "vs. Prev"], "rows": table_rows},
+            "chat_action": action,
+            "chat_meta": {"source": "KPIEngine.monthly_trend"},
+        }
+
+    def _build_chat_fields(
+        self,
+        *,
+        structured: Dict[str, Any],
+        intent_name: str,
+        tool_map: Dict[str, Any],
+    ) -> Dict[str, Any]:
+        if intent_name == "granular_product_analysis":
+            return self._build_product_response(tool_map.get("get_product_analysis") or {})
+        if intent_name == "granular_region_analysis":
+            return self._build_region_response(tool_map.get("get_region_analysis") or {})
+        if intent_name == "granular_customer_analysis":
+            return self._build_customer_response(tool_map.get("get_customer_analysis") or {})
+        if intent_name == "monthly_trend_analysis":
+            return self._build_monthly_response(tool_map.get("get_monthly_trend") or {})
+        problem = str(structured.get("problem") or "").strip()
+        action = structured.get("recommended_decision") or ""
+        if isinstance(action, dict):
+            action = str(action.get("primary") or "")
+        return {
+            "chat_message": problem or None,
+            "chat_table": None,
+            "chat_action": str(action).strip() or None,
+            "chat_meta": {"source": "deterministic_fallback"},
+        }
+
+    @staticmethod
+    def _quality_check(chat_fields: Dict[str, Any]) -> None:
+        table = chat_fields.get("chat_table")
+        if isinstance(table, dict) and not (table.get("rows") or []):
+            chat_fields["chat_table"] = None
+        message = str(chat_fields.get("chat_message") or "").strip()
+        if not message:
+            chat_fields["chat_message"] = None
+        elif len(message) > 600:
+            chat_fields["chat_message"] = message[:597] + "..."
 
     @staticmethod
     def _confidence_label(score: float) -> str:

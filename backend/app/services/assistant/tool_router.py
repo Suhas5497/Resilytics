@@ -187,6 +187,10 @@ class ToolRouter:
             iterations=bounded_iterations,
         )
 
+    _EXCLUDE_REGION_RE = re.compile(
+        r"(?:outside|except)\s+([a-z][a-z\s]{1,30}?)(?:\s+(?:market|region|city)|[^a-z]*$)"
+    )
+
     def _tool_get_product_analysis(
         self,
         *,
@@ -198,10 +202,7 @@ class ToolRouter:
     ) -> Dict[str, Any]:
         _ = user_id, assumptions, iterations
         result = KPIEngine(self.db).top_products(company_id=company_id, limit=5)
-        exclude_match = re.search(
-            r"outside\s+([a-z][a-z\s]{1,30}?)(?:\s+market|\s+region|\s+city|\s*$)",
-            str(question or "").lower(),
-        )
+        exclude_match = self._EXCLUDE_REGION_RE.search(str(question or "").lower())
         if exclude_match:
             exclude_region = exclude_match.group(1).strip().title()
             result["exclude_region"] = exclude_region
@@ -212,27 +213,44 @@ class ToolRouter:
 
     def _products_outside_region(self, *, company_id: int, exclude_region: str) -> List[Dict[str, Any]]:
         try:
+            total_row = (
+                self.db.query(func.sum(FactSales.sales_amount))
+                .join(DimRegion, FactSales.region_id == DimRegion.id)
+                .filter(
+                    FactSales.company_id == company_id,
+                    FactSales.sales_amount.isnot(None),
+                    FactSales.sales_amount > 0,
+                    func.lower(DimRegion.region_name).notlike(f"%{exclude_region.lower()}%"),
+                )
+                .scalar()
+            ) or 0.0
             rows = (
                 self.db.query(
                     DimProduct.product_name,
                     func.sum(FactSales.sales_amount).label("revenue"),
                     func.sum(FactSales.quantity).label("quantity"),
                 )
-                .join(FactSales, FactSales.product_id == DimProduct.product_id)
-                .join(DimRegion, FactSales.region_id == DimRegion.region_id)
+                .join(FactSales, FactSales.product_id == DimProduct.id)
+                .join(DimRegion, FactSales.region_id == DimRegion.id)
                 .filter(
                     FactSales.company_id == company_id,
                     FactSales.sales_amount.isnot(None),
                     FactSales.sales_amount > 0,
-                    func.lower(DimRegion.city).notlike(f"%{exclude_region.lower()}%"),
+                    func.lower(DimRegion.region_name).notlike(f"%{exclude_region.lower()}%"),
                 )
                 .group_by(DimProduct.product_name)
                 .order_by(func.sum(FactSales.sales_amount).desc())
                 .limit(5)
                 .all()
             )
+            outside_total = float(total_row)
             return [
-                {"product": row.product_name, "revenue": float(row.revenue or 0), "quantity": int(row.quantity or 0)}
+                {
+                    "product": row.product_name,
+                    "revenue": round(float(row.revenue or 0), 2),
+                    "quantity": int(row.quantity or 0),
+                    "revenue_share_percent": round(float(row.revenue or 0) / outside_total * 100, 2) if outside_total else 0.0,
+                }
                 for row in rows
             ]
         except Exception:  # noqa: BLE001
