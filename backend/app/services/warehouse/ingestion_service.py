@@ -1,5 +1,7 @@
 from pathlib import Path
 import hashlib
+import re as _re
+from datetime import date as _date
 from typing import Any, Dict
 import json
 
@@ -117,6 +119,38 @@ def _source_row_ref(index_value: Any) -> int | None:
         return int(index_value) + 2
     except Exception:  # noqa: BLE001
         return None
+
+
+def _build_dq_warnings(
+    *,
+    return_count: int,
+    zero_day_count: int,
+    future_date_count: int,
+    normalized_region_count: int,
+    normalized_cid_count: int,
+) -> list:
+    warnings: list = []
+    if return_count > 0:
+        warnings.append(
+            f"{return_count:,} return transaction(s) detected — included as negative revenue (reduces net revenue)."
+        )
+    if zero_day_count > 0:
+        warnings.append(
+            f"{zero_day_count:,} zero-revenue row(s) kept — count toward operational volatility."
+        )
+    if future_date_count > 0:
+        warnings.append(
+            f"{future_date_count:,} future-dated row(s) excluded from analysis."
+        )
+    if normalized_region_count > 0:
+        warnings.append(
+            f"{normalized_region_count:,} region name(s) normalized to title case (e.g. 'pune' → 'Pune')."
+        )
+    if normalized_cid_count > 0:
+        warnings.append(
+            f"{normalized_cid_count:,} customer ID(s) normalized (special chars removed, uppercased)."
+        )
+    return warnings
 
 
 def ingest_sales_dataframe(
@@ -296,12 +330,71 @@ def ingest_sales_dataframe(
 
         canonical_df = canonical_df.loc[~rejected_mask].copy()
         normalized = _canonical_to_warehouse(canonical_df)
-        pre_contract_rows = len(normalized)
-        contract_invalid_mask = (
-            (normalized["quantity"] <= 0)
-            | (normalized["price_per_unit"] < 0)
-            | (normalized["sales_amount"] <= 0)
+
+        # ── Quality counters (populated below) ───────────────────────────────
+        future_date_count = 0
+        normalized_region_count = 0
+        normalized_cid_count = 0
+
+        # ── ISSUE 8: exclude future-dated rows ────────────────────────────────
+        today = _date.today()
+        future_mask = normalized["date_key"].apply(
+            lambda d: (d > today) if (d is not None and not (isinstance(d, float) and d != d)) else False
         )
+        future_date_count = int(future_mask.sum())
+        if future_date_count > 0:
+            for row_index in normalized.index[future_mask].tolist():
+                record_rejection(
+                    row_index=row_index,
+                    stage="pre_contract",
+                    reason="future_date",
+                    message=f"Row date is beyond today ({today}) and was excluded from analysis.",
+                )
+            normalized = normalized.loc[~future_mask].copy()
+
+        # ── ISSUE 5 & 6: normalize region (title case) and customer IDs ───────
+        if not normalized.empty:
+            regions_before = normalized["region"].astype(str).str.strip()
+            normalized["region"] = regions_before.str.title()
+            normalized_region_count = int((normalized["region"] != regions_before).sum())
+
+            def _norm_cid(val: Any) -> Any:
+                if pd.isna(val) or str(val).strip() in ("", "nan", "None", "WALK_IN", "<NA>"):
+                    return val
+                cleaned = _re.sub(r"[^A-Z0-9]", "", str(val).upper())
+                return cleaned if cleaned else val
+
+            cids_before = normalized["customer"].copy()
+            normalized["customer"] = normalized["customer"].apply(_norm_cid)
+            normalized_cid_count = int(
+                (normalized["customer"].fillna("") != cids_before.fillna("")).sum()
+            )
+
+        # ── Quality snapshot BEFORE contract filter ───────────────────────────
+        # Capture return/zero counts from the full (pre-filter) normalized set.
+        if not normalized.empty:
+            _sa = pd.to_numeric(normalized["sales_amount"], errors="coerce").fillna(0.0)
+            return_count = int((_sa < 0).sum())
+            zero_day_count = int((_sa == 0).sum())
+            gross_revenue = float(_sa.clip(lower=0).sum())
+            total_returns_amount = float(_sa.clip(upper=0).abs().sum())
+            net_revenue = float(_sa.sum())
+            outlier_mean = float(_sa[_sa > 0].mean()) if (_sa > 0).any() else 0.0
+            outlier_std = float(_sa[_sa > 0].std()) if (_sa > 0).any() else 0.0
+            outlier_threshold = outlier_mean + 3 * outlier_std
+            outlier_count = int((_sa > outlier_threshold).sum()) if outlier_std > 0 else 0
+        else:
+            return_count = zero_day_count = outlier_count = 0
+            gross_revenue = total_returns_amount = net_revenue = 0.0
+
+        pre_contract_rows = len(normalized)
+
+        # ── ISSUE 1 & 2: contract filter — only truly invalid data blocked ─────
+        # Negative revenue = product returns (valid business).
+        # Zero revenue = zero-sales day (valid operational data).
+        # Zero/negative quantity = return/void rows (valid).
+        # Only negative price_per_unit is genuinely invalid.
+        contract_invalid_mask = normalized["price_per_unit"] < 0
         contract_invalid_rows = int(contract_invalid_mask.sum())
         if contract_invalid_rows > 0:
             tracking.add_issues(
@@ -311,8 +404,8 @@ def ingest_sales_dataframe(
                         issue_type="contract_filter",
                         severity="warning",
                         message=(
-                            f"Excluded {contract_invalid_rows} rows failing sales contract "
-                            "(quantity > 0, price_per_unit >= 0, sales_amount > 0)."
+                            f"Excluded {contract_invalid_rows} rows with negative unit price "
+                            "(price_per_unit < 0 is not a valid value)."
                         ),
                         affected_rows=contract_invalid_rows,
                     )
@@ -323,7 +416,7 @@ def ingest_sales_dataframe(
                     row_index=row_index,
                     stage="contract_filter",
                     reason="contract_filter",
-                    message="Row failed the required sales contract checks.",
+                    message="Row has a negative unit price, which is not a valid sale record.",
                 )
             normalized = normalized.loc[~contract_invalid_mask].copy()
 
@@ -340,6 +433,31 @@ def ingest_sales_dataframe(
                     )
                 ],
                 "sampled_rows": rejection_samples,
+            }
+            dq_warnings = _build_dq_warnings(
+                return_count=return_count,
+                zero_day_count=zero_day_count,
+                future_date_count=future_date_count,
+                normalized_region_count=normalized_region_count,
+                normalized_cid_count=normalized_cid_count,
+            )
+            data_quality = {
+                "total_rows": rows_received,
+                "valid_transactions": 0,
+                "return_transactions": return_count,
+                "gross_revenue": gross_revenue,
+                "total_returns": total_returns_amount,
+                "net_revenue": net_revenue,
+                "return_rate_pct": round(total_returns_amount / gross_revenue * 100, 2) if gross_revenue > 0 else 0.0,
+                "zero_sales_days": zero_day_count,
+                "future_date_rows": future_date_count,
+                "duplicate_rows_merged": 0,
+                "outlier_transactions": outlier_count,
+                "normalized_regions": normalized_region_count,
+                "normalized_customer_ids": normalized_cid_count,
+                "analysis_ready": False,
+                "blocking_errors": ["No valid rows remained after data quality processing."],
+                "warnings": dq_warnings,
             }
             tracking.finalize_run(
                 run,
@@ -373,6 +491,7 @@ def ingest_sales_dataframe(
                 "rows_skipped": len(df),
                 "rejection_summary": rejection_summary,
                 "feature_store_validation": validation,
+                "data_quality": data_quality,
                 "ingestion_run_id": run.id,
             }
 
@@ -633,6 +752,39 @@ def ingest_sales_dataframe(
             "sampled_rows": rejection_samples,
         }
 
+        dq_warnings = _build_dq_warnings(
+            return_count=return_count,
+            zero_day_count=zero_day_count,
+            future_date_count=future_date_count,
+            normalized_region_count=normalized_region_count,
+            normalized_cid_count=normalized_cid_count,
+        )
+        batch_dupes = len(raw_records) - len(deduped_map)
+        blocking_errors: list = []
+        if rows_modeled < 30:
+            blocking_errors.append(
+                f"Only {rows_modeled} valid rows were modeled. "
+                "At least 30 rows are recommended for meaningful analysis."
+            )
+        data_quality = {
+            "total_rows": rows_received,
+            "valid_transactions": rows_modeled,
+            "return_transactions": return_count,
+            "gross_revenue": round(gross_revenue, 2),
+            "total_returns": round(total_returns_amount, 2),
+            "net_revenue": round(net_revenue, 2),
+            "return_rate_pct": round(total_returns_amount / gross_revenue * 100, 2) if gross_revenue > 0 else 0.0,
+            "zero_sales_days": zero_day_count,
+            "future_date_rows": future_date_count,
+            "duplicate_rows_merged": batch_dupes,
+            "outlier_transactions": outlier_count,
+            "normalized_regions": normalized_region_count,
+            "normalized_customer_ids": normalized_cid_count,
+            "analysis_ready": rows_modeled >= 30,
+            "blocking_errors": blocking_errors,
+            "warnings": dq_warnings,
+        }
+
         if rejection_summary["categories"]:
             tracking.add_issues(
                 run,
@@ -689,6 +841,7 @@ def ingest_sales_dataframe(
             "rejection_summary": rejection_summary,
             "feature_store_validation": validation,
             "feature_store_source_type": build_result.source_type,
+            "data_quality": data_quality,
             "ingestion_run_id": run.id,
         }
     except Exception as exc:  # noqa: BLE001

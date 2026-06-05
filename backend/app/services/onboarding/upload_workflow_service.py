@@ -559,10 +559,11 @@ class UploadWorkflowService:
         filename: str,
         df: pd.DataFrame,
         file_diagnostics: Dict[str, Any],
-    ) -> None:
+    ) -> List[Dict[str, Any]]:
+        """Return warnings for ambiguous dates; never block the upload."""
         candidate_columns = self._date_candidate_columns(df)
         if not candidate_columns:
-            return
+            return []
 
         sampled_columns: List[Dict[str, Any]] = []
         for column in candidate_columns:
@@ -583,27 +584,24 @@ class UploadWorkflowService:
             )
 
         if not sampled_columns:
-            return
+            return []
 
-        self._raise_upload_error(
-            code="UPLOAD_DATE_FORMAT_AMBIGUOUS",
-            title="Uploaded dates use ambiguous month/day ordering",
-            message=(
-                "The file contains dates like 03/04/2026 that can mean different calendar days depending on locale, "
-                "so Resilytics blocked ingestion to avoid misleading analysis."
-            ),
-            diagnostics={
-                "file_diagnostics": {
-                    **(file_diagnostics or {}),
-                    "file_name": filename,
-                },
+        total_affected = sum(c["affected_rows"] for c in sampled_columns)
+        return [
+            {
+                "severity": "warning",
+                "issue_type": "date_format_ambiguous",
+                "field_name": sampled_columns[0]["field_name"] if len(sampled_columns) == 1 else None,
+                "affected_rows": total_affected,
+                "sample_rows": sampled_columns[0].get("sample_rows", []) if len(sampled_columns) == 1 else [],
+                "message": (
+                    f"{total_affected} date(s) use ambiguous MM/DD or DD/MM ordering "
+                    "(e.g. 03/04/2026). These rows were excluded from analysis. "
+                    "Use YYYY-MM-DD format for unambiguous dates."
+                ),
                 "date_diagnostics": sampled_columns,
-                "remediation_hints": [
-                    "Convert date fields to YYYY-MM-DD or YYYY-MM-DD HH:MM:SS before uploading again.",
-                    "If the source export uses locale-specific dates, re-export it with ISO 8601 formatting.",
-                ],
-            },
-        )
+            }
+        ]
 
     def _validate_date_plausibility(
         self,
@@ -611,10 +609,12 @@ class UploadWorkflowService:
         filename: str,
         df: pd.DataFrame,
         file_diagnostics: Dict[str, Any],
-    ) -> None:
+    ) -> List[Dict[str, Any]]:
+        """Return warnings for future-dated rows; never block the upload.
+        Future rows will be excluded by the ingestion pipeline automatically."""
         candidate_columns = self._date_candidate_columns(df)
         if not candidate_columns:
-            return
+            return []
 
         max_allowed_date = datetime.now(timezone.utc).date() + timedelta(days=self.max_future_data_days)
         sampled_columns: List[Dict[str, Any]] = []
@@ -644,28 +644,23 @@ class UploadWorkflowService:
             )
 
         if not sampled_columns:
-            return
+            return []
 
-        self._raise_upload_error(
-            code="UPLOAD_DATE_RANGE_IMPLAUSIBLE",
-            title="Uploaded dates look implausibly far in the future",
-            message=(
-                "The file contains sales dates beyond the allowed future window, so Resilytics blocked ingestion "
-                "to prevent invalid live-data decisions."
-            ),
-            diagnostics={
-                "file_diagnostics": {
-                    **(file_diagnostics or {}),
-                    "file_name": filename,
-                    "max_future_data_days": self.max_future_data_days,
-                },
+        total_affected = sum(c["affected_rows"] for c in sampled_columns)
+        return [
+            {
+                "severity": "warning",
+                "issue_type": "future_dates_excluded",
+                "field_name": sampled_columns[0]["field_name"] if len(sampled_columns) == 1 else None,
+                "affected_rows": total_affected,
+                "sample_rows": sampled_columns[0].get("sample_rows", []) if len(sampled_columns) == 1 else [],
+                "message": (
+                    f"{total_affected} future-dated row(s) detected and automatically excluded from analysis. "
+                    "Historical rows proceeded normally."
+                ),
                 "date_diagnostics": sampled_columns,
-                "remediation_hints": [
-                    "Check the source export for malformed years or timezone conversion errors.",
-                    "Correct the sampled future-dated rows before uploading again.",
-                ],
-            },
-        )
+            }
+        ]
 
     @staticmethod
     def _serialize(value: Any) -> Any:
@@ -847,12 +842,15 @@ class UploadWorkflowService:
             if negative_rows > 0:
                 diagnostics.append(
                     {
-                        "severity": "critical",
+                        "severity": "warning",
                         "issue_type": "negative_sales",
                         "field_name": str(column),
                         "affected_rows": negative_rows,
                         "sample_rows": self._sample_row_indices(negative_mask),
-                        "message": "Negative revenue values were found in the uploaded dataset.",
+                        "message": (
+                            f"{negative_rows} negative revenue value(s) detected — treated as product returns. "
+                            "Net revenue = gross revenue − returns."
+                        ),
                     }
                 )
 
@@ -925,8 +923,9 @@ class UploadWorkflowService:
         if not raw_bytes:
             raise ValueError("Uploaded file is empty.")
         df, detected_format, file_diagnostics = self.read_uploaded_dataframe(filename, raw_bytes)
-        self._validate_date_ambiguity(filename=filename, df=df, file_diagnostics=file_diagnostics)
-        self._validate_date_plausibility(filename=filename, df=df, file_diagnostics=file_diagnostics)
+        date_warnings: List[Dict[str, Any]] = []
+        date_warnings.extend(self._validate_date_ambiguity(filename=filename, df=df, file_diagnostics=file_diagnostics))
+        date_warnings.extend(self._validate_date_plausibility(filename=filename, df=df, file_diagnostics=file_diagnostics))
         if list(df.columns) and len(set(map(str, df.columns.tolist()))) != len(df.columns.tolist()):
             duplicate_columns = sorted(
                 {
@@ -970,13 +969,13 @@ class UploadWorkflowService:
             applied_mapping=preview.applied_mapping,
             semantic_guard=semantic_guard,
         )
+        # Append date warnings (no longer blocking — informational only).
+        diagnostics.extend(date_warnings)
 
         ready = (
             bool(preview.validation.get("is_valid"))
             and bool(semantic_guard.get("supported_for_decisioning"))
-            and not any(
-            item.get("severity") == "critical" for item in diagnostics
-            )
+            and not any(item.get("severity") == "critical" for item in diagnostics)
         )
         status = "ready" if ready else "needs_attention"
         if strict and not ready:
@@ -1065,8 +1064,10 @@ class UploadWorkflowService:
         active_version_before_upload = self.dataset_version_service.get_active_version(company_id=company_id)
         previous_profile = workspace_service._build_company_comparison_profile(company_id=company_id)  # noqa: SLF001
         df, detected_format, file_diagnostics = self.read_uploaded_dataframe(filename, raw_bytes)
-        self._validate_date_ambiguity(filename=filename, df=df, file_diagnostics=file_diagnostics)
-        self._validate_date_plausibility(filename=filename, df=df, file_diagnostics=file_diagnostics)
+        # Date issues are warnings, not blockers — future rows are filtered by the ingestion pipeline.
+        _date_warnings: List[Dict[str, Any]] = []
+        _date_warnings.extend(self._validate_date_ambiguity(filename=filename, df=df, file_diagnostics=file_diagnostics))
+        _date_warnings.extend(self._validate_date_plausibility(filename=filename, df=df, file_diagnostics=file_diagnostics))
         sample_rows = self._raw_preview_rows(df, limit=25)
         _detection, _merged_mapping, preview = self._resolve_ingestion_mapping(
             company_id=company_id,

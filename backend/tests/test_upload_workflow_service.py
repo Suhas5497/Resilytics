@@ -380,16 +380,17 @@ def test_upload_preview_rejects_implausible_future_dates(db_session, monkeypatch
         ]
     )
 
-    with pytest.raises(UploadWorkflowError) as exc_info:
-        UploadWorkflowService(db_session).preview_upload(
-            company_id=1,
-            filename="sales.csv",
-            raw_bytes=_csv_bytes(df),
-        )
-
-    detail = exc_info.value.to_detail()
-    assert detail["error_code"] == "UPLOAD_DATE_RANGE_IMPLAUSIBLE"
-    assert detail["date_diagnostics"][0]["field_name"] == "OrderDate"
+    # Future dates are now warnings (not blocking) — rows are excluded by the ingestion pipeline.
+    result = UploadWorkflowService(db_session).preview_upload(
+        company_id=1,
+        filename="sales.csv",
+        raw_bytes=_csv_bytes(df),
+    )
+    date_warnings = [
+        item for item in result.get("quality_issues", [])
+        if item.get("issue_type") == "future_dates_excluded"
+    ]
+    assert len(date_warnings) >= 1, "Future-date rows should appear as a warning, not a block"
 
 
 def test_upload_preview_rejects_ambiguous_date_formats(db_session):
@@ -406,17 +407,18 @@ def test_upload_preview_rejects_ambiguous_date_formats(db_session):
         ]
     )
 
-    with pytest.raises(UploadWorkflowError) as exc_info:
-        UploadWorkflowService(db_session).preview_upload(
-            company_id=1,
-            filename="sales.csv",
-            raw_bytes=_csv_bytes(df),
-        )
-
-    detail = exc_info.value.to_detail()
-    assert detail["error_code"] == "UPLOAD_DATE_FORMAT_AMBIGUOUS"
-    assert detail["date_diagnostics"][0]["field_name"] == "OrderDate"
-    assert detail["date_diagnostics"][0]["sample_values"] == ["03/04/2026 10:30:00"]
+    # Ambiguous dates are now warnings (not blocking) — ambiguous rows are excluded by pipeline.
+    result = UploadWorkflowService(db_session).preview_upload(
+        company_id=1,
+        filename="sales.csv",
+        raw_bytes=_csv_bytes(df),
+    )
+    date_warnings = [
+        item for item in result.get("quality_issues", [])
+        if item.get("issue_type") == "date_format_ambiguous"
+    ]
+    assert len(date_warnings) >= 1, "Ambiguous date rows should appear as a warning, not a block"
+    assert date_warnings[0]["affected_rows"] >= 1
 
 
 def test_upload_preview_uses_general_content_limit_when_upload_limit_missing(

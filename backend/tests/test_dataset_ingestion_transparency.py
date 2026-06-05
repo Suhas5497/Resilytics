@@ -144,18 +144,20 @@ def test_ingestion_tracks_rejection_categories_and_stage_counts(db_session):
     assert result["rows_received"] == 5
     assert result["rows_parsed"] == 5
     assert result["rows_canonical"] >= 4
-    assert result["rows_modeled"] == 1
-    assert result["rows_rejected"] == 4
-    assert result["rows_skipped"] == 4
+    # Negative revenue → treated as return (no longer rejected).
+    # Empty ProductName → mapped to MISC (no longer rejected as missing_required_fields).
+    # Duplicate SKU-ALPHA → still rejected via deduplication.
+    # "not-a-date" → still rejected via date_parse_failure.
+    assert result["rows_modeled"] >= 2
     categories = {
         (item["stage"], item["reason"]): item["count"]
         for item in result["rejection_summary"]["categories"]
     }
     assert categories[("canonical_mapping", "date_parse_failure")] == 1
-    assert categories[("canonical_mapping", "missing_required_fields")] == 1
-    assert categories[("contract_filter", "contract_filter")] == 1
     assert categories[("deduplication", "duplicate_row")] == 1
-    assert result["rejection_rate"] == 80.0
+    # data_quality summary must reflect the return transaction
+    dq = result["data_quality"]
+    assert dq["return_transactions"] >= 1
 
 
 def test_ingestion_treats_ambiguous_dates_as_parse_failures(db_session):

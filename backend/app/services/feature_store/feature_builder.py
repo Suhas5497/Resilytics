@@ -31,18 +31,53 @@ class CanonicalBuildResult:
 class ColumnMappingRegistry:
     DEFAULT_MAPPINGS: Dict[str, Dict[str, List[str]]] = {
         "csv": {
-            "timestamp": ["Order Date", "OrderDate", "date", "timestamp", "order_date"],
-            "sku_id": ["Product", "ProductName", "product", "sku", "sku_id", "item"],
-            "quantity": ["Quantity Ordered", "Units", "quantity", "qty"],
-            "price_per_unit": ["Price Each", "Price Eacch", "UnitPrice", "price_per_unit", "unit_price", "price"],
-            "revenue_amount": ["Sales", "Revenue_USD", "RevenueUSD", "sales_amount", "revenue", "amount"],
+            "timestamp": [
+                "Order Date", "OrderDate", "date", "timestamp", "order_date",
+                "transaction_date", "sale_date", "Invoice Date", "Date", "DATE",
+                "created_at", "invoice_date", "Transaction Date", "Sale Date",
+                "order date", "sale date", "Date of Sale",
+            ],
+            "sku_id": [
+                "Product", "ProductName", "product", "sku", "sku_id", "item",
+                "part_no", "Part Number", "part_number", "item_code", "product_id",
+                "Product ID", "SKU", "Item", "Item Name", "item_name", "PRODUCT",
+            ],
+            "quantity": [
+                "Quantity Ordered", "Units", "quantity", "qty", "Qty", "QTY",
+                "units", "Quantity", "QUANTITY", "qty_ordered", "unit_count",
+                "Qty Ordered",
+            ],
+            "price_per_unit": [
+                "Price Each", "Price Eacch", "UnitPrice", "price_per_unit",
+                "unit_price", "price", "Price", "PRICE", "unit price",
+                "Unit Price", "price each", "Price Per Unit",
+            ],
+            "revenue_amount": [
+                "Sales", "Revenue_USD", "RevenueUSD", "sales_amount", "revenue",
+                "amount", "Revenue", "Amount", "value", "Value", "net_amount",
+                "sale_amount", "Invoice Amount", "total_amount", "Total",
+                "total", "net_revenue", "Net Revenue", "gross_revenue",
+                "invoice_amount", "SALES", "REVENUE", "Sale Amount",
+                "Sales Amount", "Total Revenue",
+            ],
             "margin": ["Margin", "margin", "margin_amount"],
             "discount_rate": ["Discount Rate", "discount_rate", "discount"],
             "marketing_spend": ["Marketing Spend", "marketing_spend", "ad_spend"],
-            "region": ["City", "Market", "region", "location", "market"],
-            "channel": ["channel", "Channel", "source"],
-            "currency": ["currency", "Currency"],
-            "customer_id": ["customer_id", "Customer ID", "CustomerId", "CustomerID", "customer"],
+            "region": [
+                "City", "Market", "region", "location", "market", "city",
+                "territory", "Territory", "area", "Area", "Region", "REGION",
+                "Location", "zone", "Zone", "City/Market",
+            ],
+            "channel": [
+                "channel", "Channel", "source", "type", "Type", "mode", "Mode",
+                "sales_channel", "sales channel", "Sales Channel", "CHANNEL",
+            ],
+            "currency": ["currency", "Currency", "CURRENCY"],
+            "customer_id": [
+                "customer_id", "Customer ID", "CustomerId", "CustomerID", "customer",
+                "account_id", "buyer_id", "client", "client_id", "Customer",
+                "Buyer ID", "Account ID", "cust_id", "Account", "Client",
+            ],
         },
         "shopify": {
             "timestamp": ["Order Date", "created_at", "processed_at", "timestamp"],
@@ -348,17 +383,49 @@ class CanonicalFeatureBuilder:
         return mapping
 
     @staticmethod
+    def _clean_currency_string(series: pd.Series) -> pd.Series:
+        """Strip currency symbols, thousands separators, and expand Indian shorthand."""
+        s = series.astype("string").str.strip()
+        # Remove common currency symbols and trailing currency codes
+        s = s.str.replace(r"[₹$€£¥]", "", regex=True)
+        s = s.str.replace(r"\s*(INR|USD|EUR|GBP|JPY)\s*", "", regex=True)
+        s = s.str.replace(",", "", regex=False)
+        # Expand Indian shorthand: 1.5Cr → 15000000, 2L → 200000, 5K → 5000
+        def _expand_suffix(val: str) -> str:
+            try:
+                if pd.isna(val):
+                    return val
+            except (TypeError, ValueError):
+                pass
+            s_val = str(val).strip()
+            if s_val in ("", "<NA>", "nan", "None"):
+                return val
+            m = re.fullmatch(r"(-?\d+(?:\.\d+)?)\s*([KkLlCc][Rr]?)", s_val)
+            if not m:
+                return s_val
+            number, suffix = float(m.group(1)), m.group(2).upper()
+            if suffix == "K":
+                return str(number * 1_000)
+            if suffix == "L":
+                return str(number * 100_000)
+            if suffix in ("CR", "C"):
+                return str(number * 10_000_000)
+            return val
+        return s.apply(_expand_suffix)
+
+    @staticmethod
     def _coerce_types(df: pd.DataFrame) -> pd.DataFrame:
         out = df.copy()
 
         out["timestamp"] = CanonicalFeatureBuilder._coerce_timestamps(out["timestamp"])
 
         for col in NUMERIC_COLUMNS:
-            direct_numeric = pd.to_numeric(out[col], errors="coerce")
+            # Pre-clean currency symbols and Indian shorthand before numeric coercion.
+            cleaned = CanonicalFeatureBuilder._clean_currency_string(out[col])
+            direct_numeric = pd.to_numeric(cleaned, errors="coerce")
             if direct_numeric.isna().any():
                 extracted = (
-                    out[col]
-                    .astype("string")
+                    cleaned
                     .str.replace(",", "", regex=False)
                     .str.extract(r"(-?\d+(?:\.\d+)?)")[0]
                 )
@@ -411,7 +478,26 @@ class CanonicalFeatureBuilder:
 
         out["channel"] = out["channel"].fillna(str(source_type).lower())
         out["currency"] = out["currency"].fillna("USD")
+
+        # Normalize region names: strip whitespace, title-case, fill blanks with "Unknown".
+        out["region"] = (
+            out["region"]
+            .astype("string")
+            .str.strip()
+            .str.title()
+        )
+        out.loc[out["region"].isin(["", "Nan", "None", "<Na>", "<NA>"]), "region"] = pd.NA
         out["region"] = out["region"].fillna("Unknown")
+
+        # Missing SKU → group under MISC (walk-in/misc items).
+        out["sku_id"] = out["sku_id"].astype("string")
+        out.loc[out["sku_id"].isin(["", "nan", "None", "<NA>", "Nan"]), "sku_id"] = pd.NA
+        out["sku_id"] = out["sku_id"].fillna("MISC")
+
+        # Missing customer_id → group under WALK_IN (cash/anonymous sales).
+        out["customer_id"] = out["customer_id"].astype("string")
+        out.loc[out["customer_id"].isin(["", "nan", "None", "<NA>", "Nan"]), "customer_id"] = pd.NA
+        out["customer_id"] = out["customer_id"].fillna("WALK_IN")
 
         return out
 
