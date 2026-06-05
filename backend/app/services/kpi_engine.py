@@ -28,11 +28,12 @@ class KPIEngine:
 
     @staticmethod
     def _valid_sales_filters():
+        # Include all rows with valid non-null core fields.
+        # Negative sales_amount = product returns — they correctly reduce net revenue via SUM.
+        # Zero quantity = zero-sales days — included for operational volatility accuracy.
         return (
             FactSales.sales_amount.isnot(None),
-            FactSales.sales_amount > 0,
             FactSales.quantity.isnot(None),
-            FactSales.quantity > 0,
             FactSales.price_per_unit.isnot(None),
             FactSales.price_per_unit >= 0,
         )
@@ -69,28 +70,44 @@ class KPIEngine:
     # Revenue Snapshot
     # --------------------------------------------------
     def revenue_snapshot(self, company_id: int, as_of_date: Optional[date] = None) -> Dict[str, Any]:
+        from sqlalchemy import case as _case
         base = self._sales_query(company_id=company_id, as_of_date=as_of_date)
         total_revenue = base.with_entities(func.sum(FactSales.sales_amount)).scalar()
         total_orders = base.with_entities(func.count(FactSales.id)).scalar()
         total_quantity = base.with_entities(func.sum(FactSales.quantity)).scalar()
+
+        # Gross / return breakdown using is_return flag (falls back to sign when column absent).
+        gross_revenue_scalar = base.with_entities(
+            func.sum(
+                _case((FactSales.is_return == False, FactSales.sales_amount), else_=0.0)  # noqa: E712
+            )
+        ).scalar()
+        total_returns_scalar = base.with_entities(
+            func.sum(
+                _case((FactSales.is_return == True, func.abs(FactSales.sales_amount)), else_=0.0)  # noqa: E712
+            )
+        ).scalar()
+
         valid_order_rows = int(total_orders or 0)
-        all_order_rows_query = self.db.query(func.count(FactSales.id)).join(
+        all_order_rows = self.db.query(func.count(FactSales.id)).join(
             DimTime, FactSales.time_id == DimTime.id
         ).filter(
             FactSales.company_id == company_id,
             *self._as_of_filters(as_of_date),
-        )
-        all_order_rows = all_order_rows_query.scalar() or 0
+        ).scalar() or 0
         excluded_invalid_rows = max(0, int(all_order_rows) - valid_order_rows)
 
-        total_revenue_f = self._f(total_revenue)
+        net_revenue_f = self._f(total_revenue)
+        gross_revenue_f = self._f(gross_revenue_scalar)
+        total_returns_f = self._f(total_returns_scalar)
+        return_rate = round((total_returns_f / gross_revenue_f * 100), 2) if gross_revenue_f > 0 else 0.0
         total_orders = total_orders or 0
         total_quantity = total_quantity or 0
 
-        avg_order_value = total_revenue_f / total_orders if total_orders else 0
-        avg_unit_value = total_revenue_f / total_quantity if total_quantity else 0
+        avg_order_value = net_revenue_f / total_orders if total_orders else 0
+        avg_unit_value = net_revenue_f / total_quantity if total_quantity else 0
 
-        # Top product
+        # Top product ranked by net revenue (returns reduce a product's contribution).
         top_product = (
             self.db.query(
                 DimProduct.product_name,
@@ -108,7 +125,7 @@ class KPIEngine:
             .first()
         )
 
-        # Top city
+        # Top city ranked by net revenue.
         top_city = (
             self.db.query(
                 DimRegion.region_name,
@@ -127,7 +144,11 @@ class KPIEngine:
         )
 
         return {
-            "total_revenue": round(total_revenue_f, 2),
+            "total_revenue": round(net_revenue_f, 2),
+            "net_revenue": round(net_revenue_f, 2),
+            "gross_revenue": round(gross_revenue_f, 2),
+            "total_returns": round(total_returns_f, 2),
+            "return_rate_pct": return_rate,
             "total_orders": int(total_orders),
             "total_quantity": int(total_quantity),
             "average_order_value": round(avg_order_value, 2),

@@ -1794,6 +1794,109 @@ MIGRATIONS: Sequence[Migration] = [
             "ALTER TABLE IF EXISTS users ADD COLUMN IF NOT EXISTS full_name VARCHAR",
         ],
     ),
+    Migration(
+        version="20260605_024_fact_sales_returns_support",
+        description=(
+            "Support negative sales_amount (product returns) in fact_sales. "
+            "Drops the overly strict chk_fact_sales_positive_sales_amount and "
+            "chk_fact_sales_positive_quantity constraints, adds is_return and "
+            "gross_sales_amount columns, backfills existing rows, and replaces "
+            "the partial index so KPI queries include return transactions."
+        ),
+        statements=[
+            # 1. Drop the constraint that blocks negative sales amounts (returns).
+            """
+            DO $$
+            BEGIN
+                IF to_regclass('public.fact_sales') IS NOT NULL THEN
+                    ALTER TABLE fact_sales
+                    DROP CONSTRAINT IF EXISTS chk_fact_sales_positive_sales_amount;
+                END IF;
+            END $$;
+            """,
+            # 2. Drop the constraint that blocks zero/negative quantity (return items).
+            """
+            DO $$
+            BEGIN
+                IF to_regclass('public.fact_sales') IS NOT NULL THEN
+                    ALTER TABLE fact_sales
+                    DROP CONSTRAINT IF EXISTS chk_fact_sales_positive_quantity;
+                END IF;
+            END $$;
+            """,
+            # 3. Drop the partial index that filters sales_amount > 0 (now invalid
+            #    because returns have negative amounts and must be included in KPI sums).
+            """
+            DO $$
+            BEGIN
+                IF to_regclass('public.fact_sales') IS NOT NULL THEN
+                    DROP INDEX IF EXISTS ix_fact_sales_company_time_valid;
+                END IF;
+            END $$;
+            """,
+            # 4. Add is_return flag: TRUE for product returns (negative revenue rows).
+            "ALTER TABLE IF EXISTS fact_sales ADD COLUMN IF NOT EXISTS is_return BOOLEAN NOT NULL DEFAULT FALSE",
+            # 5. Add gross_sales_amount: ABS(sales_amount) for easy gross-vs-net queries.
+            "ALTER TABLE IF EXISTS fact_sales ADD COLUMN IF NOT EXISTS gross_sales_amount FLOAT",
+            # 6. Backfill: mark existing negative-revenue rows as returns and compute
+            #    gross_sales_amount for all rows that haven't been filled yet.
+            """
+            DO $$
+            BEGIN
+                IF to_regclass('public.fact_sales') IS NOT NULL THEN
+                    UPDATE fact_sales
+                    SET
+                        is_return = CASE WHEN sales_amount < 0 THEN TRUE ELSE FALSE END,
+                        gross_sales_amount = ABS(sales_amount)
+                    WHERE gross_sales_amount IS NULL;
+                END IF;
+            END $$;
+            """,
+            # 7. Softer constraint: allow any sales_amount as long as is_return matches sign.
+            #    NOT VALID — skips rescanning existing rows (backfill above handles correctness).
+            """
+            DO $$
+            BEGIN
+                IF to_regclass('public.fact_sales') IS NOT NULL
+                   AND NOT EXISTS (
+                       SELECT 1 FROM pg_constraint
+                       WHERE conname = 'chk_fact_sales_valid_amount'
+                         AND conrelid = 'public.fact_sales'::regclass
+                   )
+                THEN
+                    ALTER TABLE fact_sales
+                    ADD CONSTRAINT chk_fact_sales_valid_amount
+                    CHECK (
+                        (is_return = FALSE AND sales_amount >= 0)
+                        OR
+                        (is_return = TRUE  AND sales_amount <= 0)
+                    ) NOT VALID;
+                END IF;
+            END $$;
+            """,
+            # 8. Replace the dropped partial index with a full composite index so
+            #    KPI time-series queries (which now include returns) stay fast.
+            """
+            DO $$
+            BEGIN
+                IF to_regclass('public.fact_sales') IS NOT NULL THEN
+                    CREATE INDEX IF NOT EXISTS ix_fact_sales_company_time_all
+                    ON fact_sales (company_id, time_id);
+                END IF;
+            END $$;
+            """,
+            # 9. Index on is_return for quick gross/return split aggregations.
+            """
+            DO $$
+            BEGIN
+                IF to_regclass('public.fact_sales') IS NOT NULL THEN
+                    CREATE INDEX IF NOT EXISTS ix_fact_sales_company_is_return
+                    ON fact_sales (company_id, is_return);
+                END IF;
+            END $$;
+            """,
+        ],
+    ),
 ]
 
 MIGRATION_LOCK_KEY = 2026022201

@@ -658,6 +658,7 @@ def ingest_sales_dataframe(
         raw_records = []
         for row in normalized.itertuples():
             hour_of_day = int(row.hour_key) if pd.notna(row.hour_key) else None
+            sales_amt = float(row.sales_amount)
             raw_records.append(
                 {
                     "source_row_ref": _source_row_ref(row.Index) if hasattr(row, "Index") else None,
@@ -668,7 +669,9 @@ def ingest_sales_dataframe(
                     "time_id": int(row.time_id),
                     "quantity": float(row.quantity),
                     "price_per_unit": float(row.price_per_unit),
-                    "sales_amount": float(row.sales_amount),
+                    "sales_amount": sales_amt,
+                    "is_return": sales_amt < 0,
+                    "gross_sales_amount": abs(sales_amt),
                     "margin_amount": float(row.margin_amount) if pd.notna(row.margin_amount) else None,
                     "hour_of_day": hour_of_day,
                     "ingestion_run_id": int(run.id),
