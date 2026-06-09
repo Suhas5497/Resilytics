@@ -149,34 +149,14 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-cors_origins = [
-    origin.strip()
-    for origin in os.getenv(
-        "CORS_ALLOW_ORIGINS",
-        "http://localhost:3000,http://localhost:5173,http://localhost:5174,"
-        "http://127.0.0.1:3000,http://127.0.0.1:5173,http://127.0.0.1:5174,"
-        "https://resilytics.in,https://www.resilytics.in,https://resilytics.vercel.app,"
-        "https://resilytics-backend-production.up.railway.app",
-    ).split(",")
-    if origin.strip()
-]
-if not cors_origins:
-    cors_origins = ["http://localhost:3000", "http://localhost:5174"]
-    lifecycle_logger.warning("CORS_ALLOW_ORIGINS was empty; using localhost defaults.")
-
-# allow_origin_regex covers:
-#   - all Vercel preview deployments (*.vercel.app)
-#   - LAN / loopback addresses for local dev
-_CORS_ORIGIN_REGEX = os.getenv(
-    "CORS_ALLOW_ORIGIN_REGEX",
-    r"^https://[a-z0-9-]+\.vercel\.app$"
-    r"|^https?://(localhost|127\.0\.0\.1|192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3})(:\d+)?$",
-)
+allowed_origins = os.getenv(
+    "ALLOWED_ORIGINS",
+    "http://localhost:3000,http://localhost:5173,http://localhost:5174"
+).split(",")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=cors_origins,
-    allow_origin_regex=_CORS_ORIGIN_REGEX,
+    allow_origins=allowed_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
