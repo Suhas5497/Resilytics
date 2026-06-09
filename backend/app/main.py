@@ -155,7 +155,8 @@ cors_origins = [
         "CORS_ALLOW_ORIGINS",
         "http://localhost:3000,http://localhost:5173,http://localhost:5174,"
         "http://127.0.0.1:3000,http://127.0.0.1:5173,http://127.0.0.1:5174,"
-        "https://resilytics.in,https://www.resilytics.in,https://resilytics.vercel.app",
+        "https://resilytics.in,https://www.resilytics.in,https://resilytics.vercel.app,"
+        "https://resilytics-backend-production.up.railway.app",
     ).split(",")
     if origin.strip()
 ]

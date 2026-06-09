@@ -2,37 +2,10 @@ import axios, { type AxiosError, type AxiosRequestConfig } from 'axios';
 
 import type { ApiErrorPayload, AuthUser, LoginResponse, RegisterResponse } from '../types/models';
 
-const DEFAULT_API_PORT = '8001';
-
 function resolveApiBaseUrl(): string {
   const configured = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.trim();
-  if (configured) {
-    if (typeof window !== 'undefined' && window.location?.hostname) {
-      try {
-        const parsed = new URL(configured);
-        const configuredIsLoopback =
-          parsed.hostname === 'localhost' ||
-          parsed.hostname === '127.0.0.1' ||
-          parsed.hostname === '0.0.0.0';
-        const browserIsLoopback =
-          window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-
-        if (configuredIsLoopback && !browserIsLoopback) {
-          parsed.hostname = window.location.hostname;
-          return parsed.toString().replace(/\/$/, '');
-        }
-      } catch {
-        // Keep configured value as-is if parsing fails.
-      }
-    }
-    return configured;
-  }
-
-  if (typeof window !== 'undefined' && window.location?.hostname) {
-    return `${window.location.protocol}//${window.location.hostname}:${DEFAULT_API_PORT}`;
-  }
-
-  return `http://localhost:${DEFAULT_API_PORT}`;
+  if (configured) return configured;
+  return 'http://localhost:8001';
 }
 
 const API_BASE_URL = resolveApiBaseUrl();

@@ -10,6 +10,7 @@ Formula sources:
 """
 from __future__ import annotations
 
+import math
 import statistics
 from datetime import date
 from typing import Dict, List
@@ -49,6 +50,22 @@ def _var95_ratio(values: List[float]) -> float:
     std  = statistics.stdev(values)
     var  = mean - 1.645 * std
     return max(0.0, (mean - var) / mean * 100)
+
+
+def _normalize_volatility(daily_cv: float, var_ratio: float) -> float:
+    """
+    Sigmoid-based operational volatility score replacing the linear-clamp formula.
+    The linear formula (CV*0.6 + VaR*0.4) saturates at 100 for any daily CV > 79.5%,
+    which is common in B2B transaction data and masks genuine score differences.
+
+    Sigmoid mapping: score = 100 * (1 - e^(-raw / 150))
+    Calibration constant 150: raw_composite=150 → score≈63; at daily_cv=100%
+    raw_composite=125.8 → score≈56, landing in the expected B2B elevated range.
+    Hard cap at 95 preserves headroom for compound shock scenarios.
+    """
+    raw_composite = daily_cv * 0.6 + var_ratio * 0.4
+    score = 100.0 * (1.0 - math.exp(-raw_composite / 150.0))
+    return min(95.0, score)
 
 
 def _hhi_score(raw_hhi: float) -> float:
@@ -95,6 +112,19 @@ def risk_label(score: float) -> str:
     if score < 60:
         return "Elevated"
     return "High"
+
+
+def rdi_label(score: float) -> str:
+    """5-tier durability label for the RDI score (higher = more durable = better)."""
+    if score >= 75:
+        return "Strong"
+    if score >= 60:
+        return "Stable"
+    if score >= 45:
+        return "Guarded"
+    if score >= 30:
+        return "Fragile"
+    return "Critical"
 
 
 # ── Service ───────────────────────────────────────────────────────────────────
@@ -174,7 +204,7 @@ class HierarchicalRiskService:
         if len(daily_revenues) >= 2:
             daily_cv    = _cv(daily_revenues)
             var_ratio   = _var95_ratio(daily_revenues)
-            base_vol    = _clamp(daily_cv * 0.6 + var_ratio * 0.4)
+            base_vol    = _normalize_volatility(daily_cv, var_ratio)
         else:
             base_vol = 0.0
 
@@ -200,12 +230,17 @@ class HierarchicalRiskService:
         trend_slope = _linear_trend_slope(monthly_revenues)
         trend_score = _clamp(50 + trend_slope * 1000)
 
-        quality_score = (
+        raw_quality = (
             revenue_growth_score * 0.30
             + margin_stability   * 0.25
             + mom_consistency    * 0.25
             + trend_score        * 0.20
         )
+        # Floor at 25 so that structural_risk_index is capped at 75.
+        # Prevents extreme crash scenarios (all components at zero) from
+        # producing unrealistic 90+ scores — even the weakest business
+        # retains some non-zero structural quality.
+        quality_score = max(25.0, raw_quality)
         structural_risk_index = _clamp(100 - quality_score)
 
         # ══════════════════════════════════════════════════════════════════════
@@ -243,12 +278,18 @@ class HierarchicalRiskService:
             2,
         )
 
+        # RDI is a DURABILITY score: higher = more resilient = better.
+        # portfolio_risk_index is the inverse (higher = more risk), so we invert.
+        rdi_score = round(100.0 - portfolio_risk_index, 2)
+
         return {
             "structural_risk_index":    round(structural_risk_index, 2),
             "operational_risk_index":   round(operational_risk_index, 2),
             "concentration_risk_index": round(concentration_risk_index, 2),
             "growth_fragility_index":   round(growth_fragility_index, 2),
             "portfolio_risk_index":     portfolio_risk_index,
+            "rdi_score":                rdi_score,
+            "rdi_label":                rdi_label(rdi_score),
             "risk_labels": {
                 "structural":    risk_label(structural_risk_index),
                 "operational":   risk_label(operational_risk_index),

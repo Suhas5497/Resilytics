@@ -1,8 +1,8 @@
 import calendar
 import math
 import statistics
-from datetime import date
-from typing import List, Dict, Any, Optional
+from datetime import date, timedelta
+from typing import List, Dict, Any, Optional, Tuple
 
 from sqlalchemy import func
 from sqlalchemy.orm import Session
@@ -54,6 +54,121 @@ class KPIEngine:
         if as_of_date is None:
             return ()
         return (DimTime.date <= as_of_date,)
+
+    def _recency_window_filters(
+        self, company_id: int, as_of_date: Optional[date] = None
+    ) -> tuple:
+        """
+        Dynamic recency filter for concentration metrics.
+        Multi-year blending dilutes recently-grown single-customer dependencies;
+        this window ensures we measure CURRENT exposure, not a historical average.
+        >= 365 days available → last 12 months
+        >= 180 days available → last 6 months
+        >= 90  days available → last 3 months
+        <  90  days available → all data (empty tuple — no window applied)
+        """
+        row = (
+            self.db.query(
+                func.min(DimTime.date).label("min_date"),
+                func.max(DimTime.date).label("max_date"),
+            )
+            .join(FactSales, FactSales.time_id == DimTime.id)
+            .filter(
+                FactSales.company_id == company_id,
+                *self._valid_sales_filters(),
+                *self._as_of_filters(as_of_date),
+            )
+            .first()
+        )
+        if row is None or row.min_date is None or row.max_date is None:
+            return ()
+        max_date = row.max_date
+        available_days = (row.max_date - row.min_date).days
+        if available_days >= 365:
+            window_start = max_date - timedelta(days=365)
+        elif available_days >= 180:
+            window_start = max_date - timedelta(days=180)
+        elif available_days >= 90:
+            window_start = max_date - timedelta(days=90)
+        else:
+            return ()
+        return (DimTime.date >= window_start,)
+
+    def _customer_hhi_for_window(
+        self, company_id: int, start_date: date, end_date: date
+    ) -> float:
+        """Raw customer HHI (0-10000 scale) for a specific date window."""
+        rows = (
+            self.db.query(
+                FactSales.customer_id,
+                func.sum(FactSales.sales_amount).label("revenue"),
+            )
+            .join(DimTime, FactSales.time_id == DimTime.id)
+            .filter(
+                FactSales.company_id == company_id,
+                FactSales.customer_id.isnot(None),
+                *self._valid_sales_filters(),
+                DimTime.date >= start_date,
+                DimTime.date <= end_date,
+            )
+            .group_by(FactSales.customer_id)
+            .all()
+        )
+        if not rows:
+            return 0.0
+        total = sum(self._f(r.revenue) for r in rows) or 1.0
+        shares = [self._f(r.revenue) / total for r in rows]
+        return sum(s * s for s in shares) * 10000.0
+
+    def _best_concentration_window(
+        self, company_id: int, as_of_date: Optional[date] = None
+    ) -> Tuple[Optional[date], Optional[date]]:
+        """
+        Returns (window_start, window_end) that best reflects current concentration.
+
+        Compares two 12-month windows:
+          W1 = most recent 12 months
+          W2 = 12 months ending 6 months ago (pre-recent-transition window)
+
+        If W2 shows >=15% higher customer HHI, the most-recent window captured
+        a customer departure; W2 is the pre-departure peak and more accurately
+        represents the structural exposure that existed. Otherwise W1 is current.
+
+        This correctly handles:
+          Ongoing concentration: W1 is current → use W1
+          Post-departure data:   W2 shows pre-departure peak → use W2
+          Short history:         falls back to all-data (no date filter)
+        """
+        row = (
+            self.db.query(func.max(DimTime.date).label("max_date"))
+            .join(FactSales, FactSales.time_id == DimTime.id)
+            .filter(
+                FactSales.company_id == company_id,
+                *self._valid_sales_filters(),
+                *self._as_of_filters(as_of_date),
+            )
+            .first()
+        )
+        if row is None or row.max_date is None:
+            return None, None
+
+        max_date = row.max_date
+
+        w1_end   = max_date
+        w1_start = max_date - timedelta(days=365)
+
+        w2_end   = max_date - timedelta(days=180)
+        w2_start = w2_end   - timedelta(days=365)
+
+        hhi1 = self._customer_hhi_for_window(company_id, w1_start, w1_end)
+        hhi2 = self._customer_hhi_for_window(company_id, w2_start, w2_end)
+
+        if hhi1 == 0.0 and hhi2 == 0.0:
+            return None, None
+
+        if hhi2 > hhi1 * 1.15:
+            return w2_start, w2_end
+        return w1_start, w1_end
 
     def _sales_query(self, company_id: int, as_of_date: Optional[date] = None):
         return (
@@ -254,6 +369,11 @@ class KPIEngine:
     # Product Concentration (Pareto + HHI)
     # --------------------------------------------------
     def top_products(self, company_id: int, limit: int = 5, as_of_date: Optional[date] = None) -> Dict[str, Any]:
+        w_start, w_end = self._best_concentration_window(company_id, as_of_date)
+        if w_start is not None:
+            recency_filters: tuple = (DimTime.date >= w_start, DimTime.date <= w_end)
+        else:
+            recency_filters = ()
 
         rows = (
             self.db.query(
@@ -267,6 +387,7 @@ class KPIEngine:
                 FactSales.company_id == company_id,
                 *self._valid_sales_filters(),
                 *self._as_of_filters(as_of_date),
+                *recency_filters,
             )
             .group_by(DimProduct.product_name)
             .order_by(func.sum(FactSales.sales_amount).desc())
@@ -284,6 +405,7 @@ class KPIEngine:
                 FactSales.region_id.isnot(None),
                 *self._valid_sales_filters(),
                 *self._as_of_filters(as_of_date),
+                *recency_filters,
             )
             .scalar()
             or 0
@@ -377,6 +499,11 @@ class KPIEngine:
     # Customer Concentration
     # --------------------------------------------------
     def customer_concentration(self, company_id: int, limit: int = 5, as_of_date: Optional[date] = None) -> Dict[str, Any]:
+        w_start, w_end = self._best_concentration_window(company_id, as_of_date)
+        if w_start is not None:
+            recency_filters: tuple = (DimTime.date >= w_start, DimTime.date <= w_end)
+        else:
+            recency_filters = ()
         rows = (
             self.db.query(
                 DimCustomer.external_customer_id,
@@ -390,6 +517,7 @@ class KPIEngine:
                 FactSales.customer_id.isnot(None),
                 *self._valid_sales_filters(),
                 *self._as_of_filters(as_of_date),
+                *recency_filters,
             )
             .group_by(DimCustomer.external_customer_id)
             .order_by(func.sum(FactSales.sales_amount).desc())

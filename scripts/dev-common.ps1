@@ -115,9 +115,19 @@ function Assert-Command {
 }
 
 function Test-DockerDaemonAvailable {
+  # Run `docker version` in a background job so we can enforce a hard timeout.
+  # Without this, the call hangs indefinitely when Docker Desktop is starting up.
   try {
-    $null = & docker version --format '{{.Server.Version}}' 2>$null
-    return $LASTEXITCODE -eq 0
+    $job = Start-Job -ScriptBlock { docker version --format '{{.Server.Version}}' 2>$null }
+    $finished = Wait-Job -Job $job -Timeout 8
+    if (-not $finished) {
+      Stop-Job  -Job $job
+      Remove-Job -Job $job -Force
+      return $false
+    }
+    $output = Receive-Job -Job $job 2>$null
+    Remove-Job -Job $job -Force
+    return ($null -ne $output -and $output.ToString().Trim() -ne '')
   } catch {
     return $false
   }

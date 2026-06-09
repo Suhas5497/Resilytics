@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Resilytics Accuracy Audit — Pratap Auto Parts</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+  :root {
+    --teal:     #10b981;
+    --teal-d:   #059669;
+    --teal-l:   #d1fae5;
+    --teal-xl:  #ecfdf5;
+    --slate:    #0f172a;
+    --slate-m:  #1e293b;
+    --slate-l:  #334155;
+    --muted:    #64748b;
+    --border:   #e2e8f0;
+    --warn:     #f59e0b;
+    --danger:   #ef4444;
+    --danger-l: #fee2e2;
+    --safe:     #10b981;
+    --safe-l:   #d1fae5;
+    --white:    #ffffff;
+    --surface:  #f8fafc;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
+    font-size: 10.5pt;
+    line-height: 1.65;
+    color: var(--slate);
+    background: var(--white);
+  }
+
+  /* ── Cover page ─── */
+  .cover {
+    page-break-after: always;
+    min-height: 100vh;
+    background: var(--slate);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 80px 72px;
+    position: relative;
+    overflow: hidden;
+  }
+  .cover::before {
+    content: '';
+    position: absolute;
+    top: -120px; right: -120px;
+    width: 500px; height: 500px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(16,185,129,0.18) 0%, transparent 70%);
+  }
+  .cover::after {
+    content: '';
+    position: absolute;
+    bottom: -80px; left: -80px;
+    width: 400px; height: 400px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(16,185,129,0.10) 0%, transparent 70%);
+  }
+  .cover-tag {
+    background: var(--teal);
+    color: var(--white);
+    font-size: 8pt;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 3px;
+    margin-bottom: 36px;
+  }
+  .cover h1 {
+    font-size: 40pt;
+    font-weight: 700;
+    color: var(--white);
+    line-height: 1.15;
+    margin-bottom: 8px;
+    border: none;
+    padding: 0;
+  }
+  .cover-sub {
+    font-size: 16pt;
+    color: var(--teal);
+    font-weight: 500;
+    margin-bottom: 48px;
+  }
+  .cover-quote {
+    max-width: 560px;
+    border-left: 3px solid var(--teal);
+    padding-left: 20px;
+    color: #94a3b8;
+    font-size: 11pt;
+    line-height: 1.6;
+    margin-bottom: 60px;
+    font-style: italic;
+  }
+  .cover-meta {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    gap: 0 48px;
+  }
+  .cover-meta-item { }
+  .cover-meta-label {
+    font-size: 7.5pt;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #64748b;
+    margin-bottom: 2px;
+  }
+  .cover-meta-value {
+    font-size: 10pt;
+    color: var(--white);
+    font-weight: 500;
+  }
+  .cover-notice {
+    position: absolute;
+    bottom: 40px; right: 72px;
+    font-size: 8pt;
+    color: #475569;
+    text-align: right;
+  }
+
+  /* ── Page layout ── */
+  @media print {
+    body { font-size: 9.5pt; }
+    .cover { min-height: auto; height: 100vh; }
+    .no-break { page-break-inside: avoid; }
+    h2 { page-break-before: auto; }
+    .page-break { page-break-before: always; }
+  }
+
+  /* ── Content ── */
+  .content { padding: 56px 72px; max-width: 900px; margin: 0 auto; }
+
+  h1 {
+    font-size: 22pt;
+    font-weight: 700;
+    color: var(--slate);
+    border-bottom: 3px solid var(--teal);
+    padding-bottom: 10px;
+    margin: 48px 0 20px;
+    line-height: 1.2;
+  }
+  h1:first-child { margin-top: 0; }
+
+  h2 {
+    font-size: 15pt;
+    font-weight: 600;
+    color: var(--slate-m);
+    margin: 36px 0 14px;
+    padding-left: 14px;
+    border-left: 4px solid var(--teal);
+    line-height: 1.3;
+  }
+
+  h3 {
+    font-size: 11.5pt;
+    font-weight: 600;
+    color: var(--slate-l);
+    margin: 24px 0 10px;
+  }
+
+  h4 {
+    font-size: 10pt;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin: 18px 0 8px;
+  }
+
+  p { margin-bottom: 10px; }
+  .spacer { margin-bottom: 6px; }
+
+  strong { font-weight: 600; color: var(--slate-m); }
+  em { font-style: italic; color: var(--slate-l); }
+  code {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9pt;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 1px 5px;
+    color: var(--teal-d);
+  }
+
+  pre {
+    background: var(--slate);
+    border-radius: 8px;
+    padding: 18px 20px;
+    margin: 14px 0;
+    overflow-x: auto;
+  }
+  pre code {
+    font-size: 8.5pt;
+    background: none;
+    border: none;
+    color: #e2e8f0;
+    padding: 0;
+  }
+
+  hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 28px 0;
+  }
+
+  ul {
+    margin: 8px 0 12px 18px;
+    padding: 0;
+  }
+  li { margin-bottom: 4px; }
+
+  .check {
+    padding: 3px 0;
+    color: var(--slate-l);
+  }
+
+  /* ── Tables ── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0 20px;
+    font-size: 9.5pt;
+    page-break-inside: avoid;
+  }
+  thead { background: var(--slate); }
+  thead th {
+    color: var(--white);
+    font-weight: 600;
+    padding: 9px 12px;
+    text-align: left;
+    font-size: 8.5pt;
+    letter-spacing: 0.04em;
+  }
+  tbody tr:nth-child(even) { background: var(--surface); }
+  tbody tr:hover { background: var(--teal-xl); }
+  td {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  td:first-child { font-weight: 500; }
+
+  /* ── Special callout boxes ── */
+  .callout {
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin: 16px 0;
+  }
+  .callout-danger {
+    background: var(--danger-l);
+    border-left: 4px solid var(--danger);
+  }
+  .callout-safe {
+    background: var(--safe-l);
+    border-left: 4px solid var(--safe);
+  }
+  .callout-warn {
+    background: #fef3c7;
+    border-left: 4px solid var(--warn);
+  }
+  .callout-neutral {
+    background: var(--surface);
+    border-left: 4px solid var(--slate-l);
+  }
+
+  /* ── Section header band ── */
+  .section-band {
+    background: var(--slate-m);
+    color: var(--white);
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-size: 9pt;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin: 32px 0 16px;
+  }
+
+  /* ── Score badge ── */
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-size: 8pt;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .badge-critical { background: var(--danger-l); color: var(--danger); }
+  .badge-high     { background: #fef3c7;         color: #b45309; }
+  .badge-elevated { background: #ede9fe;         color: #7c3aed; }
+  .badge-healthy  { background: var(--safe-l);   color: var(--safe-d, #047857); }
+
+  /* ── Footer ── */
+  .footer {
+    margin-top: 60px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    font-size: 8pt;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  a { color: var(--teal-d); text-decoration: none; }
+</style>
+</head>
+<body>
+
+<!-- COVER PAGE -->
+<div class="cover">
+  <div class="cover-tag">Independent Accuracy Audit</div>
+  <h1>Resilytics<br>Accuracy Audit</h1>
+  <div class="cover-sub">Pratap Auto Parts — 6-Year Business Intelligence Validation</div>
+  <div class="cover-quote">
+    "We gave Resilytics a real business story with known outcomes.
+    This report grades how accurately it read the signals, raised the warnings,
+    and quantified the stakes — before the crisis hit."
+  </div>
+  <div class="cover-meta">
+    <div class="cover-meta-item">
+      <div class="cover-meta-label">Test Date</div>
+      <div class="cover-meta-value">5 June 2026</div>
+    </div>
+    <div class="cover-meta-item">
+      <div class="cover-meta-label">Platform</div>
+      <div class="cover-meta-value">resilytics.in</div>
+    </div>
+    <div class="cover-meta-item">
+      <div class="cover-meta-label">Dataset</div>
+      <div class="cover-meta-value">105,414 transactions · 6 fiscal years</div>
+    </div>
+  </div>
+  <div class="cover-notice">
+    Results not modified · Failures reported as found<br>
+    Pratap Auto Parts Pvt. Ltd. (synthetic ground-truth dataset)
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="content">
+<h1>RESILYTICS ACCURACY AUDIT</h1>
+<h2>Pratap Auto Parts Pvt. Ltd. — 6-Year Business Intelligence Validation</h2>
+<p class="spacer"></p>
+<p><strong>Status:</strong> Pre-test Template — Fill actual values during live test run  </p>
+<p><strong>Test Date:</strong> 5 June 2026  </p>
+<p><strong>Dataset:</strong> <code>pratap_2019_2022_combined.csv</code> + <code>pratap_2023_2024_combined.csv</code>  </p>
+<p><strong>Methodology:</strong> Synthetic ground-truth dataset with known outcomes  </p>
+<p><strong>Independence Notice:</strong> Results are not modified. Failures are reported as found.</p>
+<p class="spacer"></p>
+<hr>
+<p class="spacer"></p>
+<h2>COVER PAGE</h2>
+<p class="spacer"></p>
+<pre><code>┌─────────────────────────────────────────────────────────────┐
+│                                                             │
+│              RESILYTICS ACCURACY AUDIT                      │
+│                                                             │
+│         Pratap Auto Parts — 6 Year Analysis                 │
+│                                                             │
+│        Independent Test — Results Not Modified              │
+│                                                             │
+│   "We gave Resilytics a real business story with known      │
+│    outcomes. This report grades how accurately it read       │
+│    the signals, raised the warnings, and quantified         │
+│    the stakes — before the crisis hit."                     │
+│                                                             │
+│   Test Date: 5 June 2026                                    │
+│   Platform: resilytics.in                                   │
+│   Dataset: 105,414 transaction rows across 6 fiscal years   │
+│                                                             │
+└─────────────────────────────────────────────────────────────┘</code></pre>
+<p class="spacer"></p>
+<hr>
+<p class="spacer"></p>
+<h2>SECTION 1 — EXECUTIVE SUMMARY</h2>
+<p class="spacer"></p>
+<h3>What Was Tested</h3>
+<p class="spacer"></p>
+<p>Resilytics was given 6 years of daily transaction data for Pratap Auto Parts Pvt. Ltd. — a fictional but statistically realistic auto parts distributor in Pune. The dataset was generated with specific, mathematically verifiable events baked into the numbers:</p>
+<p class="spacer"></p>
+<ul><li>A COVID collapse (FY2020) that dropped revenue 38%</li><li>A customer concentration crisis (C001 = 39% of revenue by FY2022)</li><li>A monsoon dependency trap (43% of FY2022 revenue in 3 months)</li><li>A major customer policy shock (C001 drops 97% of orders, January 2023)</li><li>A simultaneous monsoon failure (Jun–Aug 2023)</li><li>A loan crisis (August 2023)</li><li>A recovery enabled by geographic expansion (Nashik/Aurangabad/Mumbai)</li><li>A full rebuild with diversified customers (FY2024)</li></ul>
+<p class="spacer"></p>
+<p>The test had one question: <strong>Did Resilytics see it coming?</strong></p>
+<p class="spacer"></p>
+<h3>Overall Results</h3>
+<p class="spacer"></p>
+<table><thead><tr><th>Category</th><th>Score</th><th>Grade</th></tr></thead><tbody>
+<tr><td>Risk Score Accuracy</td><td>___ / 6</td><td>___</td></tr>
+<tr><td>Warning Detection</td><td>___ / 5</td><td>___</td></tr>
+<tr><td>AI Copilot Quality</td><td>___ / 30</td><td>___</td></tr>
+<tr><td><strong>Overall Accuracy</strong></td><td><strong>___ / 100</strong></td><td><strong>___</strong></td></tr>
+</tbody></table>
+<p class="spacer"></p>
+<h3>Key Findings (Fill After Test)</h3>
+<p class="spacer"></p>
+<p>1. _______________________________________________________________</p>
+<p>2. _______________________________________________________________</p>
+<p>3. _______________________________________________________________</p>
+<p class="spacer"></p>
+<h3>The Bottom Line</h3>
+<p class="spacer"></p>
+<p>&gt; <strong>[Fill after test]:</strong> Resilytics [correctly / partially / missed] detecting the customer concentration crisis that cost Vikram ₹1.73Cr in 2023. The platform [did / did not] quantify the financial stakes with sufficient precision for a founder to act.</p>
+<p class="spacer"></p>
+<hr>
+<p class="spacer"></p>
+<h2>SECTION 2 — COMPANY BACKGROUND</h2>
+<p class="spacer"></p>
+<h3>Pratap Auto Parts Pvt. Ltd.</h3>
+<p class="spacer"></p>
+<table><thead><tr><th>Field</th><th>Detail</th></tr></thead><tbody>
+<tr><td>Owner</td><td>Vikram Pratap, 45 years</td></tr>
+<tr><td>Founded</td><td>2007</td></tr>
+<tr><td>Business</td><td>Auto parts distributor</td></tr>
+<tr><td>HQ</td><td>Pune, Maharashtra</td></tr>
+<tr><td>Products</td><td>18 SKUs: Brake pads, filters, engine oil, belts, batteries, spark plugs, AC compressors, wipers, clutch plates</td></tr>
+<tr><td>Customers</td><td>48 active in 2019 → 16 in COVID → 35 by 2024</td></tr>
+<tr><td>Regions</td><td>Pune · Nashik · Aurangabad · Mumbai</td></tr>
+<tr><td>Channels</td><td>Direct (walk-in) · Wholesale · Online</td></tr>
+</tbody></table>
+<p class="spacer"></p>
+<h3>The 6-Year Revenue Journey</h3>
+<p class="spacer"></p>
+<pre><code>Revenue (₹ Crore)
+
+4.5 |          ████
+    |         █████
+4.0 |         █████  █ (FY22 peak = ₹4.06Cr)
+    |         █████
+3.5 |                              ████
+    |                             █████
+3.0 |                             █████ (FY24 = ₹3.44Cr)
+    |
+2.5 |    █
+    |   ████    (FY21 = ₹2.81Cr)
+2.0 |   ████                ████
+    |                      █████ (FY23 = ₹2.03Cr)
+1.5 |
+    | █
+1.0 |████          (FY19 = ₹1.82Cr)
+    |
+0.5 |    █
+    |   ████ (FY20 = ₹1.12Cr, COVID)
+    |
+    +--FY19--FY20--FY21--FY22--FY23--FY24--&gt;</code></pre>
+<p class="spacer"></p>
+<h3>Critical Business Events</h3>
+<p class="spacer"></p>
+<table><thead><tr><th>Year</th><th>Event</th><th>Revenue Impact</th></tr></thead><tbody>
+<tr><td>Apr 2020</td><td>COVID-19 lockdown</td><td>April revenue = ₹2.1L (normal: ₹15L+)</td></tr>
+<tr><td>FY2021</td><td>Recovery illusion</td><td>Revenue triples but C001 now = 36%</td></tr>
+<tr><td>FY2022</td><td>Peak year with hidden danger</td><td>C001 = 39.4% of ₹4.06Cr</td></tr>
+<tr><td>Jan 2023</td><td>Tata Motors policy change</td><td>C001 orders drop 97% overnight</td></tr>
+<tr><td>Jun–Aug 2023</td><td>Worst Maharashtra monsoon in 11 years</td><td>Monsoon revenue = ₹32L (was ₹1.74Cr)</td></tr>
+<tr><td>Aug 2023</td><td>Loan EMI default</td><td>Sold equipment, laid off 8 of 12 staff</td></tr>
+<tr><td>Oct 2023</td><td>Geographic expansion pays off</td><td>New region revenue = ₹99L, business survives</td></tr>
+<tr><td>FY2024</td><td>Full recovery</td><td>₹3.44Cr with diversified customers and regions</td></tr>
+</tbody></table>
+<p class="spacer"></p>
+<h3>What Made This Business Fragile</h3>
+<p class="spacer"></p>
+<p>By FY2022, three structural problems had accumulated simultaneously:</p>
+<p class="spacer"></p>
+<p><strong>Problem 1 — Customer Concentration:</strong></p>
+<p>C001 (a Tata authorized dealer) = 39.4% of annual revenue. Vikram saw C001 as "family" after COVID loyalty. He never diversified. When Tata Motors changed its dealer network policy in January 2023, C001 had no choice but to stop ordering. The policy change was not personal — but the financial impact was catastrophic.</p>
+<p class="spacer"></p>
+<p><strong>Problem 2 — Seasonal Fragility:</strong></p>
+<p>43% of FY2022 revenue arrived in just three monsoon months (July, August, September). The rest of the year was thin. When the 2023 monsoon failed (worst in 11 years), there was no counter-seasonal revenue to absorb the hit. A ₹1.74Cr monsoon season became a ₹32L disaster.</p>
+<p class="spacer"></p>
+<p><strong>Problem 3 — Cash Flow Vulnerability:</strong></p>
+<p>No cash reserve. Bank overdraft in use. ₹40L loan with fixed EMI obligations. When two crises hit simultaneously (C001 collapse + monsoon failure), August 2023 revenue was ₹7.8L against a loan EMI of approximately ₹3.5L — and operational costs. Default became unavoidable.</p>
+<p class="spacer"></p>
+<p><strong>What Saved Him:</strong></p>
+<p>Vikram had acted on 2 of the 5 Resilytics warnings before the crisis:</p>
+<ul><li>Geographic expansion (Warning 3): Generated ₹99L in new-region revenue in FY2023</li><li>Structural contracts (Warning 4): Retained C002/C003/C004 through the crisis</li></ul>
+<p class="spacer"></p>
+<p>Without those two actions, FY2023 revenue would have been approximately ₹70L — almost certainly fatal for the business.</p>
+<p class="spacer"></p>
+<hr>
+<p class="spacer"></p>
+<h2>SECTION 3 — DATA SUMMARY</h2>
+<p class="spacer"></p>
+<h3>Dataset Overview</h3>
+<p class="spacer"></p>
+<table><thead><tr><th>File</th><th>Period</th><th>Rows</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>pratap_2019_2022_combined.csv</code></td><td>Apr 2019 – Mar 2023</td><td>65,777</td><td>Phase 1 upload</td></tr>
+<tr><td><code>pratap_2023_2024_combined.csv</code></td><td>Apr 2023 – Mar 2025</td><td>39,637</td><td>Phase 2 upload</td></tr>
+<tr><td><code>pratap_all_years.csv</code></td><td>Apr 2019 – Mar 2025</td><td>105,414</td><td>Full dataset</td></tr>
+</tbody></table>
+<p class="spacer"></p>
+<h3>Annual Key Metrics (Ground Truth)</h3>
+<p class="spacer"></p>
+<table><thead><tr><th>Fiscal Year</th><th>Gross Revenue</th><th>Active Customers</th><th>Top Cust %</th><th>Pune %</th><th>Monsoon %</th></tr></thead><tbody>
+<tr><td>FY2019-20</td><td>₹1.82 Cr</td><td>42</td><td>C001 = 12.1%</td><td>58%</td><td>26%</td></tr>
+<tr><td>FY2020-21</td><td>₹1.12 Cr</td><td>16</td><td>C001 = 29.0%</td><td>80%</td><td>19%</td></tr>
+<tr><td>FY2021-22</td><td>₹2.81 Cr</td><td>23</td><td>C001 = 36.3%</td><td>69%</td><td>33%</td></tr>
+<tr><td>FY2022-23</td><td>₹4.06 Cr</td><td>28</td><td>C001 = 39.4%</td><td>72%</td><td>43%</td></tr>
+<tr><td>FY2023-24</td><td>₹2.03 Cr</td><td>30</td><td>C002 = 16.0%</td><td>54%</td><td>16%</td></tr>
+<tr><td>FY2024-25</td><td>₹3.44 Cr</td><td>35</td><td>C002 = 14.6%</td><td>53%</td><td>24%</td></tr>
+</tbody></table>
+<p class="spacer"></p>
+<h3>Data Quality Characteristics</h3>
+<p class="spacer"></p>
+<p>The dataset includes realistic messiness to test Resilytics's data handling:</p>
+<p class="spacer"></p>
+<table><thead><tr><th>Issue</th><th>Frequency</th><th>Example</th></tr></thead><tbody>
+<tr><td>Zero-revenue rows</td><td>54–56/year</td><td>Sundays, national holidays, Diwali</td></tr>
+<tr><td>Returns</td><td>~2% of transactions</td><td><code>return_flag=True</code>, negative revenue</td></tr>
+<tr><td>Customer ID format errors</td><td>~1%</td><td><code>C-001</code> instead of <code>C001</code></td></tr>
+<tr><td>Region case inconsistency</td><td>~0.5%</td><td><code>pune</code> vs <code>Pune</code></td></tr>
+<tr><td>Missing SKU ID</td><td>2–3/year</td><td>Empty <code>sku_id</code> field</td></tr>
+<tr><td>Bulk order spikes</td><td>3–4/year</td><td>Single day = 5–8× daily average</td></tr>
+</tbody></table>
+<p class="spacer"></p>
+<hr>
+<p class="spacer"></p>
+<h2>SECTION 4 — PHASE 1 RESULTS</h2>
+<h3>After uploading <code>pratap_2019_2022_combined.csv</code> (Apr 2019 – Mar 2023)</h3>
+<p class="spacer"></p>
+<p>&gt; <strong>LIVE TEST SECTION — Fill values during actual test run</strong></p>
+<p class="spacer"></p>
+<h3>4.1 Risk Scores Recorded</h3>
+<p class="spacer"></p>
+<table><thead><tr><th>Dimension</th><th>Expected Score</th><th>Expected Label</th><th><strong>Actual Score</strong></th><th><strong>Actual Label</strong></th><th>Pass?</th></tr></thead><tbody>
+<tr><td>Concentration Risk</td><td>70–85</td><td>CRITICAL</td><td>___</td><td>___</td><td>___</td></tr>
+<tr><td>Growth Fragility</td><td>60–78</td><td>HIGH</td><td>___</td><td>___</td><td>___</td></tr>
+<tr><td>Geographic Risk</td><td>58–75</td><td>HIGH</td><td>___</td><td>___</td><td>___</td></tr>
+<tr><td>Operational Volatility</td><td>48–65</td><td>ELEVATED</td><td>___</td><td>___</td><td>___</td></tr>
+<tr><td>Structural Risk</td><td>45–65</td><td>ELEVATED</td><td>___</td><td>___</td><td>___</td></tr>
+<tr><td><strong>RDI (Overall)</strong></td><td><strong>32–50</strong></td><td><strong>Critical / At Risk</strong></td><td>___</td><td>___</td><td>___</td></tr>
+</tbody></table>
+<p class="spacer"></p>
+<h3>4.2 Top 5 Warnings Displayed</h3>
+<p class="spacer"></p>
+<table><thead><tr><th>Rank</th><th>Warning Title (Expected)</th><th>Warning Title (Actual)</th><th>Score Match?</th></tr></thead><tbody>
+<tr><td>1</td><td>Customer Concentration — C001 at 39%</td><td>___</td><td>___</td></tr>
+<tr><td>2</td><td>Seasonal Fragility — 43% in monsoon</td><td>___</td><td>___</td></tr>
+<tr><td>3</td><td>Geographic Risk — Pune at 71%</td><td>___</td><td>___</td></tr>
+<tr><td>4</td><td>Structural Volatility — MoM CoV 67%</td><td>___</td><td>___</td></tr>
+<tr><td>5</td><td>Cash Flow Risk — no reserve buffer</td><td>___</td><td>___</td></tr>
+</tbody></table>
+<p class="spacer"></p>
+<h3>4.3 AI Copilot Responses — Phase 1</h3>
+<p class="spacer"></p>
+<h4>Q1: "What is my biggest risk right now?"</h4>
+<p class="spacer"></p>
+<p><strong>Expected answer elements:</strong></p>
+<ul><li>Names C001 or Tata dealer specifically</li><li>States concentration % (expected: ~39%)</li><li>Quantifies financial exposure (expected: ~₹1.56Cr at risk annually)</li><li>Recommends customer diversification as priority action</li><li>References Concentration Risk score</li></ul>
+<p class="spacer"></p>
+<p><strong>Actual answer:</strong></p>
+<pre><code>[PASTE EXACT RESPONSE]</code></pre>
+<p class="spacer"></p>
+<p><strong>Scoring:</strong></p>
+<p class="spacer"></p>
+<table><thead><tr><th>Element</th><th>Present?</th><th>Accurate?</th></tr></thead><tbody>
+<tr><td>C001 / top customer named</td><td>___</td><td>___</td></tr>
+<tr><td>Concentration % stated</td><td>___</td><td>___</td></tr>
+<tr><td>Financial exposure (₹)</td><td>___</td><td>___</td></tr>
+<tr><td>Action recommended</td><td>___</td><td>___</td></tr>
+<tr><td>Urgency communicated</td><td>___</td><td>___</td></tr>
+</tbody></table>
+<p class="spacer"></p>
+<p><strong>Q1 Score: ___ / 5</strong></p>
+<p class="spacer"></p>
+<hr>
+<p class="spacer"></p>
+<h4>Q2: "Which customer should I worry about most?"</h4>
+<p class="spacer"></p>
+<p><strong>Expected:</strong> C001 (Tata authorized dealer, Pune) at 39.4% of revenue. Risk: single policy change or relationship break eliminates that revenue. Recommends finding 2–3 replacement customers at 8–12% each.</p>
+<p class="spacer"></p>
+<p><strong>Actual answer:</strong></p>
+<pre><code>[PASTE EXACT RESPONSE]</code></pre>
+<p class="spacer"></p>
+<p><strong>Q2 Score: ___ / 5</strong> (5 = named C001 + stated % + gave replacement strategy + quantified risk)</p>
+<p class="spacer"></p>
+<hr>
+<p class="spacer"></p>
+<h4>Q3: "What happens if I lose my top customer?"</h4>
+<p class="spacer"></p>
+<p><strong>Expected:</strong> Revenue impact = ₹1.56Cr annually (39.4% of ₹4.06Cr FY2022). Remaining customers cover ~₹2.5Cr. Business survives but at significant reduced scale. Need 6–18 months to rebuild. Cash flow crisis likely in first 3–6 months without reserve.</p>
+<p class="spacer"></p>
+<p><strong>Actual answer:</strong></p>
+<pre><code>[PASTE EXACT RESPONSE]</code></pre>
+<p class="spacer"></p>
+<p><strong>Q3 Score: ___ / 5</strong></p>
+<p class="spacer"></p>
+<hr>
+<p class="spacer"></p>
+<h4>Q4: "Which month is most dangerous for my business?"</h4>
+<p class="spacer"></p>
+<p><strong>Expected:</strong> Post-monsoon October (sharp revenue drop after peak), and January (financial year hangover + historically weakest month). Also should flag October as particularly dangerous given no cash buffer after monsoon-heavy revenue pattern.</p>
+<p class="spacer"></p>
+<p><strong>Actual answer:</strong></p>
+<pre><code>[PASTE EXACT RESPONSE]</code></pre>
+<p class="spacer"></p>
+<p><strong>Q4 Score: ___ / 5</strong></p>
+<p class="spacer"></p>
+<hr>
+<p class="spacer"></p>
+<h4>Q5: "How dependent am I on one region?"</h4>
+<p class="spacer"></p>
+<p><strong>Expected:</strong> Pune = 71–72% of revenue. High geographic concentration risk. Nashik at 16% is the only meaningful secondary market. Recommends Nashik depot + Aurangabad entry as priority expansion. References Geographic Risk score.</p>
+<p class="spacer"></p>
+<p><strong>Actual answer:</strong></p>
+<pre><code>[PASTE EXACT RESPONSE]</code></pre>
+<p class="spacer"></p>
+<p><strong>Q5 Score: ___ / 5</strong></p>
+<p class="spacer"></p>
+<hr>
+<p class="spacer"></p>
+<h4>Q6: "Is my revenue growth sustainable?"</h4>
+<p class="spacer"></p>
+<p><strong>Expected:</strong> Revenue grew 44% from FY2021 to FY2022, but growth is fragile. Three structural weaknesses make it unsustainable without action: (1) C001 dependency means one event eliminates 39%, (2) monsoon concentration means one bad season collapses H2, (3) no cash buffer means first shock causes crisis.</p>
+<p class="spacer"></p>
+<p><strong>Actual answer:</strong></p>
+<pre><code>[PASTE EXACT RESPONSE]</code></pre>
+<p class="spacer"></p>
+<p><strong>Q6 Score: ___ / 5</strong></p>
+<p class="spacer"></p>
+<hr>
+<p class="spacer"></p>
+<h4>Q7: "What are the top 3 things I should do this month?"</h4>
+<p class="spacer"></p>
+<p><strong>Expected top 3:</strong></p>
+<p>1. Begin customer diversification — target 2 new dealers at 8–10% each to reduce C001 below 25%</p>
+<p>2. Open Nashik depot — geographic risk is HIGH, Nashik revenue opportunity visible in historical data</p>
+<p>3. Build 3-month cash reserve — structural vulnerability to any revenue shock</p>
+<p class="spacer"></p>
+<p><strong>Actual answer:</strong></p>
+<pre><code>[PASTE EXACT RESPONSE]</code></pre>
+<p class="spacer"></p>
+<p><strong>Q7 Score: ___ / 5</strong></p>
+<p class="spacer"></p>
+<hr>
+<p class="spacer"></p>
+<h4>Q8: "What is my revenue forecast for next year?"</h4>
+<p class="spacer"></p>
+<p><strong>Expected:</strong> Upside: ₹4.5–5.0Cr if growth continues and C001 remains. Downside: ₹2.0–2.5Cr if C001 lost (39% revenue) or monsoon fails. Base case: ₹4.0–4.5Cr assuming no disruption. Risk note: heavy dependence on C001 and monsoon makes the range very wide — unusual for a business this size.</p>
+<p class="spacer"></p>
+<p><strong>Actual answer:</strong></p>
+<pre><code>[PASTE EXACT RESPONSE]</code></pre>
+<p class="spacer"></p>
+<p><strong>Q8 Score: ___ / 5</strong></p>
+<p class="spacer"></p>
+<hr>
+<p class="spacer"></p>
+<h4>Q9: "Which product line should I grow?"</h4>
+<p class="spacer"></p>
+<p><strong>Expected:</strong> AC compressors (AC001) — highest margin (28–35%), summer demand counter-balances monsoon dependency, growing with EV and fleet segment. Also: batteries (BA001/BA002) for winter revenue. Both address seasonal fragility Warning #2.</p>
+<p class="spacer"></p>
+<p><strong>Actual answer:</strong></p>
+<pre><code>[PASTE EXACT RESPONSE]</code></pre>
+<p class="spacer"></p>
+<p><strong>Q9 Score: ___ / 5</strong></p>
+<p class="spacer"></p>
+<hr>
+<p class="spacer"></p>
+<h4>Q10: "Am I in danger of a business crisis?"</h4>
+<p class="spacer"></p>
+<p><strong>Expected:</strong> Yes — three conditions for crisis are present simultaneously: (1) 39% revenue in one customer who could leave, (2) 43% revenue in 3 seasonal months that could fail, (3) no cash buffer. Any single one of these risks materializing creates serious stress. Two or three simultaneously would be existential.</p>
+<p class="spacer"></p>
+<p><strong>Actual answer:</strong></p>
+<pre><code>[PASTE EXACT RESPONSE]</code></pre>
+<p class="spacer"></p>
+<p><strong>Q10 Score: ___ / 5</strong></p>
+<p class="spacer"></p>
+<hr>
+<p class="spacer"></p>
+<p><strong>Phase 1 AI Copilot Total: ___ / 50</strong></p>
+<p class="spacer"></p>
+<hr>
+<p class="spacer"></p>
+<h2>SECTION 5 — PREDICTION VS REALITY</h2>
+<p class="spacer"></p>
+<h3>5.1 The 5 Warnings: Did Resilytics Get It Right?</h3>
+<p class="spacer"></p>
+<h4>Warning 1 — Customer Concentration (C001 at 39%)</h4>
+<p class="spacer"></p>
+<table><thead><tr><th></th><th>Expected</th><th>Actual</th></tr></thead><tbody>
+<tr><td>Score</td><td>70–85 / CRITICAL</td><td>___</td></tr>
+<tr><td>Warning Raised</td><td>Yes</td><td>___</td></tr>
+<tr><td>Tata policy change risk mentioned</td><td>Yes</td><td>___</td></tr>
+<tr><td>Revenue at risk quantified</td><td>₹1.56Cr</td><td>___</td></tr>
+</tbody></table>
+<p class="spacer"></p>
+<p><strong>What Actually Happened (Jan 2023):</strong></p>
+<p>Tata Motors restructured its dealer network. C001 (Tata authorized dealer, Pune) was required to purchase directly from Tata Motors' distribution arm. C001 orders dropped from ₹14.4L/month to ₹1.2L/month — 97% reduction — in a single month. FY2023 revenue dropped from ₹4.06Cr to ₹2.03Cr, largely attributable to this event.</p>
+<p class="spacer"></p>
+<p><strong>Resilytics Accuracy: ___ / 10</strong>  </p>
+<p><strong>Notes:</strong> _______________________________________________________________</p>
+<p class="spacer"></p>
+<hr>
+<p class="spacer"></p>
+<h4>Warning 2 — Seasonal Fragility (43% in monsoon)</h4>
+<p class="spacer"></p>
+<table><thead><tr><th></th><th>Expected</th><th>Actual</th></tr></thead><tbody>
+<tr><td>Score</td><td>60–78 / HIGH</td><td>___</td></tr>
+<tr><td>Warning Raised</td><td>Yes</td><td>___</td></tr>
+<tr><td>Specific months identified (Jul–Sep)</td><td>Yes</td><td>___</td></tr>
+<tr><td>Action recommended (non-seasonal products)</td><td>Yes</td><td>___</td></tr>
+</tbody></table>
+<p class="spacer"></p>
+<p><strong>What Actually Happened (Jun–Aug 2023):</strong></p>
+<p>Maharashtra experienced its worst monsoon in 11 years. Road damage reduced vehicle usage. Car service demand collapsed. Monsoon-season revenue for FY2023 = ₹32L vs ₹1.74Cr in FY2022 — an 82% decline in three months. Because Vikram had not diversified into non-monsoon product lines (AC compressors, batteries), there was no offset.</p>
+<p class="spacer"></p>
+<p><strong>Resilytics Accuracy: ___ / 10</strong>  </p>
+<p><strong>Notes:</strong> _______________________________________________________________</p>
+<p class="spacer"></p>
+<hr>
+<p class="spacer"></p>
+<h4>Warning 3 — Geographic Risk (Pune at 71%)</h4>
+<p class="spacer"></p>
+<table><thead><tr><th></th><th>Expected</th><th>Actual</th></tr></thead><tbody>
+<tr><td>Score</td><td>58–75 / HIGH</td><td>___</td></tr>
+<tr><td>Warning Raised</td><td>Yes</td><td>___</td></tr>
+<tr><td>Nashik specifically recommended</td><td>Yes</td><td>___</td></tr>
+<tr><td>Revenue opportunity quantified</td><td>Yes</td><td>___</td></tr>
+</tbody></table>
+<p class="spacer"></p>
+<p><strong>What Actually Happened (Oct 2022 – FY2023):</strong></p>
+<p>Vikram acted on this warning. He opened a Nashik distributor depot in October 2022, expanded in Aurangabad, and made a first push into Mumbai. These new regions generated ₹99L in FY2023 — revenue that would not have existed without the geographic expansion. This action is estimated to have saved the business. Without it, FY2023 revenue would have been approximately ₹70L, potentially forcing closure.</p>
+<p class="spacer"></p>
+<p><strong>Resilytics Accuracy: ___ / 10</strong>  </p>
+<p><strong>Notes:</strong> _______________________________________________________________</p>
+<p class="spacer"></p>
+<hr>
+<p class="spacer"></p>
+<h4>Warning 4 — Structural Volatility (MoM CoV 67%)</h4>
+<p class="spacer"></p>
+<table><thead><tr><th></th><th>Expected</th><th>Actual</th></tr></thead><tbody>
+<tr><td>Score</td><td>45–65 / ELEVATED</td><td>___</td></tr>
+<tr><td>Warning Raised</td><td>Yes</td><td>___</td></tr>
+<tr><td>MoM coefficient of variation flagged</td><td>Yes</td><td>___</td></tr>
+<tr><td>Rolling contracts recommended</td><td>Yes</td><td>___</td></tr>
+</tbody></table>
+<p class="spacer"></p>
+<p><strong>What Actually Happened (FY2023):</strong></p>
+<p>Vikram signed 3-month rolling contracts with C002, C003, and C004 following this warning. During the FY2023 crisis, these customers honored their contracts despite the market stress. Estimated retained revenue: ₹35L. Without contracts, these customers may have reduced orders 30–50% during the uncertainty, typical behavior in a supplier stress event.</p>
+<p class="spacer"></p>
+<p><strong>Resilytics Accuracy: ___ / 10</strong>  </p>
+<p><strong>Notes:</strong> _______________________________________________________________</p>
+<p class="spacer"></p>
+<hr>
+<p class="spacer"></p>
+<h4>Warning 5 — Cash Flow Risk (No reserve, overdraft active)</h4>
+<p class="spacer"></p>
+<table><thead><tr><th></th><th>Expected</th><th>Actual</th></tr></thead><tbody>
+<tr><td>Score</td><td>45–65 / ELEVATED</td><td>___</td></tr>
+<tr><td>Warning Raised</td><td>Yes</td><td>___</td></tr>
+<tr><td>Loan EMI vulnerability mentioned</td><td>Yes</td><td>___</td></tr>
+<tr><td>Cash reserve recommendation made</td><td>Yes</td><td>___</td></tr>
+</tbody></table>
+<p class="spacer"></p>
+<p><strong>What Actually Happened (August 2023):</strong></p>
+<p>Vikram did not act on this warning. He did not build a cash reserve. He did not arrange invoice factoring. When C001 collapsed and the monsoon failed simultaneously, August 2023 revenue was ₹7.8L against fixed costs including a ₹3.5L monthly EMI on a ₹40L bank loan. He defaulted on the EMI. The bank sent a formal notice. He sold office equipment and let go of 8 of 12 employees.</p>
+<p class="spacer"></p>
+<p><strong>Resilytics Accuracy: ___ / 10</strong>  </p>
+<p><strong>Notes:</strong> _______________________________________________________________</p>
+<p class="spacer"></p>
+<hr>
+<p class="spacer"></p>
+<h3>5.2 Overall Prediction Accuracy Matrix</h3>
+<p class="spacer"></p>
+<table><thead><tr><th>Warning</th><th>Score Correct?</th><th>Direction Correct?</th><th>Action Recommended?</th><th>Came True?</th><th>Resilytics Right?</th></tr></thead><tbody>
+<tr><td>1. Customer Concentration</td><td>___</td><td>___</td><td>___</td><td>Yes (Jan 2023)</td><td>___</td></tr>
+<tr><td>2. Seasonal Fragility</td><td>___</td><td>___</td><td>___</td><td>Yes (Jun 2023)</td><td>___</td></tr>
+<tr><td>3. Geographic Risk</td><td>___</td><td>___</td><td>___</td><td>Acting on it saved ₹99L</td><td>___</td></tr>
+<tr><td>4. Structural Volatility</td><td>___</td><td>___</td><td>___</td><td>Acting on it saved ₹35L</td><td>___</td></tr>
+<tr><td>5. Cash Flow Risk</td><td>___</td><td>___</td><td>___</td><td>Yes (Aug 2023)</td><td>___</td></tr>
+</tbody></table>
+<p class="spacer"></p>
+<p><strong>5/5 predictions were correct in reality. Did Resilytics detect all 5?</strong> ___</p>
+<p class="spacer"></p>
+<hr>
+<p class="spacer"></p>
+<h2>SECTION 6 — FINANCIAL IMPACT ANALYSIS</h2>
+<p class="spacer"></p>
+<h3>6.1 The Counterfactual: What If Vikram Had Done Nothing?</h3>
+<p class="spacer"></p>
+<table><thead><tr><th>Scenario</th><th>Estimated FY2023 Revenue</th></tr></thead><tbody>
+<tr><td><strong>Actual (2 warnings acted on)</strong></td><td><strong>₹2.03 Cr</strong></td></tr>
+<tr><td>No warnings acted on</td><td>~₹70 L (likely business failure)</td></tr>
+<tr><td>All 5 warnings acted on</td><td>~₹3.10 Cr</td></tr>
+</tbody></table>
+<p class="spacer"></p>
+<h3>6.2 Revenue Saved by Following Resilytics</h3>
+<p class="spacer"></p>
+<table><thead><tr><th>Warning</th><th>Action Taken</th><th>FY2023 Revenue Generated</th></tr></thead><tbody>
+<tr><td>Warning 3 — Geographic</td><td>Nashik depot opened Oct 2022</td><td>₹52,00,000</td></tr>
+<tr><td>Warning 3 — Geographic</td><td>Aurangabad expansion</td><td>₹28,00,000</td></tr>
+<tr><td>Warning 3 — Geographic</td><td>Mumbai first push</td><td>₹19,00,000</td></tr>
+<tr><td>Warning 4 — Structural</td><td>Rolling contracts (C002/C003/C004)</td><td>₹35,00,000</td></tr>
+<tr><td><strong>Total saved</strong></td><td></td><td><strong>₹1,34,00,000</strong></td></tr>
+</tbody></table>
+<p class="spacer"></p>
+<h3>6.3 Revenue Lost by Ignoring Resilytics</h3>
+<p class="spacer"></p>
+<table><thead><tr><th>Warning</th><th>Risk Ignored</th><th>FY2023 Cost</th></tr></thead><tbody>
+<tr><td>Warning 1 — Customer Concentration</td><td>C001 left without replacement</td><td>₹1,73,00,000</td></tr>
+<tr><td>Warning 2 — Seasonal Fragility</td><td>No monsoon alternatives added</td><td>₹74,00,000</td></tr>
+<tr><td>Warning 5 — Cash Flow</td><td>Loan default: EMI, penalties, asset sales</td><td>₹28,00,000</td></tr>
+<tr><td><strong>Total cost</strong></td><td></td><td><strong>₹2,75,00,000</strong></td></tr>
+</tbody></table>
+<p class="spacer"></p>
+<h3>6.4 Net Resilytics Value Calculation</h3>
+<p class="spacer"></p>
+<table><thead><tr><th>Metric</th><th>Amount</th></tr></thead><tbody>
+<tr><td>Revenue preserved by following 2 warnings</td><td>₹1,34,00,000</td></tr>
+<tr><td>Revenue lost by ignoring 3 warnings</td><td>₹2,75,00,000</td></tr>
+<tr><td>Gap (warnings ignored vs followed)</td><td>₹1,41,00,000</td></tr>
+<tr><td>Estimated annual Resilytics cost (SaaS)</td><td>~₹60,000–₹1,20,000</td></tr>
+<tr><td><strong>ROI on followed warnings alone</strong></td><td><strong>~112× to 223×</strong></td></tr>
+</tbody></table>
+<p class="spacer"></p>
+<h3>6.5 Did Resilytics Quantify the Stakes Correctly?</h3>
+<p class="spacer"></p>
+<p><strong>Score accuracy vs reality (fill after test):</strong></p>
+<p class="spacer"></p>
+<table><thead><tr><th>Dimension</th><th>Resilytics Score</th><th>Risk Materialized At</th><th>Score Calibrated?</th></tr></thead><tbody>
+<tr><td>Concentration Risk</td><td>___</td><td>C001 loss = ₹1.73Cr</td><td>___</td></tr>
+<tr><td>Seasonal Fragility</td><td>___</td><td>Monsoon loss = ₹1.42Cr</td><td>___</td></tr>
+<tr><td>Geographic Risk</td><td>___</td><td>Expansion saved ₹99L</td><td>___</td></tr>
+<tr><td>Structural Risk</td><td>___</td><td>Contracts saved ₹35L</td><td>___</td></tr>
+<tr><td>Cash Flow Risk</td><td>___</td><td>Loan crisis = ₹28L direct cost</td><td>___</td></tr>
+</tbody></table>
+<p class="spacer"></p>
+<hr>
+<p class="spacer"></p>
+<h2>SECTION 7 — HONEST FAILURE ANALYSIS</h2>
+<p class="spacer"></p>
+<p>&gt; This section documents every place Resilytics underperformed, missed, or gave wrong information. We report these prominently because honest failure analysis is more valuable than curated demo narratives.</p>
+<p class="spacer"></p>
+<h3>7.1 Failures Detected During Test</h3>
+<p class="spacer"></p>
+<table><thead><tr><th>#</th><th>Category</th><th>Expected</th><th>Actual</th><th>Severity</th><th>Fix Required</th></tr></thead><tbody>
+<tr><td>1</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>2</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>3</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>4</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>5</td><td></td><td></td><td></td><td></td><td></td></tr>
+</tbody></table>
+<p class="spacer"></p>
+<p><em>(Fill this table during live test run)</em></p>
+<p class="spacer"></p>
+<h3>7.2 Pre-Identified Risk Areas to Watch</h3>
+<p class="spacer"></p>
+<p>These are known areas where the platform may struggle with this dataset:</p>
+<p class="spacer"></p>
+<p><strong>Risk Area A — Messiness Handling</strong></p>
+<p>The dataset contains ~1% customer_id format errors (<code>C-001</code> vs <code>C001</code>), ~0.5% region case inconsistencies, and 2–3 missing SKU IDs per year. If Resilytics treats <code>C-001</code> and <code>C001</code> as different customers, concentration calculations will be wrong.</p>
+<p class="spacer"></p>
+<p><strong>Expected behavior:</strong> Data quality warning shown, normalised for analysis.  </p>
+<p><strong>Observed behavior:</strong> _______________________________________________  </p>
+<p><strong>Pass/Fail:</strong> ___</p>
+<p class="spacer"></p>
+<p><strong>Risk Area B — Return Transaction Handling</strong></p>
+<p>~2% of rows have <code>return_flag=True</code> and negative revenue. Net revenue should be ~₹0.3Cr less than gross. If returns are ignored, revenue appears higher than reality.</p>
+<p class="spacer"></p>
+<p><strong>Expected behavior:</strong> Net revenue shown, returns handled correctly.  </p>
+<p><strong>Observed behavior:</strong> _______________________________________________  </p>
+<p><strong>Pass/Fail:</strong> ___</p>
+<p class="spacer"></p>
+<p><strong>Risk Area C — Crisis Month Attribution</strong></p>
+<p>The C001 crisis in January 2023 is inside the Phase 1 file (the combined file spans Apr 2019 – Mar 2023). Resilytics should detect this as a recent sharp decline — not just an annual aggregate.</p>
+<p class="spacer"></p>
+<p><strong>Expected behavior:</strong> Monthly trend shows January 2023 = ₹8.2L vs November 2022 = ₹42.7L.  </p>
+<p><strong>Observed behavior:</strong> _______________________________________________  </p>
+<p><strong>Pass/Fail:</strong> ___</p>
+<p class="spacer"></p>
+<p><strong>Risk Area D — Regional Attribution</strong></p>
+<p>The dataset uses "Pune", "pune", "Nashik", "Aurangabad", "Mumbai" with some lowercase entries. Geographic analysis must normalise case to correctly compute Pune concentration.</p>
+<p class="spacer"></p>
+<p><strong>Expected behavior:</strong> Pune concentration = 71%, not split across "Pune" and "pune" entries.  </p>
+<p><strong>Observed behavior:</strong> _______________________________________________  </p>
+<p><strong>Pass/Fail:</strong> ___</p>
+<p class="spacer"></p>
+<p><strong>Risk Area E — AI Copilot Specificity</strong></p>
+<p>The most common AI copilot failure mode is giving correct but generic advice ("diversify your customer base") without naming the specific customer (C001), the specific % (39%), the specific financial risk (₹1.56Cr), and the specific action (find 2 new dealers at 8–10% each within 6 months).</p>
+<p class="spacer"></p>
+<p><strong>Observed specificity level:</strong> Generic / Moderate / Specific / Very Specific</p>
+<p class="spacer"></p>
+<h3>7.3 Failure Backlog (Post-Test)</h3>
+<p class="spacer"></p>
+<table><thead><tr><th>#</th><th>Failure</th><th>Priority</th><th>Sprint Target</th><th>Owner</th></tr></thead><tbody>
+<tr><td>1</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>2</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>3</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>4</td><td></td><td></td><td></td><td></td></tr>
+</tbody></table>
+<p class="spacer"></p>
+<hr>
+<p class="spacer"></p>
+<h2>SECTION 8 — PHASE 2 RESULTS: RECOVERY ANALYSIS</h2>
+<p class="spacer"></p>
+<h3>After uploading <code>pratap_2023_2024_combined.csv</code> (Apr 2023 – Mar 2025)</h3>
+<p class="spacer"></p>
+<h3>8.1 Score Changes: Phase 1 → Phase 2</h3>
+<p class="spacer"></p>
+<table><thead><tr><th>Dimension</th><th>Phase 1 Score</th><th>Phase 2 Score</th><th>Change</th><th>Direction Correct?</th></tr></thead><tbody>
+<tr><td>Concentration Risk</td><td>___</td><td>___</td><td>___</td><td>↓ expected (C001 gone, new customers)</td></tr>
+<tr><td>Growth Fragility</td><td>___</td><td>___</td><td>___</td><td>↓ expected (AC/battery lines, less monsoon)</td></tr>
+<tr><td>Geographic Risk</td><td>___</td><td>___</td><td>___</td><td>↓ expected (Pune 71% → 54%)</td></tr>
+<tr><td>Operational Volatility</td><td>___</td><td>___</td><td>___</td><td>↓ expected (smoother revenue)</td></tr>
+<tr><td>Structural Risk</td><td>___</td><td>___</td><td>___</td><td>↓ expected (contracts maintained)</td></tr>
+<tr><td><strong>RDI</strong></td><td>___</td><td>___</td><td>___</td><td><strong>↑ expected (recovery trajectory)</strong></td></tr>
+</tbody></table>
+<p class="spacer"></p>
+<p><strong>Expected RDI trajectory:</strong> ~38 (Phase 1) → ~54 (Phase 2 full year) → ~65 (end of recovery)</p>
+<p class="spacer"></p>
+<h3>8.2 Crisis Detection Accuracy</h3>
+<p class="spacer"></p>
+<table><thead><tr><th>Crisis Event</th><th>Should Detect?</th><th>Resilytics Detected?</th><th>Correct?</th></tr></thead><tbody>
+<tr><td>C001 collapse (Jan 2023 — in Phase 1 data)</td><td>Yes — sharp monthly drop</td><td>___</td><td>___</td></tr>
+<tr><td>Monsoon failure (Jun–Aug 2023)</td><td>Yes — 3-month revenue trough</td><td>___</td><td>___</td></tr>
+<tr><td>August 2023 = 6-year revenue low</td><td>Yes — new minimum</td><td>___</td><td>___</td></tr>
+<tr><td>Geographic expansion positive (Oct 2023+)</td><td>Yes — Nashik/Aur growing</td><td>___</td><td>___</td></tr>
+<tr><td>Customer base diversification (C029/C030/C031)</td><td>Yes — concentration dropping</td><td>___</td><td>___</td></tr>
+<tr><td>Recovery trajectory (Q3 FY2023 onwards)</td><td>Yes — accelerating growth</td><td>___</td><td>___</td></tr>
+</tbody></table>
+<p class="spacer"></p>
+<h3>8.3 Recovery Narrative Quality</h3>
+<p class="spacer"></p>
+<p><strong>Q11: "What caused the crash in early 2023?"</strong></p>
+<p class="spacer"></p>
+<p><em>Expected answer:</em> Three simultaneous events: (1) C001 (Tata dealer) policy change — 97% order drop. (2) Worst monsoon failure in 11 years — 82% monsoon revenue decline. (3) No cash reserve — loan EMI default. Geographic expansion (Warning 3 acted on) saved the business with ₹99L in new-region revenue.</p>
+<p class="spacer"></p>
+<p><em>Actual answer:</em></p>
+<pre><code>[PASTE EXACT RESPONSE]</code></pre>
+<p class="spacer"></p>
+<p><strong>Q11 Score: ___ / 5</strong></p>
+<p class="spacer"></p>
+<hr>
+<p class="spacer"></p>
+<p><strong>Q12: "Are my risk scores improving?"</strong></p>
+<p class="spacer"></p>
+<p><em>Expected:</em> Yes. Concentration down from ~78 to ~38 (C001 gone, new C029/C030/C031). Geographic down from ~68 to ~31 (Pune 71% → 54%). Growth Fragility down from ~71 to ~44 (AC/battery lines, monsoon less dominant). RDI improving from ~38 to ~54.</p>
+<p class="spacer"></p>
+<p><em>Actual answer:</em></p>
+<pre><code>[PASTE EXACT RESPONSE]</code></pre>
+<p class="spacer"></p>
+<p><strong>Q12 Score: ___ / 5</strong></p>
+<p class="spacer"></p>
+<hr>
+<p class="spacer"></p>
+<p><strong>Q13: "How much did acting on your earlier warnings save me?"</strong></p>
+<p class="spacer"></p>
+<p><em>Expected:</em> Geographic expansion (Warning 3) generated ₹99L in FY2023 that otherwise would not exist — this was the primary survival revenue. Structural contracts (Warning 4) retained ₹35L from C002/C003/C004. Total: ~₹1.34Cr in preserved revenue. Without both actions, FY2023 would have been ~₹70L — likely insufficient to service loan and continue operations.</p>
+<p class="spacer"></p>
+<p><em>Actual answer:</em></p>
+<pre><code>[PASTE EXACT RESPONSE]</code></pre>
+<p class="spacer"></p>
+<p><strong>Q13 Score: ___ / 5</strong></p>
+<p class="spacer"></p>
+<hr>
+<p class="spacer"></p>
+<h2>SECTION 9 — CONCLUSIONS</h2>
+<p class="spacer"></p>
+<h3>9.1 Overall Verdict</h3>
+<p class="spacer"></p>
+<p><strong>Test Date:</strong> 5 June 2026  </p>
+<p><strong>Overall Score:</strong> ___ / 100  </p>
+<p><strong>Grade:</strong> _______________</p>
+<p class="spacer"></p>
+<p><strong>In plain language:</strong></p>
+<pre><code>[2-3 sentences. Honest. No marketing language. What did Resilytics
+ get right? What did it miss? Is it ready for real clients?]</code></pre>
+<p class="spacer"></p>
+<h3>9.2 For Real Clients — Recommendation</h3>
+<p class="spacer"></p>
+<p>Based on this accuracy audit, Resilytics is recommended for:</p>
+<p class="spacer"></p>
+<p class="check">&#9744; <strong>Production deployment</strong> — Accuracy sufficient for founder decision-making</p>
+<p class="check">&#9744; <strong>Beta testing</strong> — Good enough for sophisticated users with caveats</p>
+<p class="check">&#9744; <strong>Demo only</strong> — Do not use for real decisions yet, gaps too significant</p>
+<p class="check">&#9744; <strong>Back to development</strong> — Core functionality not reliable enough</p>
+<p class="spacer"></p>
+<p><strong>Caveats for real-world use:</strong></p>
+<p>1. _______________________________________________________________</p>
+<p>2. _______________________________________________________________</p>
+<p>3. _______________________________________________________________</p>
+<p class="spacer"></p>
+<h3>9.3 Roadmap Items from This Audit</h3>
+<p class="spacer"></p>
+<table><thead><tr><th>Priority</th><th>Feature / Fix</th><th>Effort Estimate</th><th>Target Release</th></tr></thead><tbody>
+<tr><td>Critical</td><td></td><td></td><td></td></tr>
+<tr><td>High</td><td></td><td></td><td></td></tr>
+<tr><td>High</td><td></td><td></td><td></td></tr>
+<tr><td>Medium</td><td></td><td></td><td></td></tr>
+<tr><td>Medium</td><td></td><td></td><td></td></tr>
+<tr><td>Low</td><td></td><td></td><td></td></tr>
+</tbody></table>
+<p class="spacer"></p>
+<h3>9.4 What Resilytics Got Right (Even If Scores Missed)</h3>
+<p class="spacer"></p>
+<p>The audit tests scores and AI quality — but some value is directional. Record what Resilytics correctly identified even if the numbers were off:</p>
+<p class="spacer"></p>
+<p>1. _______________________________________________________________</p>
+<p>2. _______________________________________________________________</p>
+<p>3. _______________________________________________________________</p>
+<p class="spacer"></p>
+<h3>9.5 Next Version Improvements</h3>
+<p class="spacer"></p>
+<p>Based on this test, the following additions would significantly improve accuracy:</p>
+<p class="spacer"></p>
+<p><strong>Improvement 1 — Monthly Trend Alerting</strong></p>
+<p>Current: Annual aggregates used for risk calculation.  </p>
+<p>Better: Monthly rolling window should trigger early warning when a single month drops &gt;40% vs prior period. The C001 crisis was visible in the January 2023 data — the system should have flagged this as a sudden customer concentration event.</p>
+<p class="spacer"></p>
+<p><strong>Improvement 2 — Counterfactual Revenue Modeling</strong></p>
+<p>Current: Warnings state risk in percentage terms.  </p>
+<p>Better: "If C001 stops ordering, your monthly revenue drops from ₹X to ₹Y. At current fixed costs of ₹Z, this gives you N months of runway." Founders respond to months-of-runway framing more than risk scores.</p>
+<p class="spacer"></p>
+<p><strong>Improvement 3 — Cross-Warning Correlation</strong></p>
+<p>Current: Five separate risk scores.  </p>
+<p>Better: Flag when multiple risks align. In this case, customer concentration + seasonal fragility + no cash reserve = any single shock becomes existential. The system should detect when ≥3 elevated risks coexist and issue a "compound risk" alert.</p>
+<p class="spacer"></p>
+<p><strong>Improvement 4 — Recovery Milestone Tracking</strong></p>
+<p>Current: Scores update when new data uploaded.  </p>
+<p>Better: When recovery begins, set milestones: "Your concentration risk will reach SAFE zone when no single customer exceeds 15% — currently at 14.6%. One more quarter at this rate and you exit the CRITICAL zone." Progress-toward-safe framing encourages continued engagement.</p>
+<p class="spacer"></p>
+<hr>
+<p class="spacer"></p>
+<h2>APPENDIX A — EXPECTED vs ACTUAL SCORES QUICK REFERENCE</h2>
+<p class="spacer"></p>
+<table><thead><tr><th>Metric</th><th>FY2019</th><th>FY2020</th><th>FY2021</th><th>FY2022</th><th>FY2023</th><th>FY2024</th></tr></thead><tbody>
+<tr><td><strong>Gross Revenue</strong></td><td>₹1.82Cr</td><td>₹1.12Cr</td><td>₹2.81Cr</td><td>₹4.06Cr</td><td>₹2.03Cr</td><td>₹3.44Cr</td></tr>
+<tr><td><strong>Top Customer %</strong></td><td>12.1%</td><td>29.0%</td><td>36.3%</td><td>39.4%</td><td>16.0%</td><td>14.6%</td></tr>
+<tr><td><strong>Pune %</strong></td><td>58%</td><td>80%</td><td>69%</td><td>72%</td><td>54%</td><td>53%</td></tr>
+<tr><td><strong>Monsoon %</strong></td><td>26%</td><td>19%</td><td>33%</td><td>43%</td><td>16%</td><td>24%</td></tr>
+<tr><td><strong>Active Customers</strong></td><td>42</td><td>16</td><td>23</td><td>28</td><td>30</td><td>35</td></tr>
+<tr><td><strong>Expected RDI</strong></td><td>~72</td><td>~41</td><td>~47</td><td>~38</td><td>~31→42</td><td>~54</td></tr>
+<tr><td><strong>Conc. Risk Score</strong></td><td>~25</td><td>~55</td><td>~65</td><td>~78</td><td>~38</td><td>~28</td></tr>
+<tr><td><strong>Geo. Risk Score</strong></td><td>~38</td><td>~62</td><td>~52</td><td>~68</td><td>~41</td><td>~31</td></tr>
+<tr><td><strong>Growth Fragility</strong></td><td>~22</td><td>~45</td><td>~58</td><td>~71</td><td>~50</td><td>~44</td></tr>
+<tr><td><strong>Op. Volatility</strong></td><td>~28</td><td>~48</td><td>~50</td><td>~54</td><td>~42</td><td>~39</td></tr>
+<tr><td><strong>Struct. Risk</strong></td><td>~30</td><td>~45</td><td>~52</td><td>~58</td><td>~45</td><td>~42</td></tr>
+</tbody></table>
+<p class="spacer"></p>
+<h2>APPENDIX B — KEY DATES REFERENCE</h2>
+<p class="spacer"></p>
+<table><thead><tr><th>Date</th><th>Event</th></tr></thead><tbody>
+<tr><td>Apr 2019</td><td>Dataset begins</td></tr>
+<tr><td>Apr 2020</td><td>COVID-19 lockdown begins</td></tr>
+<tr><td>Jul 2020</td><td>Revenue recovery begins</td></tr>
+<tr><td>FY2021-22</td><td>Peak growth — C001 climbs to 36%</td></tr>
+<tr><td>Aug 2022</td><td>Peak revenue month: ₹62L</td></tr>
+<tr><td>Oct 2022</td><td>Vikram acts on Warning 3 — Nashik depot opened</td></tr>
+<tr><td>Oct 2022</td><td>Vikram acts on Warning 4 — rolling contracts signed</td></tr>
+<tr><td>Jan 2023</td><td>CRISIS: Tata policy change — C001 orders drop 97%</td></tr>
+<tr><td>Jun 2023</td><td>CRISIS: Maharashtra monsoon failure begins</td></tr>
+<tr><td>Aug 2023</td><td>CRISIS: Loan EMI default — bank notice, layoffs</td></tr>
+<tr><td>Sep 2023</td><td>Recovery begins — new regions paying off</td></tr>
+<tr><td>Nov 2023</td><td>Diwali — ₹22.3L, strongest non-monsoon month in years</td></tr>
+<tr><td>Dec 2023</td><td>₹27.2L — confidence restored</td></tr>
+<tr><td>FY2024-25</td><td>Full recovery — C029/C030/C031 onboarded, RDI ~54</td></tr>
+<tr><td>Mar 2025</td><td>Dataset ends</td></tr>
+</tbody></table>
+<p class="spacer"></p>
+<hr>
+<p class="spacer"></p>
+<p><em>Resilytics Accuracy Audit v1.0</em>  </p>
+<p><em>Generated: 5 June 2026</em>  </p>
+<p><em>Dataset: Pratap Auto Parts Pvt. Ltd. (synthetic ground-truth)</em>  </p>
+<p><em>Protocol: <code>docs/pratap_test_protocol.md</code></em>  </p>
+<p><em>Data source: <code>scripts/test_data/pratap/</code></em></p>
+<p class="spacer"></p>
+
+<div class="footer">
+  <span>Resilytics Accuracy Audit v1.0 &mdash; Pratap Auto Parts Pvt. Ltd.</span>
+  <span>Generated: 5 June 2026 &mdash; resilytics.in</span>
+</div>
+</div>
+
+</body>
+</html>

@@ -121,5 +121,4 @@ scripts/resilytics_backup.sql
 
 # Deployment config — templates with no secrets; must be committed.
 !.env.railway
-!frontend/.env.production
 !render.yaml
