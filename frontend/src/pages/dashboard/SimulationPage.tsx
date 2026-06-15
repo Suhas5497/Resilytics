@@ -424,8 +424,9 @@ export function SimulationPage() {
             <p className="text-xs uppercase tracking-[0.12em] text-slate-400">Structural impact deltas</p>
             {downsideDisplay.isDirectionalOnly ? (
               <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-100">
-                Forecast calibration is still provisional. Downside is shown as directional guidance only until
-                backtest coverage is available.
+                Forecast intervals are provisional — trend direction and range are available. For precise downside
+                thresholds, more revenue history is needed. Use scenarios to identify risk direction, not to set
+                exact financial targets.
               </div>
             ) : null}
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
@@ -439,7 +440,7 @@ export function SimulationPage() {
                 <strong>{downsideDisplay.displayValue}</strong>
                 <span>
                   {downsideDisplay.isDirectionalOnly
-                    ? 'Directional signal only while forecast calibration is provisional'
+                    ? 'Directional signal — calibration building'
                     : '3-month downside envelope'}
                 </span>
               </article>

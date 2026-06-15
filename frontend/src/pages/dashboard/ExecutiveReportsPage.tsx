@@ -1214,8 +1214,9 @@ export function ExecutiveReportsPage() {
         >
           {downsideDisplay.isDirectionalOnly ? (
             <div className="mb-4 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-100">
-              Forecast calibration is still provisional. Downside headlines stay directional until backtest coverage is
-              available.
+              Forecast intervals are provisional. Use this to identify which risks need attention and in which direction
+              they're moving. Do not use these figures as committed financial projections — precision improves as more
+              revenue history accumulates.
             </div>
           ) : null}
           {forecastData.length >= 3 ? (

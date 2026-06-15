@@ -86,6 +86,7 @@ class IntelligenceModuleService:
         drift = DriftService(self.db).detect(company_id=self.company_id, persist=False, as_of_date=as_of_date)
         forecast = ForecastService(self.db).forecast_3m(company_id=self.company_id, as_of_date=as_of_date)
         explain = RdiExplainService(self.db).explain(company_id=self.company_id, as_of_date=as_of_date)
+        explain["rdi_score"] = risk["rdi_score"]
         narrative = NarrativeService.generate(
             risk=risk,
             drift=drift,

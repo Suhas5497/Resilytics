@@ -169,7 +169,7 @@ export function BusinessHealthPage() {
               downsideProbability * 100,
               1,
             )} downside probability over the next 3 months.`
-          : `Business health is ${riskClass(rdiScore).toLowerCase()}, but the forecast layer is still directional only until the calibration gate passes.`
+          : `Business health is ${riskClass(rdiScore).toLowerCase()}. Forecast intervals are directional — showing trend and likely range while backtest coverage builds.`
       }
       whyItMatters={`The current posture is being shaped primarily by ${riskDriver.toLowerCase()} and a drift score of ${driftScore.toFixed(
         2,
@@ -210,7 +210,7 @@ export function BusinessHealthPage() {
           value={
             forecastHeadlineAuditable && downsideProbability !== null
               ? formatPercent(downsideProbability * 100, 1)
-              : 'Directional only'
+              : 'Directional signal'
           }
           note={
             forecastHeadlineAuditable
@@ -327,14 +327,14 @@ export function BusinessHealthPage() {
           problem={`Revenue durability is ${riskClass(rdiScore).toLowerCase()} with downside probability at ${formatPercent(
             displayedDownsideProbability * 100,
             1,
-          )}${forecastHeadlineAuditable ? '.' : ', but the forecast remains directional only.'}`}
+          )}${forecastHeadlineAuditable ? '.' : '. Forecast intervals show direction and range; precise downside thresholds pending calibration.'}`}
           cause={`Primary risk is ${riskDriver}. Drift is currently ${String(executive.drift?.alert_flag || 'not flagged')}.`}
           impact={{
             rdi_score: rdiScore.toFixed(2),
             downside_probability_pct:
               forecastHeadlineAuditable && downsideProbability !== null
                 ? formatPercent(downsideProbability * 100, 1)
-                : 'Directional only',
+                : 'Directional signal',
             drift_score: driftScore.toFixed(2),
             risk_class: riskClass(rdiScore),
           }}

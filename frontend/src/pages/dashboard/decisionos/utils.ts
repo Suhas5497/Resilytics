@@ -70,7 +70,7 @@ export function resolveForecastDownsideDisplay(
   return {
     probability,
     formattedProbability,
-    displayValue: auditable ? formattedProbability : 'Directional only',
+    displayValue: auditable ? formattedProbability : 'Directional signal',
     isDirectionalOnly: !auditable,
   };
 }

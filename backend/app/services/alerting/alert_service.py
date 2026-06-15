@@ -11,7 +11,6 @@ from app.models.fact_alert_rule import FactAlertRule
 from app.services.intelligence.drift_service import DriftService
 from app.services.intelligence.forecast_service import ForecastService
 from app.services.intelligence.hierarchical_risk_service import HierarchicalRiskService
-from app.services.intelligence.rdi_explain_service import RdiExplainService
 from app.services.kpi_engine import KPIEngine
 
 
@@ -139,12 +138,11 @@ class AlertService:
     def collect_metrics(self, *, company_id: int) -> Dict[str, float]:
         kpi = KPIEngine(self.db)
         risk = HierarchicalRiskService(kpi).compute(company_id=company_id)
-        explain = RdiExplainService(self.db).explain(company_id=company_id)
         drift = DriftService(self.db).detect(company_id=company_id, persist=False)
         forecast = ForecastService(self.db).forecast_3m(company_id=company_id)
 
         metrics: Dict[str, float] = {
-            "rdi_score": float(explain.get("rdi_score", 0.0) or 0.0),
+            "rdi_score": float(risk.get("rdi_score", 0.0) or 0.0),
             "drift_score": float(drift.get("drift_score", 0.0) or 0.0),
             "structural_risk_index": float(risk.get("structural_risk_index", 0.0) or 0.0),
             "operational_risk_index": float(risk.get("operational_risk_index", 0.0) or 0.0),

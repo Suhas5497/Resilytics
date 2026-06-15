@@ -259,7 +259,7 @@ class WorkspaceOnboardingService:
                 self._to_float(growth.get("positive_growth_month_ratio_percent", 0.0)),
                 4,
             ),
-            "rdi_score": round(self._to_float(explain.get("rdi_score", 0.0)), 4),
+            "rdi_score": round(self._to_float(risk.get("rdi_score", 0.0)), 4),
             "structural_risk_index": round(self._to_float(risk.get("structural_risk_index", 0.0)), 4),
             "operational_risk_index": round(self._to_float(risk.get("operational_risk_index", 0.0)), 4),
             "concentration_risk_index": round(self._to_float(risk.get("concentration_risk_index", 0.0)), 4),

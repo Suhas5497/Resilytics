@@ -114,15 +114,8 @@ class IntelligenceController:
         economic_context = self.economic_service.benchmark(company_id)
 
         regime_weights = self._regime_weights(stage_profile)
-        scores = explain.get("component_scores", {})
-        regime_adjusted_rdi = self.scoring.compute_rdi(
-            growth_score=float(scores.get("growth", 0.0)),
-            stability_score=float(scores.get("stability", 0.0)),
-            product_score=float(scores.get("concentration", 0.0)),
-            geo_score=float(scores.get("geo", 0.0)),
-            ops_score=float(scores.get("ops", 0.0)),
-            weights=regime_weights,
-        )
+        regime_adjusted_rdi = round(float(risk.get("rdi_score", 0.0)), 2)
+        explain["rdi_score"] = regime_adjusted_rdi
 
         policy_preview = None
         if cfg.include_policy_preview:
