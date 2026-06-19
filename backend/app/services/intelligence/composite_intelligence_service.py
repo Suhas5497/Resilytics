@@ -12,6 +12,7 @@ from app.models.fact_intelligence_snapshot import FactIntelligenceSnapshot
 from app.models.fact_risk_driver_contribution import FactRiskDriverContribution
 from app.models.fact_root_cause_graph import FactRootCauseGraph
 from app.services.intelligence.forecast_service import ForecastService
+from app.services.intelligence.hierarchical_risk_service import risk_label
 from app.services.kpi_engine import KPIEngine
 
 
@@ -44,13 +45,9 @@ def _safe_json_loads(payload: Any, default: Any) -> Any:
 
 
 def _risk_severity(value: float) -> str:
-    if value >= 80:
-        return "critical"
-    if value >= 60:
-        return "elevated"
-    if value >= 40:
-        return "guarded"
-    return "stable"
+    """Delegates to the canonical 0-100 risk-index labeler (hierarchical_risk_service.risk_label)
+    so driver severity uses the same vocabulary/thresholds as the rest of the risk surface."""
+    return risk_label(value).lower()
 
 
 class CompositeIntelligenceService:
