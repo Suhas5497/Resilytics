@@ -84,11 +84,14 @@ function asNumber(value: unknown, fallback = 0): number {
   return fallback;
 }
 
+// Mirrors the backend's rdi_label() in hierarchical_risk_service.py — higher
+// RDI = more durable = better. Keep these thresholds in sync with that source.
 function riskClass(score: number): string {
-  if (score >= 75) return 'Critical';
-  if (score >= 55) return 'Elevated';
-  if (score >= 35) return 'Guarded';
-  return 'Stable';
+  if (score >= 75) return 'Strong';
+  if (score >= 60) return 'Stable';
+  if (score >= 45) return 'Guarded';
+  if (score >= 30) return 'Fragile';
+  return 'Critical';
 }
 
 function confidenceBand(value: number): string {
@@ -134,7 +137,7 @@ export function ExecutiveOverviewPage() {
     downsideDisplay.probability === null
       ? 'Forecast downside is not available yet.'
       : downsideDisplay.isDirectionalOnly
-        ? `Forecast downside is directional only at ${downsideDisplay.formattedProbability} until calibration clears.`
+        ? `Forecast downside is a directional signal at ${downsideDisplay.formattedProbability} while calibration builds.`
         : `Forecast downside is ${downsideDisplay.formattedProbability} over the next 90 days.`;
 
   const topRecommendation = useMemo(
@@ -269,7 +272,7 @@ export function ExecutiveOverviewPage() {
           <p className="text-xs text-slate-400">
             Confidence note:{' '}
             {downsideDisplay.isDirectionalOnly
-              ? 'forecast downside is directional only until calibration clears.'
+              ? 'forecast downside is a directional signal while calibration builds.'
               : 'values derive from deterministic and stochastic model blending.'}
           </p>
         </div>

@@ -201,7 +201,7 @@ export function DecisionScenariosPage() {
               <p className="mt-2 text-sm leading-6 text-slate-400">
                 Downside probability{' '}
                 {formatPercent(asNumber(topRecommendation?.risk_profile?.downside_probability, 0) * 100, 1)} |{' '}
-                {forecastHeadlineAuditable ? forecast?.output_confidence_label || 'Auditable forecast' : 'Directional only'}
+                {forecastHeadlineAuditable ? forecast?.output_confidence_label || 'Auditable forecast' : 'Directional signal'}
               </p>
             </article>
           </div>
@@ -242,7 +242,7 @@ export function DecisionScenariosPage() {
         <KpiCard
           label="Expected Revenue (3M)"
           value={formatCurrency(asNumber(forecast?.expected_total_revenue_3m, 0))}
-          note={forecastHeadlineAuditable ? 'Scenario mean projection' : 'Directional forecast only'}
+          note={forecastHeadlineAuditable ? 'Scenario mean projection' : 'Directional signal'}
           compact={layoutMode !== 'full'}
         />
         <KpiCard
@@ -250,7 +250,7 @@ export function DecisionScenariosPage() {
           value={
             forecastHeadlineAuditable && downsideProbability !== null
               ? formatPercent(downsideProbability * 100, 1)
-              : 'Directional only'
+              : 'Directional signal'
           }
           note={
             forecastHeadlineAuditable
@@ -446,7 +446,7 @@ export function DecisionScenariosPage() {
             downside_probability_pct:
               forecastHeadlineAuditable && downsideProbability !== null
                 ? formatPercent(downsideProbability * 100, 1)
-                : 'Directional only',
+                : 'Directional signal',
             scenario_delta_rrs: asNumber(topScenario?.delta?.rrs, 0).toFixed(2),
           }}
           recommendedDecision={topRecommendation?.decision || 'Run additional strategy simulations'}

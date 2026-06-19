@@ -271,10 +271,6 @@ class TestResolveResultState:
     def test_status_failed(self) -> None:
         assert resolve_result_state({"status": "failed"}) == "failed"
 
-    def test_legacy_confidence_level_alias(self) -> None:
-        # TODO(v2): drop this alias.
-        assert resolve_result_state({"confidence_level": "queued"}) == "queued"
-
     def test_default_completed(self) -> None:
         assert resolve_result_state({"key_finding": "Done."}) == "completed"
 

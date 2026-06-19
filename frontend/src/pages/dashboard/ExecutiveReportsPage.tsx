@@ -613,7 +613,7 @@ export function ExecutiveReportsPage() {
               `Expected revenue (3M): ${formatCurrency(asNumber(forecastFromSimulation.expected_total_revenue_3m, 0))}`,
               downsideDisplay.formattedProbability
                 ? `Downside probability: ${downsideDisplay.formattedProbability}${
-                    downsideDisplay.isDirectionalOnly ? ' (directional only until calibration clears)' : ''
+                    downsideDisplay.isDirectionalOnly ? ' (directional signal while calibration builds)' : ''
                   }`
                 : 'Downside probability: N/A',
               `Current drift score: ${typeof driftCurrent.drift_score === 'number' ? asNumber(driftCurrent.drift_score).toFixed(2) : 'N/A'}`,

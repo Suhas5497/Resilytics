@@ -121,8 +121,6 @@ class AskResilyticsService:
         response["question"] = question
         # Stamp the canonical queued / completed / failed marker before the
         # contract layer runs so every decoration helper can branch on it.
-        # The existing legacy ``confidence_level == "queued"`` alias is kept
-        # for one release; TODO(v2): remove that alias.
         response["result_state"] = resolve_result_state(response)
         self._attach_decision_copilot_contract(response=response)
         if response.get("result_state") == "failed":

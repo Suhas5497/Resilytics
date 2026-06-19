@@ -74,12 +74,14 @@ function asNumber(value: unknown, fallback = 0): number {
   return fallback;
 }
 
+// Mirrors the backend's rdi_label() in hierarchical_risk_service.py — higher
+// RDI = more durable = better. Keep these thresholds in sync with that source.
 function structuralHealthClassification(rdiScore: number): string {
-  if (rdiScore >= 75) return 'Critical';
-  if (rdiScore >= 60) return 'Fragile';
-  if (rdiScore >= 45) return 'Watchlist';
-  if (rdiScore >= 25) return 'Stable';
-  return 'Resilient';
+  if (rdiScore >= 75) return 'Strong';
+  if (rdiScore >= 60) return 'Stable';
+  if (rdiScore >= 45) return 'Guarded';
+  if (rdiScore >= 30) return 'Fragile';
+  return 'Critical';
 }
 
 function downsideBand(probability: number): string {
@@ -197,7 +199,7 @@ export function ExecutiveSummaryPage() {
             lines: [
               downsideDisplay.formattedProbability
                 ? `${downsideRisk} (${downsideDisplay.formattedProbability})${
-                    downsideDisplay.isDirectionalOnly ? ' - directional only until calibration clears' : ''
+                    downsideDisplay.isDirectionalOnly ? ' - directional signal while calibration builds' : ''
                   }`
                 : `${downsideRisk} (N/A)`,
             ],

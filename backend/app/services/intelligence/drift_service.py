@@ -283,8 +283,25 @@ class DriftService:
         return variance(recent) - variance(prev)
 
     def _rdi_variance_shift(self, company_id: int, as_of_date: date | None = None) -> float:
+        # Restrict to the most recent model_version only — comparing rdi_score
+        # values across a formula change (e.g. legacy weighted-component RDI
+        # vs. hierarchical RDI) would register as a fake volatility spike
+        # rather than a real regime shift in the business.
+        latest_version_query = self.db.query(FactKpiSnapshot.model_version).filter(
+            FactKpiSnapshot.company_id == company_id,
+        )
+        if as_of_date is not None:
+            latest_version_query = latest_version_query.filter(FactKpiSnapshot.snapshot_date <= as_of_date)
+        latest_version_row = (
+            latest_version_query.order_by(FactKpiSnapshot.snapshot_date.desc()).first()
+        )
+        if latest_version_row is None:
+            return 0.0
+        latest_model_version = latest_version_row[0]
+
         query = self.db.query(FactKpiSnapshot.rdi_score).filter(
             FactKpiSnapshot.company_id == company_id,
+            FactKpiSnapshot.model_version == latest_model_version,
         )
         if as_of_date is not None:
             query = query.filter(FactKpiSnapshot.snapshot_date <= as_of_date)

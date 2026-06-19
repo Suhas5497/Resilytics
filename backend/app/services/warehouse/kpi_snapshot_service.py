@@ -4,24 +4,29 @@ from sqlalchemy.exc import IntegrityError
 
 from app.models.fact_kpi_snapshot import FactKpiSnapshot
 from app.services.intelligence.adaptive_weight_service import AdaptiveWeightService
+from app.services.intelligence.hierarchical_risk_service import HierarchicalRiskService
 from app.services.kpi_engine import KPIEngine
-from app.services.scoring_engine import ScoringEngine
 
 
-MODEL_VERSION = "RDI_v2_adaptive"
+# Bumped from RDI_v2_adaptive: snapshots now persist the hierarchical RDI
+# (DOJ HHI + Basel III + Altman Z + a16z + Bessemer composite, same source as
+# Business Health / Risk Drivers / alerting) instead of the legacy weighted
+# component average. New version string keeps old rows queryable for history
+# without mixing the two incompatible scales in day-over-day deltas.
+MODEL_VERSION = "RDI_v3_hierarchical"
 
 
 def generate_kpi_snapshot(db: Session, company_id: int):
 
     kpi_engine = KPIEngine(db)
-    scoring = ScoringEngine()
+    risk_service = HierarchicalRiskService(kpi_engine)
     weight_service = AdaptiveWeightService(db)
 
     # -----------------------------
-    # Gather KPI Data
+    # Gather KPI Data (adaptive weight persistence only — hierarchical RDI
+    # below does not consume these weights, but other surfaces still read
+    # the persisted FactModelWeight row for the legacy contribution breakdown)
     # -----------------------------
-    snapshot = kpi_engine.revenue_snapshot(company_id=company_id)
-    monthly_data = kpi_engine.monthly_trend(company_id=company_id)
     growth_metrics = kpi_engine.growth_metrics(company_id=company_id)
     top_products = kpi_engine.top_products(company_id=company_id)
     geo_data = kpi_engine.revenue_by_city(company_id=company_id)
@@ -36,27 +41,20 @@ def generate_kpi_snapshot(db: Session, company_id: int):
     )
 
     # -----------------------------
-    # Compute Component Scores
+    # Compute Hierarchical RDI (same source as Business Health / Risk
+    # Drivers / alert_service) — single source of truth for rdi_score.
     # -----------------------------
-    growth_score = scoring.growth_score(growth_metrics)
-    stability_score = scoring.stability_score(hourly_data, growth_metrics)
-    product_score = scoring.product_diversification_score(top_products)
-    geo_score = scoring.geographic_score(geo_data)
-    ops_score = scoring.operational_efficiency(hourly_data)
+    risk = risk_service.compute(company_id=company_id)
+    component_scores = risk["component_scores"]
 
-    # -----------------------------
-    # Compute Final RDI
-    # -----------------------------
-    rdi_score = scoring.compute_rdi(
-        growth_score,
-        stability_score,
-        product_score,
-        geo_score,
-        ops_score,
-        weights=adaptive_weights,
-    )
+    growth_score = component_scores["growth_score"]
+    stability_score = component_scores["stability_score"]
+    product_score = component_scores["concentration_score"]
+    geo_score = component_scores["geo_score"]
+    ops_score = component_scores["ops_score"]
 
-    risk_class = scoring.risk_label(rdi_score)
+    rdi_score = risk["rdi_score"]
+    risk_class = risk["rdi_label"]
 
     # -----------------------------
     # Confidence Score (structural stability based)
@@ -103,7 +101,7 @@ def generate_kpi_snapshot(db: Session, company_id: int):
             concentration_score=0.0,
             geo_score=0.0,
             ops_score=0.0,
-            risk_class="Elevated Risk",
+            risk_class="Guarded",
             confidence_score=0.0,
         )
         _apply_scores(new_snapshot)

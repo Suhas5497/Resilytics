@@ -190,8 +190,11 @@ def resolve_result_state(response: Dict[str, Any]) -> ResultState:
     2. ``job_status`` and ``impact.job_status`` — set by the async tool
        result envelope returned by ``ToolRouter``.
     3. ``status`` — fallback used by some scenario / shock payloads.
-    4. ``confidence_level == "queued"`` — a legacy alias still emitted for
-       one release of back-compat. TODO(v2): drop this branch.
+
+    The legacy ``confidence_level == "queued"`` alias has been removed:
+    the only producer that ever set it (``hybrid_agent_service.py``) always
+    sets ``result_state`` in the same response, so priority 1 already
+    covers it and the branch was unreachable.
     """
 
     explicit = str(response.get("result_state") or "").strip().lower()
@@ -209,13 +212,6 @@ def resolve_result_state(response: Dict[str, Any]) -> ResultState:
     if status in {"failed", "error"}:
         return "failed"
     if status in {"queued", "running"}:
-        return "queued"
-
-    # TODO(v2): drop legacy alias. confidence_level == "queued" is a
-    # deprecated way to signal job state; new producers must set
-    # result_state / job_status instead.
-    legacy_label = str(response.get("confidence_level") or "").strip().lower()
-    if legacy_label == "queued":
         return "queued"
 
     return "completed"

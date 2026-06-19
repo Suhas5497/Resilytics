@@ -685,9 +685,7 @@ class HybridAgentService:
                 "job_id": async_result.get("job_id"),
                 "job_status": async_result.get("status"),
                 # ``result_state`` is the canonical queued/completed/failed
-                # marker consumed by AskResilyticsService. The legacy
-                # ``confidence_level == "queued"`` alias above is preserved
-                # for one release; TODO(v2) remove that alias.
+                # marker consumed by AskResilyticsService.
                 "result_state": (
                     "failed"
                     if str(async_result.get("status") or "").strip().lower() in {"failed", "error"}

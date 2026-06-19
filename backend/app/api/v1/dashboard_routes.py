@@ -237,6 +237,10 @@ def _build_snapshot_comparison(context: ScopeComputationContext) -> dict:
         "compare_snapshot_date": str(compare.snapshot_date),
         "anchor_model_version": anchor.model_version,
         "compare_model_version": compare.model_version,
+        # True when anchor and compare snapshots were computed under different
+        # RDI model versions (e.g. spanning a formula change) — deltas in this
+        # case reflect a methodology change, not real business movement.
+        "version_mismatch": anchor.model_version != compare.model_version,
         "anchor_rdi_score": round(_safe_float(anchor.rdi_score), 4),
         "compare_rdi_score": round(_safe_float(compare.rdi_score), 4),
         "deltas": deltas,

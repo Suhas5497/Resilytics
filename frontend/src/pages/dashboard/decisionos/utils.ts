@@ -168,11 +168,14 @@ export function shortDateLabel(dateValue?: string): string {
   return parsed.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 }
 
+// Mirrors the backend's rdi_label() in hierarchical_risk_service.py — higher
+// RDI = more durable = better. Keep these thresholds in sync with that source.
 export function riskClass(score: number): string {
-  if (score >= 75) return 'Critical';
-  if (score >= 55) return 'Elevated';
-  if (score >= 35) return 'Guarded';
-  return 'Stable';
+  if (score >= 75) return 'Strong';
+  if (score >= 60) return 'Stable';
+  if (score >= 45) return 'Guarded';
+  if (score >= 30) return 'Fragile';
+  return 'Critical';
 }
 
 export function readableKey(key: string): string {

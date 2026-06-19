@@ -52,17 +52,24 @@ class RdiExplainService:
         query = self.db.query(FactKpiSnapshot).filter(FactKpiSnapshot.company_id == company_id)
         if as_of_date is not None:
             query = query.filter(FactKpiSnapshot.snapshot_date <= as_of_date)
-        snapshots = (
-            query
-            .order_by(FactKpiSnapshot.snapshot_date.desc())
-            .limit(2)
-            .all()
-        )
-        if len(snapshots) < 2:
+        latest = query.order_by(FactKpiSnapshot.snapshot_date.desc()).first()
+        if latest is None:
             return {"message": "Not enough snapshots to compute day-over-day RDI deltas."}
 
-        latest = snapshots[0]
-        previous = snapshots[1]
+        # Only compare against a snapshot on the same model_version — different
+        # versions use incompatible RDI scales, so a cross-version delta would
+        # show a spurious jump that isn't a real day-over-day change.
+        previous = (
+            query
+            .filter(
+                FactKpiSnapshot.model_version == latest.model_version,
+                FactKpiSnapshot.snapshot_date < latest.snapshot_date,
+            )
+            .order_by(FactKpiSnapshot.snapshot_date.desc())
+            .first()
+        )
+        if previous is None:
+            return {"message": "Not enough snapshots to compute day-over-day RDI deltas."}
         return {
             "latest_snapshot_date": str(latest.snapshot_date),
             "previous_snapshot_date": str(previous.snapshot_date),
