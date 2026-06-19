@@ -45,7 +45,8 @@ from app.services.streaming.event_stream_service import EventStreamService
 request_logger = logging.getLogger("resilytics.request")
 lifecycle_logger = logging.getLogger("resilytics.lifecycle")
 if not logging.getLogger().handlers:
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+    _log_level = getattr(logging, os.getenv("LOG_LEVEL", "INFO").upper(), logging.INFO)
+    logging.basicConfig(level=_log_level, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 
 
 def recover_orphan_jobs() -> None:
