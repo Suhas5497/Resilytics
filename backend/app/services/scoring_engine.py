@@ -157,21 +157,3 @@ class ScoringEngine:
             ops_score=ops,
         )
 
-    # --------------------------------------------------
-    # Risk Classification
-    # --------------------------------------------------
-    @staticmethod
-    def risk_label(score: float) -> str:
-
-        if score >= 80:
-            return "Low Risk"
-        if score >= 65:
-            return "Moderate Risk"
-        if score >= 50:
-            return "Elevated Risk"
-        return "High Risk"
-
-    # Backward-compatible alias used by older services.
-    @staticmethod
-    def health_label(score: float) -> str:
-        return ScoringEngine.risk_label(score)

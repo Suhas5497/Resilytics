@@ -109,18 +109,3 @@ class ScoringEngine:
         )
 
         return round(clamp(score), 2)
-
-    # --------------------------------------------------
-    # Health Classification
-    # --------------------------------------------------
-    @staticmethod
-    def health_label(score: float) -> str:
-        if score >= 85:
-            return "ELITE"
-        if score >= 70:
-            return "STRONG"
-        if score >= 55:
-            return "STABLE"
-        if score >= 40:
-            return "VULNERABLE"
-        return "CRITICAL"
