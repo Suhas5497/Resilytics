@@ -21,3 +21,4 @@ duckdb==1.2.1
 sqlglot==26.29.0
 razorpay==2.0.1
 google-genai==2.0.0
+sentry-sdk[fastapi]==2.63.0

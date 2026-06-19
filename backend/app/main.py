@@ -48,6 +48,18 @@ if not logging.getLogger().handlers:
     _log_level = getattr(logging, os.getenv("LOG_LEVEL", "INFO").upper(), logging.INFO)
     logging.basicConfig(level=_log_level, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 
+_sentry_dsn = os.getenv("SENTRY_DSN", "").strip()
+if _sentry_dsn:
+    import sentry_sdk
+
+    sentry_sdk.init(
+        dsn=_sentry_dsn,
+        environment=os.getenv("ENVIRONMENT", "development"),
+        traces_sample_rate=float(os.getenv("SENTRY_TRACES_SAMPLE_RATE", "0.1")),
+        send_default_pii=False,
+    )
+    lifecycle_logger.info("sentry_initialized environment=%s", os.getenv("ENVIRONMENT", "development"))
+
 
 def recover_orphan_jobs() -> None:
     """
@@ -254,6 +266,10 @@ async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONR
         request.method,
         request.url.path,
     )
+    if _sentry_dsn:
+        import sentry_sdk
+
+        sentry_sdk.capture_exception(exc)
     response = JSONResponse(
         status_code=500,
         content={"detail": "Internal server error.", "error": "internal_server_error"},
