@@ -149,14 +149,33 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-allowed_origins = os.getenv(
-    "ALLOWED_ORIGINS",
-    "http://localhost:3000,http://localhost:5173,http://localhost:5174"
-).split(",")
+cors_origins = [
+    origin.strip()
+    for origin in os.getenv(
+        "CORS_ALLOW_ORIGINS",
+        "http://localhost:3000,http://localhost:5173,http://localhost:5174,"
+        "http://127.0.0.1:3000,http://127.0.0.1:5173,http://127.0.0.1:5174,"
+        "https://resilytics.in,https://www.resilytics.in,https://resilytics.vercel.app",
+    ).split(",")
+    if origin.strip()
+]
+if not cors_origins:
+    cors_origins = ["http://localhost:3000", "http://localhost:5174"]
+    lifecycle_logger.warning("CORS_ALLOW_ORIGINS was empty; using localhost defaults.")
+
+# allow_origin_regex covers:
+#   - all Vercel preview deployments (*.vercel.app)
+#   - LAN / loopback addresses for local dev
+_CORS_ORIGIN_REGEX = os.getenv(
+    "CORS_ALLOW_ORIGIN_REGEX",
+    r"^https://[a-z0-9-]+\.vercel\.app$"
+    r"|^https?://(localhost|127\.0\.0\.1|192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3})(:\d+)?$",
+)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=allowed_origins,
+    allow_origins=cors_origins,
+    allow_origin_regex=_CORS_ORIGIN_REGEX,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -222,6 +241,26 @@ async def request_observability_middleware(request: Request, call_next):
         response.status_code,
         duration_ms,
     )
+    return response
+
+
+@app.exception_handler(Exception)
+async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONResponse:
+    request_id = getattr(request.state, "request_id", None) or uuid.uuid4().hex[:16]
+    request_logger.exception(
+        "unhandled_exception request_id=%s method=%s path=%s",
+        request_id,
+        request.method,
+        request.url.path,
+    )
+    response = JSONResponse(
+        status_code=500,
+        content={"detail": "Internal server error.", "error": "internal_server_error"},
+    )
+    response.headers["x-request-id"] = request_id
+    response.headers["x-content-type-options"] = "nosniff"
+    response.headers["x-frame-options"] = "DENY"
+    response.headers["referrer-policy"] = "same-origin"
     return response
 
 

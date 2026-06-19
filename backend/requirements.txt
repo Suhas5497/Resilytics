@@ -1,9 +1,9 @@
-fastapi
-uvicorn
-sqlalchemy
-psycopg2-binary
-pandas
-numpy
+fastapi==0.131.0
+uvicorn==0.41.0
+sqlalchemy==2.0.46
+psycopg2-binary==2.9.11
+pandas==3.0.1
+numpy==1.26.4
 scipy==1.11.4
 requests==2.31.0
 APScheduler==3.10.4
@@ -19,5 +19,5 @@ rq==1.16.2
 kafka-python==2.1.5
 duckdb==1.2.1
 sqlglot==26.29.0
-razorpay
-google-genai
+razorpay==2.0.1
+google-genai==2.0.0
