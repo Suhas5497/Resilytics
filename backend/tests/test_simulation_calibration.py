@@ -138,7 +138,7 @@ def test_forecast_shrinks_drift_and_surfaces_backtest_accuracy():
     session, company = _build_session()
     try:
         RedisCacheService.delete_prefix(f"resilytics:simulation-calibration:c{company.id}:")
-        _seed_daily_revenue(session, company.id, count=220, with_outliers=True)
+        _seed_daily_revenue(session, company.id, count=280, with_outliers=True)
 
         payload = ForecastService(session).forecast_3m(company_id=company.id, simulations=400)
 
