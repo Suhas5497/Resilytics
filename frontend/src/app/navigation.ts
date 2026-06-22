@@ -270,6 +270,15 @@ const SUPPORT_ITEMS: NavItem[] = [
   },
 ];
 
+// Reachable via the topbar settings icon rather than the persona-scoped sidebar,
+// but still registered here so the topbar title/section resolve correctly.
+const SETTINGS_ITEM: NavItem = {
+  key: 'settings',
+  label: 'Settings',
+  path: '/dashboard/settings',
+  icon: Settings2,
+};
+
 export const NAV_ITEMS: NavItem[] = [
   ONBOARDING_ITEM,
   ACTIVATION_ITEM,
@@ -278,6 +287,7 @@ export const NAV_ITEMS: NavItem[] = [
   ...DATA_ITEMS,
   ...ADMINISTRATION_ITEMS,
   ...SUPPORT_ITEMS,
+  SETTINGS_ITEM,
 ];
 
 export interface NavContext {
@@ -290,6 +300,7 @@ const CANONICAL_SECTION_LABELS = new Map<string, string>([
   ...REPORTING_ITEMS.map((item) => [item.key, 'Analytics'] as const),
   ...DATA_ITEMS.map((item) => [item.key, 'Platform'] as const),
   ...ADMINISTRATION_ITEMS.map((item) => [item.key, 'Administration'] as const),
+  [SETTINGS_ITEM.key, 'Account'],
   ...SUPPORT_ITEMS.map((item) => [item.key, 'Analytics'] as const),
   [ONBOARDING_ITEM.key, 'Start Here'],
   [ACTIVATION_ITEM.key, 'Start Here'],
