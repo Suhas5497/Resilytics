@@ -14,6 +14,7 @@ from app.auth import (
     hash_password,
     is_password_hash,
     password_needs_rehash,
+    require_admin,
     verify_password,
 )
 from app.database import get_db
@@ -38,6 +39,14 @@ class SetupRequest(BaseModel):
     company_name: str = Field(default="Resilytics", min_length=1)
 
 
+def _check_password_strength(v: str) -> str:
+    if not re.search(r"[A-Z]", v):
+        raise ValueError("Password must contain at least one uppercase letter.")
+    if not re.search(r"\d", v):
+        raise ValueError("Password must contain at least one number.")
+    return v
+
+
 class RegisterRequest(BaseModel):
     full_name: str = Field(min_length=1, max_length=120)
     email: str
@@ -48,11 +57,7 @@ class RegisterRequest(BaseModel):
     @field_validator("password")
     @classmethod
     def password_strength(cls, v: str) -> str:
-        if not re.search(r"[A-Z]", v):
-            raise ValueError("Password must contain at least one uppercase letter.")
-        if not re.search(r"\d", v):
-            raise ValueError("Password must contain at least one number.")
-        return v
+        return _check_password_strength(v)
 
     @field_validator("email")
     @classmethod
@@ -61,6 +66,26 @@ class RegisterRequest(BaseModel):
         if not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", v):
             raise ValueError("Enter a valid email address.")
         return v
+
+
+class ChangePasswordRequest(BaseModel):
+    current_password: str
+    new_password: str = Field(min_length=8)
+
+    @field_validator("new_password")
+    @classmethod
+    def password_strength(cls, v: str) -> str:
+        return _check_password_strength(v)
+
+
+class AdminResetPasswordRequest(BaseModel):
+    user_id: int
+    new_password: str = Field(min_length=8)
+
+    @field_validator("new_password")
+    @classmethod
+    def password_strength(cls, v: str) -> str:
+        return _check_password_strength(v)
 
 
 def _demo_mode_enabled() -> bool:
@@ -295,6 +320,84 @@ def me(current_user: User = Depends(get_current_user)):
         "company_id": current_user.company_id,
         "role": current_user.role,
     }
+
+
+# ------------------------------------------------------------------
+# Password reset — no email infrastructure yet, so recovery is:
+#   1. self-service change-password (requires current password), or
+#   2. admin-triggered reset for a teammate in the same company
+# ------------------------------------------------------------------
+
+@router.post("/change-password")
+def change_password(
+    request: Request,
+    payload: ChangePasswordRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Self-service password change. Requires the caller's current password."""
+    client_ip = get_client_ip(request, trusted_proxy_cidrs=security_controls.trusted_proxy_cidrs)
+    request_id = request.headers.get("x-request-id")
+
+    if not verify_password(payload.current_password, current_user.password_hash):
+        write_audit_event(
+            db,
+            event_type="auth_change_password_failed",
+            severity="warning",
+            company_id=current_user.company_id,
+            user_id=current_user.id,
+            ip_address=client_ip,
+            request_id=request_id,
+            metadata={"reason": "invalid_current_password"},
+        )
+        db.commit()
+        raise HTTPException(status_code=401, detail="Current password is incorrect.")
+
+    current_user.password_hash = hash_password(payload.new_password)
+    current_user.failed_login_attempts = 0
+    current_user.locked_until = None
+    write_audit_event(
+        db,
+        event_type="auth_change_password_success",
+        company_id=current_user.company_id,
+        user_id=current_user.id,
+        ip_address=client_ip,
+        request_id=request_id,
+    )
+    db.commit()
+    return {"message": "Password updated. Existing sessions remain valid until they expire."}
+
+
+@router.post("/admin/reset-password")
+def admin_reset_password(
+    request: Request,
+    payload: AdminResetPasswordRequest,
+    db: Session = Depends(get_db),
+    admin_user: User = Depends(require_admin),
+):
+    """Admin/owner resets a teammate's password within the same company."""
+    target = db.query(User).filter(User.id == payload.user_id).first()
+    if not target or target.company_id != admin_user.company_id:
+        raise HTTPException(status_code=404, detail="User not found.")
+
+    client_ip = get_client_ip(request, trusted_proxy_cidrs=security_controls.trusted_proxy_cidrs)
+    request_id = request.headers.get("x-request-id")
+
+    target.password_hash = hash_password(payload.new_password)
+    target.failed_login_attempts = 0
+    target.locked_until = None
+    write_audit_event(
+        db,
+        event_type="auth_admin_reset_password",
+        severity="warning",
+        company_id=admin_user.company_id,
+        user_id=admin_user.id,
+        ip_address=client_ip,
+        request_id=request_id,
+        metadata={"target_user_id": target.id, "target_email": target.email},
+    )
+    db.commit()
+    return {"message": f"Password reset for {target.email}. Existing sessions remain valid until they expire."}
 
 
 # ------------------------------------------------------------------
