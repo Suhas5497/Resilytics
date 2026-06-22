@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { CalendarRange, Clock3, GitBranch, Menu, SlidersHorizontal } from 'lucide-react';
+import { CalendarRange, Clock3, GitBranch, Menu, Settings2, SlidersHorizontal } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 import { useIntelligenceContext } from '../../app/IntelligenceContext';
 import { isDemoModeEnabled, personaLabel } from '../../auth/access';
@@ -146,6 +147,13 @@ export function Topbar({ sectionLabel, title, userEmail, onMenu, workspaceStatus
               <div className="hidden max-w-[200px] truncate rounded-full border border-slate-700 bg-slate-950/70 px-3 py-1 text-xs text-slate-300 lg:block">
                 {userEmail}
               </div>
+              <Link
+                to="/dashboard/settings"
+                aria-label="Account settings"
+                className="inline-flex items-center justify-center rounded-md border border-slate-700 p-1.5 text-slate-300 transition hover:border-slate-500 hover:text-slate-100"
+              >
+                <Settings2 size={16} />
+              </Link>
             </div>
           </div>
 

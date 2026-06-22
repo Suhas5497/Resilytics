@@ -75,6 +75,9 @@ const OnboardingPage = lazy(() =>
 const ActivationPage = lazy(() =>
   import('../pages/dashboard/ActivationPage').then((module) => ({ default: module.ActivationPage })),
 );
+const SettingsPage = lazy(() =>
+  import('../pages/dashboard/SettingsPage').then((module) => ({ default: module.SettingsPage })),
+);
 
 function LazyContent({ children }: { children: ReactNode }) {
   return (
@@ -416,6 +419,14 @@ export function AppRouter() {
             element={
               <LazyContent>
                 <ClientSatisfactionPage />
+              </LazyContent>
+            }
+          />
+          <Route
+            path="settings"
+            element={
+              <LazyContent>
+                <SettingsPage />
               </LazyContent>
             }
           />
