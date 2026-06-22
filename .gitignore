@@ -117,6 +117,7 @@ Thumbs.db
 
 # Local exports
 structure.txt
+resilytics_full_context.txt
 scripts/resilytics_backup.sql
 
 # Deployment config — templates with no secrets; must be committed.
