@@ -117,6 +117,11 @@ class ToolRouter:
             "metrics": payload.get("metrics") or {},
         }
 
+    _ANNUAL_FORECAST_TOKENS = (
+        "next year", "this year", "annual", "12 month", "12-month", "12months",
+        "twelve month", "full year", "fy2", "coming year", "year ahead",
+    )
+
     def _tool_run_forecast(
         self,
         *,
@@ -126,9 +131,34 @@ class ToolRouter:
         assumptions: Dict[str, Any],
         iterations: int,
     ) -> Dict[str, Any]:
-        _ = user_id, question, assumptions
+        _ = user_id, assumptions
         simulations = max(200, min(2000, int(iterations or 400)))
-        return ForecastService(self.db).forecast_3m(company_id=company_id, simulations=simulations)
+        normalized_question = str(question or "").strip().lower()
+        wants_annual = any(token in normalized_question for token in self._ANNUAL_FORECAST_TOKENS)
+        # IMPORTANT: do not extend horizon_days past the calibrated 90-day window.
+        # The Monte Carlo path simulation mean-reverts each day toward a level_anchor
+        # derived from recent history; tested at horizon_days=365 it converges to that
+        # anchor and badly *understates* annual revenue for any business with a real
+        # growth trend (verified: 12-month total came back within 1.4% of the 3-month
+        # total for a ~Rs 4Cr/year business -- nonsensical). The model is only validated
+        # at 90 days, so a longer horizon isn't a "12-month forecast", it's a wrong one.
+        result = ForecastService(self.db).forecast_3m(company_id=company_id, simulations=simulations)
+        if wants_annual and isinstance(result, dict) and "message" not in result:
+            expected_3m = result.get("expected_total_revenue_3m")
+            ci_3m = result.get("confidence_interval_3m")
+            if isinstance(expected_3m, (int, float)):
+                result["naive_annual_extrapolation"] = round(float(expected_3m) * 4, 2)
+            if isinstance(ci_3m, list) and len(ci_3m) == 2:
+                result["naive_annual_extrapolation_interval"] = [round(float(v) * 4, 2) for v in ci_3m]
+            result["annual_forecast_caveat"] = (
+                "No calibrated 12-month forecast model exists yet -- this engine is only "
+                "validated at a 90-day horizon. naive_annual_extrapolation is simply the "
+                "3-month expected total multiplied by 4, with no seasonality, trend "
+                "compounding, or recalibration for a full year. Treat it as a rough "
+                "order-of-magnitude figure, lower confidence than the 3-month forecast, "
+                "not as a real annual projection."
+            )
+        return result
 
     def _tool_run_scenario_simulation(
         self,
