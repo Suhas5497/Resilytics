@@ -5,7 +5,7 @@ from app.services.assistant.tool_registry import ToolRegistry
 
 
 class PlanValidator:
-    MAX_PLAN_LENGTH = 4
+    MAX_PLAN_LENGTH = 5
 
     def validate(
         self,

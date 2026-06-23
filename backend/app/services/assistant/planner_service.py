@@ -116,6 +116,8 @@ class PlannerService:
             # absolute revenue figures) -- without this, the narration can't name the
             # specific at-risk customer or quantify exposure in currency.
             steps.append(PlanStep(tool="get_customer_analysis"))
+            if self._asks_about_score_trend(question):
+                steps.append(PlanStep(tool="get_score_history"))
             if "forecast_request" in intent.secondary_intents and intent.time_horizon in {"short_term", "medium_term"}:
                 steps.append(PlanStep(tool="run_forecast"))
             return self._dedupe(steps)
@@ -129,6 +131,8 @@ class PlannerService:
             steps = [PlanStep(tool="get_business_health")]
             if "risk_driver_analysis" in intent.secondary_intents or intent.business_goal in {"diagnosis", "risk_reduction", "stability"}:
                 steps.append(PlanStep(tool="get_risk_drivers"))
+            if self._asks_about_score_trend(question):
+                steps.append(PlanStep(tool="get_score_history"))
             if "forecast_request" in intent.secondary_intents and (
                 intent.business_goal in {"growth", "stability"} or intent.time_horizon in {"short_term", "medium_term"}
             ):
@@ -179,6 +183,19 @@ class PlannerService:
             return self._broad_follow_up_plan(intent=intent)
         _ = question
         return []
+
+    @staticmethod
+    def _asks_about_score_trend(question: str) -> bool:
+        normalized = str(question or "").strip().lower()
+        if not normalized:
+            return False
+        trend_tokens = (
+            "improving", "improved", "getting better", "getting worse", "worse than",
+            "better than", "compared to", "compare to", "trend over time", "since last",
+            "history", "historical", "over time", "are my scores", "score history",
+            "progress", "how far have", "still high", "still elevated",
+        )
+        return any(token in normalized for token in trend_tokens)
 
     @staticmethod
     def _looks_broad_business(*, intent: IntentResult, question: str) -> bool:

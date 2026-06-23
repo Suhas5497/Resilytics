@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.models.dim_product import DimProduct
 from app.models.dim_region import DimRegion
+from app.models.fact_kpi_snapshot import FactKpiSnapshot
 from app.models.fact_sales import FactSales
 from app.services.async_job_service import AsyncJobService
 from app.services.assistant.contracts import ExecutionPlan, ToolExecutionResult
@@ -279,6 +280,55 @@ class ToolRouter:
     ) -> Dict[str, Any]:
         _ = user_id, question, assumptions, iterations
         return KPIEngine(self.db).customer_concentration(company_id=company_id, limit=10)
+
+    def _tool_get_score_history(
+        self,
+        *,
+        company_id: int,
+        user_id: int | None,
+        question: str,
+        assumptions: Dict[str, Any],
+        iterations: int,
+    ) -> Dict[str, Any]:
+        _ = user_id, question, assumptions, iterations
+        rows = (
+            self.db.query(FactKpiSnapshot)
+            .filter(FactKpiSnapshot.company_id == company_id)
+            .order_by(FactKpiSnapshot.snapshot_date.asc())
+            .all()
+        )
+        if not rows:
+            return {"snapshot_history_available": False, "message": "No KPI snapshot history available yet."}
+
+        # Cross-model-version deltas reflect a formula change, not real business
+        # movement (see RDI_v3_hierarchical migration) -- only compare snapshots
+        # computed under the same model version as the most recent one.
+        latest_version = rows[-1].model_version
+        same_version_rows = [r for r in rows if r.model_version == latest_version]
+        if len(same_version_rows) < 2:
+            return {
+                "snapshot_history_available": False,
+                "message": "Only one snapshot exists under the current scoring model -- not enough history for a trend comparison.",
+                "model_version": latest_version,
+            }
+
+        earliest = same_version_rows[0]
+        latest = same_version_rows[-1]
+        delta_rdi = round(latest.rdi_score - earliest.rdi_score, 2)
+        return {
+            "snapshot_history_available": True,
+            "model_version": latest_version,
+            "snapshot_count_same_version": len(same_version_rows),
+            "older_model_version_snapshots_excluded": len(rows) - len(same_version_rows),
+            "earliest_snapshot_date": str(earliest.snapshot_date),
+            "earliest_rdi_score": round(earliest.rdi_score, 2),
+            "earliest_risk_class": earliest.risk_class,
+            "latest_snapshot_date": str(latest.snapshot_date),
+            "latest_rdi_score": round(latest.rdi_score, 2),
+            "latest_risk_class": latest.risk_class,
+            "rdi_score_delta": delta_rdi,
+            "rdi_trend": "improving" if delta_rdi > 0 else "declining" if delta_rdi < 0 else "flat",
+        }
 
     def _tool_get_monthly_trend(
         self,

@@ -142,6 +142,15 @@ class ToolRegistry:
                 backend_mapping="KPIEngine.monthly_trend",
                 estimated_duration_seconds=0.5,
             ),
+            ToolSpec(
+                name="get_score_history",
+                description="Return earliest vs latest RDI score and trend direction across snapshot history (same model version only).",
+                allowed_intents=["business_health_diagnosis", "risk_driver_analysis"],
+                input_schema={"question": "string"},
+                output_schema={"earliest_rdi_score": "number", "latest_rdi_score": "number", "rdi_trend": "string"},
+                backend_mapping="FactKpiSnapshot history query",
+                estimated_duration_seconds=0.3,
+            ),
         ]
         self._registry = {spec.name: spec for spec in specs}
 
