@@ -95,7 +95,7 @@ class GeminiLLMClient:
             if not content:
                 continue
             gemini_role = "model" if role == "assistant" else "user"
-            result.append({"role": gemini_role, "parts": [content]})
+            result.append({"role": gemini_role, "parts": [{"text": content}]})
         return result
 
     @staticmethod
@@ -674,7 +674,7 @@ If data is missing, say so clearly.
             "Structured context JSON:\n"
             f"{serialized_context}"
         )
-        contents = gemini_history + [{"role": "user", "parts": [user_content]}]
+        contents = gemini_history + [{"role": "user", "parts": [{"text": user_content}]}]
 
         candidate_models: List[str] = [self.model]
         for fallback_model in self.fallback_models:
