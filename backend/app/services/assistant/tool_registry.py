@@ -127,7 +127,7 @@ class ToolRegistry:
             ToolSpec(
                 name="get_customer_analysis",
                 description="Return top customers by revenue with concentration metrics.",
-                allowed_intents=["granular_customer_analysis"],
+                allowed_intents=["granular_customer_analysis", "risk_driver_analysis"],
                 input_schema={"question": "string"},
                 output_schema={"top_customers": "array", "total_revenue": "number"},
                 backend_mapping="KPIEngine.customer_concentration",

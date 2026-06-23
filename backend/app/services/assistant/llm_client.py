@@ -143,7 +143,14 @@ class GeminiLLMClient:
             return "business_interpretation"
         return "premium_copilot_narration"
 
-    def _max_tokens_for_request(self, *, prompt_mode: str, response_style: str, tool_payload: Dict[str, Any]) -> int:
+    # Intents whose "good" answer requires multiple distinct points (e.g. 3 risk
+    # conditions, 3 priority actions) rather than a single key finding -- the
+    # default 420-token budget routinely compresses these to 1-2 points.
+    MULTI_POINT_INTENTS = {"risk_driver_analysis", "business_health_diagnosis", "strategy_recommendation"}
+
+    def _max_tokens_for_request(
+        self, *, prompt_mode: str, response_style: str, tool_payload: Dict[str, Any], intent_name: str = ""
+    ) -> int:
         if prompt_mode == "intent_classification":
             return min(self.max_output_tokens, 64)
         if prompt_mode == "business_interpretation":
@@ -155,6 +162,8 @@ class GeminiLLMClient:
         artifact_requested = bool((llm_policy or {}).get("artifact_requested"))
         if artifact_requested:
             return min(self.max_output_tokens, 720)
+        if intent_name in self.MULTI_POINT_INTENTS:
+            return min(self.max_output_tokens, 520)
         if follow_up_mode == "compare_strategies":
             return min(self.max_output_tokens, 720)
         if follow_up_mode in {
@@ -664,6 +673,7 @@ If data is missing, say so clearly.
             prompt_mode=prompt_mode,
             response_style=response_style,
             tool_payload=tool_payload,
+            intent_name=intent_name,
         )
 
         gemini_history = self._build_gemini_history(history or [])

@@ -434,7 +434,7 @@ def test_planner_keeps_artifact_creation_on_existing_analysis_plan():
     )
     plan = PlannerService().build_plan(intent=intent, question="Create a graph for me.")
 
-    assert [step.tool for step in plan.steps] == ["get_risk_drivers"]
+    assert [step.tool for step in plan.steps] == ["get_risk_drivers", "get_customer_analysis"]
     assert plan.requires_async is False
 
 

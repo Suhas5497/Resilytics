@@ -112,6 +112,10 @@ class PlannerService:
             steps = [PlanStep(tool="get_risk_drivers")]
             if intent.business_goal in {"diagnosis", "stability"} or "business_health_diagnosis" in intent.secondary_intents:
                 steps.insert(0, PlanStep(tool="get_business_health"))
+            # get_risk_drivers only carries concentration percentages (no customer ID or
+            # absolute revenue figures) -- without this, the narration can't name the
+            # specific at-risk customer or quantify exposure in currency.
+            steps.append(PlanStep(tool="get_customer_analysis"))
             if "forecast_request" in intent.secondary_intents and intent.time_horizon in {"short_term", "medium_term"}:
                 steps.append(PlanStep(tool="run_forecast"))
             return self._dedupe(steps)
