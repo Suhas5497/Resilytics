@@ -420,6 +420,9 @@ class IntentClassifier:
         ) or (
             any(token in normalized for token in ("expand into",))
             and any(token in normalized for token in ("city", "region", "market", "area"))
+        ) or (
+            any(token in normalized for token in ("dependent on", "depend on", "reliant on", "how dependent", "too dependent", "overly dependent"))
+            and any(token in normalized for token in ("region", "city", "geography", "geographic", "location", "market"))
         ):
             return build(
                 name="granular_region_analysis",
@@ -442,6 +445,8 @@ class IntentClassifier:
                 "customer breakdown",
                 "largest buyer",
                 "top buyer",
+                "which customer",
+                "what customer",
             )
         ):
             return build(
@@ -469,6 +474,14 @@ class IntentClassifier:
                 "seasonal pattern",
                 "peak month",
                 "slow month",
+                "what caused the crash",
+                "what caused the drop",
+                "what caused the decline",
+                "what caused the collapse",
+                "why did revenue drop",
+                "why did revenue crash",
+                "why did revenue fall",
+                "why did revenue collapse",
             )
         ):
             return build(
@@ -528,6 +541,12 @@ class IntentClassifier:
                 "improve our growth",
                 "improve growth",
                 "growth strategy",
+                "top 3 things",
+                "top three things",
+                "things i should do",
+                "what should i prioritize",
+                "priorities this month",
+                "priorities this quarter",
             )
         ):
             secondary = ["risk_driver_analysis"]
