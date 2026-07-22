@@ -3,7 +3,7 @@ WORKDIR /app
 COPY frontend/package*.json ./
 RUN npm ci
 COPY frontend/ .
-ARG VITE_API_BASE_URL=https://resilytics-backend-production.up.railway.app
+ARG VITE_API_BASE_URL=https://resilytics-backend.up.railway.app
 ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
 RUN npm run build
 
