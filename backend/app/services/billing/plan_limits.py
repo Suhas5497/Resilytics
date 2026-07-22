@@ -2,7 +2,7 @@
 Billing plan definitions — single source of truth.
 
 Plans:
-  free        — 1 seat, 10k lifetime rows, 5 AI queries/mo, no simulations
+  free        — 1 seat, 10k lifetime rows, 5 AI queries/mo, 3 shock sims/mo
   pro         — 5 seats, unlimited rows, 200 AI/mo, 25 sims/mo each
   enterprise  — unlimited everything
 
@@ -39,9 +39,9 @@ PLAN_LIMITS: dict[str, PlanLimit] = {
         max_seats=1,
         max_rows_total=10_000,
         max_ai_queries_monthly=5,
-        max_shock_simulations_monthly=0,
+        max_shock_simulations_monthly=3,
         max_scenario_simulations_monthly=0,
-        features=frozenset({"kpi_dashboard", "risk_drivers"}),
+        features=frozenset({"kpi_dashboard", "risk_drivers", "shock_simulator"}),
     ),
     "pro": PlanLimit(
         display_name="Pro",

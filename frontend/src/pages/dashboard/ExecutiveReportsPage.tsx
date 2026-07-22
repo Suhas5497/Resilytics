@@ -49,8 +49,8 @@ import { DocumentContextStrip } from '../../components/reporting/DocumentContext
 import { resolveEmptyStateSpec } from '../../features/decisionos/emptyStates';
 import { useDataFreshness } from '../../features/onboarding/hooks';
 import type { DashboardDataStateMeta } from '../../features/decisionos/types';
-import { getDashboardSection } from '../../lib/api';
-import { downloadJsonFile, exportElementToPdf, exportExecutiveSummaryPdf } from '../../lib/export';
+import { generateAndDownloadExecutiveReportPdf, getDashboardSection } from '../../lib/api';
+import { downloadJsonFile } from '../../lib/export';
 import { formatAxisCurrency, formatCurrency, formatPercent, monthLabel } from '../../lib/format';
 import {
   isSampleDataState,
@@ -323,7 +323,6 @@ export function ExecutiveReportsPage() {
   const [simulations, setSimulations] = useState(400);
   const [alertThreshold, setAlertThreshold] = useState(45);
   const [isExportingPdf, setIsExportingPdf] = useState(false);
-  const [isExportingSummaryPdf, setIsExportingSummaryPdf] = useState(false);
 
   const executiveQuery = useQuery({
     queryKey: ['dashboard', 'executive', scopeKey],
@@ -571,79 +570,15 @@ export function ExecutiveReportsPage() {
   };
 
   const exportPdf = async () => {
-    if (!dashboardRef.current || isExportingPdf) {
+    if (isExportingPdf) {
       return;
     }
     try {
       setIsExportingPdf(true);
-      await exportElementToPdf(dashboardRef.current, 'Resilytics Executive Dashboard');
+      // Real backend-rendered, text-based PDF (replaces the old DOM screenshot).
+      await generateAndDownloadExecutiveReportPdf('board_pack');
     } finally {
       setIsExportingPdf(false);
-    }
-  };
-
-  const exportSummaryPdf = async () => {
-    if (isExportingSummaryPdf) {
-      return;
-    }
-    try {
-      setIsExportingSummaryPdf(true);
-      await exportExecutiveSummaryPdf({
-        title: 'Resilytics Executive Summary',
-        subtitle: `Generated ${new Date().toLocaleString()} | RDI ${rdiScore.toFixed(2)} | ${riskLabel(rdiScore)}`,
-        sections: [
-          {
-            heading: 'Current Risk Posture',
-            lines: [
-              `RDI Score: ${rdiScore.toFixed(2)}`,
-              `Delta vs previous snapshot: ${formatPercent(deltaRdi, 2)}`,
-              `Primary risk: ${narrative.primary_risk_driver || '-'}`,
-              `Dominant sensitivity: ${String(explain.dominant_sensitivity_driver || '-')}`,
-            ],
-          },
-          {
-            heading: 'Risk Contribution Share',
-            lines: contributionData.length
-              ? contributionData.map((row) => `${row.label}: ${formatPercent(row.percent, 2)}`)
-              : ['Contribution data unavailable'],
-          },
-          {
-            heading: 'Forecast & Drift Signals',
-            lines: [
-              `Expected revenue (3M): ${formatCurrency(asNumber(forecastFromSimulation.expected_total_revenue_3m, 0))}`,
-              downsideDisplay.formattedProbability
-                ? `Downside probability: ${downsideDisplay.formattedProbability}${
-                    downsideDisplay.isDirectionalOnly ? ' (directional signal while calibration builds)' : ''
-                  }`
-                : 'Downside probability: N/A',
-              `Current drift score: ${typeof driftCurrent.drift_score === 'number' ? asNumber(driftCurrent.drift_score).toFixed(2) : 'N/A'}`,
-              `Drift alert flag: ${String(driftCurrent.alert_flag || 'N/A')}`,
-            ],
-          },
-          {
-            heading: 'Top Scenario Recommendation',
-            lines: recommendations?.length
-              ? [
-                  `Decision: ${recommendations[0].decision || 'N/A'}`,
-                  `Expected revenue delta: ${formatPercent(asNumber(recommendations[0].deterministic_result?.expected_revenue_delta_percent, 0), 2)}`,
-                  `Expected margin delta: ${asNumber(recommendations[0].deterministic_result?.expected_margin_delta, 0).toFixed(2)}`,
-                  `Confidence: ${formatPercent(asNumber(recommendations[0].deterministic_result?.confidence, 0) * 100, 1)}`,
-                ]
-              : ['No recommendation available'],
-          },
-          {
-            heading: 'Learning Loop',
-            lines: [
-              `Evaluated decisions: ${asNumber(impactTracking.evaluated_decision_count, 0).toFixed(0)}`,
-              `Pending decisions: ${asNumber(impactTracking.pending_decision_count, 0).toFixed(0)}`,
-              `Direction accuracy: ${formatPercent(asNumber(impactTracking.direction_accuracy_percent, 0), 2)}`,
-              `Mean absolute prediction error: ${asNumber(impactTracking.mean_absolute_prediction_error, 0).toFixed(4)}`,
-            ],
-          },
-        ],
-      });
-    } finally {
-      setIsExportingSummaryPdf(false);
     }
   };
 
@@ -790,16 +725,7 @@ export function ExecutiveReportsPage() {
               className="inline-flex items-center gap-2 rounded-lg border border-slate-600 px-3 py-2 text-xs font-semibold text-slate-200 transition hover:border-slate-400 disabled:cursor-not-allowed disabled:opacity-70"
             >
               <Download size={14} />
-              {isExportingPdf ? 'Generating PDF...' : 'Export PDF'}
-            </button>
-            <button
-              type="button"
-              onClick={exportSummaryPdf}
-              disabled={isExportingSummaryPdf}
-              className="inline-flex items-center gap-2 rounded-lg border border-slate-600 px-3 py-2 text-xs font-semibold text-slate-200 transition hover:border-slate-400 disabled:cursor-not-allowed disabled:opacity-70"
-            >
-              <Download size={14} />
-              {isExportingSummaryPdf ? 'Building Summary...' : 'Executive Summary PDF'}
+              {isExportingPdf ? 'Generating report...' : 'Download report (PDF)'}
             </button>
           </div>
         }

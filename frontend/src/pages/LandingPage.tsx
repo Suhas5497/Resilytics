@@ -44,7 +44,6 @@ const navLinks = [
   { label: 'Intelligence Stack', href: '#core-systems' },
   { label: 'Use Cases', href: '#use-case' },
   { label: 'Security', href: '#security' },
-  { label: 'Pricing', href: '#subscription' },
 ];
 
 const positioningPillars = ['Business health verdicts', 'Forecast guardrails', 'Risk-driver diagnosis', 'Ranked actions'];
@@ -99,53 +98,6 @@ const audiences = [
   'CFOs managing concentration and downside exposure',
   'Finance and RevOps teams planning next-quarter moves',
   'Strategy leaders pressure-testing growth plans before execution',
-];
-
-const plans = [
-  {
-    name: 'Starter',
-    price: '$299 / month | $3,228 / year',
-    badge: 'Foundational visibility',
-    features: [
-      'Core RDI and risk-driver tracking',
-      'Template scenario views',
-      'Monthly snapshot cadence',
-      'Executive summary export',
-    ],
-  },
-  {
-    name: 'Professional',
-    price: '$699 / month | $7,548 / year',
-    badge: 'Most selected',
-    features: [
-      'Full structural driver attribution',
-      'Daily drift monitoring',
-      'Scenario lab with policy ranking',
-      'Governance summary exports',
-    ],
-  },
-  {
-    name: 'Advanced',
-    price: '$1,499 / month | $16,188 / year',
-    badge: 'Decision automation',
-    features: [
-      'Unlimited simulation and stress testing',
-      'Decision learning-loop tracking',
-      'Daily snapshot history and drift history',
-      'Full governance and dataset lineage controls',
-    ],
-  },
-  {
-    name: 'Enterprise',
-    price: 'Custom annual contract',
-    badge: 'Custom rollout',
-    features: [
-      'Portfolio-level decision monitoring',
-      'Custom policy controls and audit workflow',
-      'Dedicated environment and advisory cadence',
-      'API and board package automation',
-    ],
-  },
 ];
 
 const microTaglines = [
@@ -560,47 +512,6 @@ export function LandingPage() {
               </article>
             </div>
           </Reveal>
-        </section>
-
-        <section id="subscription" className="section-container pt-24 md:pt-32">
-          <Reveal className="mx-auto max-w-4xl text-center">
-            <p className="text-xs uppercase tracking-[0.12em] text-teal-200/90">Subscription</p>
-            <h2 className="mt-3 font-display text-4xl font-semibold text-slate-50 md:text-5xl">Choose your launch fit</h2>
-            <p className="mt-4 text-lg text-slate-300">
-              Pricing aligned to data complexity, team cadence, and decision depth.
-            </p>
-          </Reveal>
-
-          <div className="mt-12 grid gap-6 lg:grid-cols-2 xl:grid-cols-4">
-            {plans.map((plan, index) => (
-              <Reveal key={plan.name} delay={index * 0.1}>
-                <motion.article
-                  whileHover={{ y: -4, scale: 1.012 }}
-                  transition={{ type: 'spring', stiffness: 320, damping: 22 }}
-                  className={`glass-card card-hover h-full p-7 ${index === 1 ? 'ring-1 ring-cyan-300/35' : ''}`}
-                >
-                  <p className="text-xs uppercase tracking-[0.12em] text-cyan-200/80">{plan.badge}</p>
-                  <h3 className="mt-2 font-display text-2xl font-semibold text-slate-100">{plan.name}</h3>
-                  <p className="mt-2 text-2xl font-semibold text-slate-50">{plan.price}</p>
-                  <ul className="mt-5 space-y-3 text-sm text-slate-300">
-                    {plan.features.map((feature) => (
-                      <li key={feature} className="flex items-start gap-2.5">
-                        <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-cyan-300" />
-                        <span>{feature}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <button
-                    type="button"
-                    className="button-secondary mt-6 w-full justify-center"
-                    onClick={() => navigate('/register')}
-                  >
-                    Get Started Free
-                  </button>
-                </motion.article>
-              </Reveal>
-            ))}
-          </div>
         </section>
 
         <section className="section-container pt-24 md:pt-32">

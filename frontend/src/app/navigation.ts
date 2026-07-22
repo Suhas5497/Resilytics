@@ -3,7 +3,6 @@ import {
   Bell,
   Bot,
   Compass,
-  CreditCard,
   Database,
   FileText,
   FlaskConical,
@@ -156,12 +155,6 @@ const ADMINISTRATION_ITEMS: NavItem[] = [
     path: '/dashboard/operations',
     icon: Settings2,
   },
-  {
-    key: 'subscription',
-    label: 'Subscription',
-    path: '/dashboard/subscription',
-    icon: CreditCard,
-  },
 ];
 
 export function buildNavSections(
@@ -246,7 +239,7 @@ export function buildNavSections(
       {
         key: 'administration',
         label: 'Administration',
-        description: 'Governance, operations, alerting, and subscription controls',
+        description: 'Governance, operations, and alerting controls',
         items: ADMINISTRATION_ITEMS,
       },
     );

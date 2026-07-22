@@ -11,6 +11,8 @@ from app.models.fact_executive_report import FactExecutiveReport
 from app.models.fact_scenario_option import FactScenarioOption
 from app.models.fact_scenario_run import FactScenarioRun
 from app.services.intelligence.composite_intelligence_service import CompositeIntelligenceService
+from app.services.intelligence.forecast_service import ForecastService
+from app.services.kpi_engine import KPIEngine
 
 
 def _safe_float(value: Any, default: float = 0.0) -> float:
@@ -68,6 +70,132 @@ class ExecutiveReportService:
             )
         return payload
 
+    def _evidence_blocks(
+        self, *, company_id: int, as_of_date: date | None = None
+    ) -> Dict[str, Any]:
+        """
+        Gather the supporting-evidence sections (revenue scorecard, concentration
+        detail, downside forecast, watch triggers). Each source is isolated so a
+        failure in one never breaks the whole report — a missing block is simply
+        omitted from the PDF rather than crashing the download.
+        """
+        kpi = KPIEngine(self.db)
+
+        scorecard: Dict[str, Any] = {}
+        try:
+            snap = kpi.revenue_snapshot(company_id, as_of_date=as_of_date) or {}
+            growth = kpi.growth_metrics(company_id, as_of_date=as_of_date) or {}
+            if snap:
+                scorecard = {
+                    "net_revenue": snap.get("net_revenue"),
+                    "gross_revenue": snap.get("gross_revenue"),
+                    "return_rate_pct": snap.get("return_rate_pct"),
+                    "total_orders": snap.get("total_orders"),
+                    "average_order_value": snap.get("average_order_value"),
+                    "top_product": snap.get("top_product"),
+                    "top_city": snap.get("top_city"),
+                    "average_monthly_growth": growth.get("average_monthly_growth"),
+                }
+        except Exception:  # noqa: BLE001 - evidence is best-effort, never fatal
+            scorecard = {}
+
+        concentration: Dict[str, Any] = {}
+        try:
+            cust = kpi.customer_concentration(company_id, as_of_date=as_of_date) or {}
+            prod = kpi.top_products(company_id, as_of_date=as_of_date) or {}
+            cust_sum = cust.get("concentration_summary") or {}
+            prod_sum = prod.get("concentration_summary") or {}
+            if cust_sum or prod_sum:
+                concentration = {
+                    "customer": {
+                        "top_share_pct": cust_sum.get("top_customer_share_percent"),
+                        "top3_share_pct": cust_sum.get("top_3_customer_share_percent"),
+                        "hhi": cust_sum.get("customer_hhi_index"),
+                    },
+                    "product": {
+                        "top_share_pct": prod_sum.get("top_1_product_share_percent"),
+                        "top3_share_pct": prod_sum.get("top_3_product_share_percent"),
+                        "hhi": prod_sum.get("hhi_index"),
+                    },
+                    "top_customers": [
+                        {
+                            "name": row.get("customer"),
+                            "share_pct": row.get("revenue_share_percent"),
+                        }
+                        for row in (cust.get("top_customers") or [])[:3]
+                    ],
+                }
+        except Exception:  # noqa: BLE001
+            concentration = {}
+
+        forecast: Dict[str, Any] = {}
+        try:
+            fc = ForecastService(self.db).forecast_3m(company_id, as_of_date=as_of_date) or {}
+            if not fc.get("message"):
+                ci = fc.get("confidence_interval_90_3m") or fc.get("forecast_interval_90") or []
+                forecast = {
+                    "horizon_days": fc.get("projection_horizon_days"),
+                    "expected_total": fc.get("expected_total_revenue_3m") or fc.get("forecast_mean"),
+                    "p10": ci[0] if len(ci) == 2 else None,
+                    "p90": ci[1] if len(ci) == 2 else None,
+                    "downside_probability": fc.get("downside_probability"),
+                    "ready": bool(fc.get("headline_metrics_ready")),
+                }
+            else:
+                forecast = {"message": fc.get("message")}
+        except Exception:  # noqa: BLE001
+            forecast = {}
+
+        watch = self._watch_triggers(concentration=concentration, forecast=forecast)
+
+        return {
+            "revenue_scorecard": scorecard,
+            "concentration_detail": concentration,
+            "downside_forecast": forecast,
+            "watch_triggers": watch,
+        }
+
+    @staticmethod
+    def _watch_triggers(
+        *, concentration: Dict[str, Any], forecast: Dict[str, Any]
+    ) -> List[Dict[str, Any]]:
+        """Deterministic 'what would flip the verdict' thresholds from current values."""
+        triggers: List[Dict[str, Any]] = []
+
+        cust = (concentration.get("customer") or {}) if concentration else {}
+        top_share = _safe_float(cust.get("top_share_pct"), default=-1.0)
+        if top_share >= 0:
+            threshold = 45.0 if top_share < 45.0 else round(top_share + 5.0, 1)
+            triggers.append({
+                "signal": "Top-customer revenue share",
+                "current": f"{top_share:.1f}%",
+                "threshold": f"{threshold:.0f}%",
+                "meaning": "Structural risk escalates toward critical if a single account crosses this share.",
+            })
+
+        prod = (concentration.get("product") or {}) if concentration else {}
+        top_prod = _safe_float(prod.get("top_share_pct"), default=-1.0)
+        if top_prod >= 0:
+            threshold = 50.0 if top_prod < 50.0 else round(top_prod + 5.0, 1)
+            triggers.append({
+                "signal": "Top-product revenue share",
+                "current": f"{top_prod:.1f}%",
+                "threshold": f"{threshold:.0f}%",
+                "meaning": "Product concentration becomes the lead risk if the top SKU crosses this share.",
+            })
+
+        dprob = forecast.get("downside_probability") if forecast else None
+        if dprob is not None:
+            dp = _safe_float(dprob) * (100.0 if _safe_float(dprob) <= 1 else 1.0)
+            triggers.append({
+                "signal": "90-day downside probability",
+                "current": f"{dp:.0f}%",
+                "threshold": "50%",
+                "meaning": "Revenue is more likely than not to fall below the trailing run-rate above this level.",
+            })
+
+        return triggers
+
     def build_payload(
         self,
         *,
@@ -112,6 +240,7 @@ class ExecutiveReportService:
         cause = intelligence.get("cause")
         impact = intelligence.get("impact") or {}
         expected_outcome = intelligence.get("expected_outcome") or {}
+        evidence = self._evidence_blocks(company_id=company_id, as_of_date=as_of_date)
 
         return {
             "executive_situation_summary": {
@@ -147,6 +276,10 @@ class ExecutiveReportService:
                 "risk_changes": recommended_option.get("risk_delta") or {},
                 "confidence": recommended_option.get("confidence"),
             },
+            "revenue_scorecard": evidence["revenue_scorecard"],
+            "concentration_detail": evidence["concentration_detail"],
+            "downside_forecast": evidence["downside_forecast"],
+            "watch_triggers": evidence["watch_triggers"],
             "metadata": {
                 "model_versions": {
                     "intelligence": intelligence.get("model_version"),

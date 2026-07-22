@@ -239,6 +239,40 @@ export function buildInternalHeaders(internalApiKey?: string): Record<string, st
   return { 'x-internal-api-key': internalApiKey };
 }
 
+/**
+ * Generates a fresh executive report on the backend and downloads it as a real,
+ * text-based PDF. Replaces the old client-side html2canvas screenshot export.
+ */
+export async function generateAndDownloadExecutiveReportPdf(
+  reportType = 'board_pack',
+): Promise<void> {
+  try {
+    const gen = await api.post<{ report_id?: string }>(
+      '/api/v2/reports/executive/generate',
+      { report_type: reportType },
+    );
+    const reportId = gen.data?.report_id;
+    if (!reportId) {
+      throw { message: 'Report generation did not return an identifier.' } as ApiError;
+    }
+    const res = await api.get(`/api/v2/reports/executive/${reportId}/download`, {
+      params: { format: 'pdf' },
+      responseType: 'blob',
+    });
+    const blob = new Blob([res.data as BlobPart], { type: 'application/pdf' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `resilytics-executive-report-${new Date().toISOString().slice(0, 10)}.pdf`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+  } catch (error) {
+    throw mapAxiosError(error);
+  }
+}
+
 export function isApiError(error: unknown): error is ApiError {
   return typeof error === 'object' && error !== null && 'message' in error;
 }

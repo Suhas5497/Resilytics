@@ -68,7 +68,12 @@ def test_resolve_plan_free():
     plan = resolve_plan("free")
     assert plan.display_name == "Free"
     assert plan.max_ai_queries_monthly == 5
-    assert plan.max_shock_simulations_monthly == 0
+    # Shock simulator is now a free-tier feature with a 3/month taste allowance.
+    assert plan.max_shock_simulations_monthly == 3
+    assert "shock_simulator" in plan.features
+    # Scenario simulator remains Pro-only.
+    assert plan.max_scenario_simulations_monthly == 0
+    assert "scenario_simulator" not in plan.features
 
 
 def test_resolve_plan_legacy_starter():
@@ -143,14 +148,21 @@ def test_usage_summary_shape(db: Session, company: Company):
 # UsageService — plan enforcement
 # ---------------------------------------------------------------------------
 
-def test_check_raises_402_when_shock_sim_locked_on_free(db: Session, free_company: Company):
+def test_free_plan_allows_shock_sims_up_to_monthly_limit(db: Session, free_company: Company):
     svc = UsageService(db)
+    # Free plan grants 3 shock simulations/month — the first three must pass.
+    for _ in range(3):
+        svc.check_and_raise(free_company.id, "shock_simulations")
+        svc.record(free_company.id, "shock_simulations")
+
+    # The fourth is blocked with a limit-reached 402 (not a feature-locked 402).
     with pytest.raises(HTTPException) as exc_info:
         svc.check_and_raise(free_company.id, "shock_simulations")
     assert exc_info.value.status_code == 402
     detail = exc_info.value.detail
     assert detail["error"] == "plan_limit_exceeded"
-    assert detail["limit"] == 0
+    assert detail["limit"] == 3
+    assert detail["used"] >= 3
 
 
 def test_check_passes_when_under_limit(db: Session, company: Company):

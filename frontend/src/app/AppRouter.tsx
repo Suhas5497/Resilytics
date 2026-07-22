@@ -45,9 +45,6 @@ const OperationsPage = lazy(() =>
 const PilotReadinessPage = lazy(() =>
   import('../pages/dashboard/PilotReadinessPage').then((module) => ({ default: module.PilotReadinessPage })),
 );
-const SubscriptionPage = lazy(() =>
-  import('../pages/dashboard/SubscriptionPage').then((module) => ({ default: module.SubscriptionPage })),
-);
 const ClientSatisfactionPage = lazy(() =>
   import('../pages/dashboard/ClientSatisfactionPage').then((module) => ({ default: module.ClientSatisfactionPage })),
 );
@@ -378,14 +375,6 @@ export function AppRouter() {
                 element={
                   <LazyContent>
                     <OperationsPage />
-                  </LazyContent>
-                }
-              />
-              <Route
-                path="subscription"
-                element={
-                  <LazyContent>
-                    <SubscriptionPage />
                   </LazyContent>
                 }
               />

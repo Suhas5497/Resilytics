@@ -55,31 +55,55 @@ def get_executive_report(
 @router.get("/executive/{report_id}/download")
 def download_executive_report(
     report_id: str,
-    format: str = Query(default="md", pattern="^(md|json)$"),
+    format: str = Query(default="pdf", pattern="^(pdf|md|json)$"),
     db: Session = Depends(get_db),
     current_user=Depends(get_current_user),
 ):
-    payload = ExecutiveReportService(db).get(
+    report = ExecutiveReportService(db).get(
         company_id=current_user.company_id,
         report_id=report_id,
     )
-    if payload is None:
+    if report is None:
         raise HTTPException(status_code=404, detail="Executive report not found.")
 
     if format == "json":
-        body = payload.get("payload")
         import json
 
-        content = json.dumps(body, indent=2, sort_keys=True).encode("utf-8")
+        content = json.dumps(report.get("payload"), indent=2, sort_keys=True).encode("utf-8")
         media_type = "application/json"
         filename = f"resilytics_executive_report_{report_id}.json"
-    else:
-        content = (payload.get("artifact_markdown") or "").encode("utf-8")
+    elif format == "md":
+        content = (report.get("artifact_markdown") or "").encode("utf-8")
         media_type = "text/markdown"
         filename = f"resilytics_executive_report_{report_id}.md"
+    else:  # pdf — a real text-based document rendered from the payload
+        from app.models.company import Company
+        from app.services.reporting.executive_report_pdf import render_executive_report_pdf
+
+        company = db.query(Company).filter(Company.id == current_user.company_id).first()
+        period_start = _parse_iso_date(report.get("period_start"))
+        period_end = _parse_iso_date(report.get("period_end"))
+        content = render_executive_report_pdf(
+            report.get("payload") or {},
+            company_name=(company.name if company and company.name else "Your Company"),
+            period_start=period_start,
+            period_end=period_end,
+            report_type=report.get("report_type") or "board_pack",
+        )
+        media_type = "application/pdf"
+        filename = f"resilytics_executive_report_{report_id}.pdf"
 
     return StreamingResponse(
         BytesIO(content),
         media_type=media_type,
         headers={"Content-Disposition": f'attachment; filename="{filename}"'},
     )
+
+
+def _parse_iso_date(value: str | None) -> date | None:
+    if not value:
+        return None
+    try:
+        return date.fromisoformat(str(value)[:10])
+    except (TypeError, ValueError):
+        return None

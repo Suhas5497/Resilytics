@@ -97,9 +97,9 @@ export function ClientSatisfactionPage() {
           icon={Star}
         />
         <StatCard
-          label="Pricing Plans"
+          label="Plans Tracked"
           value={formatNumber(overviewQuery.data.pricing_plans)}
-          delta="Monitored for value perception"
+          delta="Across the analyzed catalog"
           trend="up"
           icon={Trophy}
         />
