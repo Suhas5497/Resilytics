@@ -53,6 +53,32 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+/**
+ * Fired when an authenticated request comes back 401 (expired/invalid JWT).
+ * AuthContext listens for this and resets the session so route guards send
+ * the user to the login page instead of every widget failing with raw errors.
+ */
+export const SESSION_EXPIRED_EVENT = 'resilytics:session-expired';
+
+const AUTH_ENDPOINTS = ['/api/v1/auth/login-json', '/api/v1/auth/register', '/api/v1/auth/demo-login'];
+
+api.interceptors.response.use(
+  (response) => response,
+  (error: unknown) => {
+    const axiosError = error as AxiosError;
+    const status = axiosError.response?.status;
+    const requestUrl = String(axiosError.config?.url || '');
+    const isAuthCall = AUTH_ENDPOINTS.some((endpoint) => requestUrl.includes(endpoint));
+    if (status === 401 && !isAuthCall && getAccessToken()) {
+      clearAccessToken();
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent(SESSION_EXPIRED_EVENT));
+      }
+    }
+    return Promise.reject(error);
+  },
+);
+
 function mapAxiosError(error: unknown): ApiError {
   const axiosError = error as AxiosError<ApiErrorPayload>;
   const status = axiosError.response?.status;

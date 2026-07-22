@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
@@ -14,8 +14,7 @@ import {
   Target,
   Users,
 } from 'lucide-react';
-import logoMark from '../assets/logos/logo-transparent.png';
-import logoWordmark from '../assets/logos/logo-wordmark-light.png';
+import logoMark from '../assets/logos/resilytics-mark.svg';
 import { useAuth } from '../auth/AuthContext';
 import { isDemoWorkspaceEnabled } from '../auth/demoCredentials';
 import { isApiError } from '../lib/api';
@@ -182,7 +181,17 @@ export function LandingPage() {
   const navigate = useNavigate();
   const { loginToDemo, isLoading } = useAuth();
   const [accessError, setAccessError] = useState<string | null>(null);
+  const [isScrolled, setIsScrolled] = useState(false);
   const demoEnabled = isDemoWorkspaceEnabled();
+
+  // The fixed header is transparent over the hero and snaps to a frosted solid
+  // bar once the page scrolls, so content can't bleed through behind the nav.
+  useEffect(() => {
+    const onScroll = () => setIsScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const handleDemoAccess = async () => {
     if (isLoading) {
@@ -218,11 +227,11 @@ export function LandingPage() {
         ))}
       </div>
 
-      <header className="landing-header">
+      <header className={`landing-header${isScrolled ? ' landing-header-scrolled' : ''}`}>
         <nav className="landing-nav landing-nav-corners relative py-5">
-          <Link to="/" className="landing-brand">
-            <img src={logoMark} alt="Resilytics mark" className="landing-brand-mark" />
-            <img src={logoWordmark} alt="Resilytics" className="landing-brand-wordmark" />
+          <Link to="/" className="landing-brand" aria-label="Resilytics home">
+            <img src={logoMark} alt="" aria-hidden="true" className="landing-brand-mark" />
+            <span className="landing-brand-wordmark">Resilytics</span>
           </Link>
 
           <div className="nav-shell absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 items-center gap-5 lg:flex">

@@ -18,6 +18,7 @@ import {
   isApiError,
   login as apiLogin,
   register as apiRegister,
+  SESSION_EXPIRED_EVENT,
   setAccessToken,
 } from '../lib/api';
 
@@ -64,6 +65,19 @@ export function AuthProvider({ children }: PropsWithChildren) {
   useEffect(() => {
     void refreshUser();
   }, [refreshUser]);
+
+  // The api layer clears the token and fires this event when an authenticated
+  // request returns 401 (expired JWT). Resetting the user here lets the route
+  // guards redirect to the login page cleanly instead of leaving the app in a
+  // half-authenticated state where every request fails.
+  useEffect(() => {
+    const handleSessionExpired = () => {
+      setUser(null);
+      setError('Your session has expired. Please sign in again.');
+    };
+    window.addEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired);
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired);
+  }, []);
 
   const completeLogin = useCallback(async (accessToken: string) => {
     setAccessToken(accessToken);

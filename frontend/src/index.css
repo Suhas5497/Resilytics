@@ -22,8 +22,7 @@ html {
   --accent-primary: #2dd4bf;
   --accent-warning: #f59e0b;
   --accent-critical: #ef4444;
-  --landing-logo-height: 100px;
-  --landing-wordmark-width: calc(var(--landing-logo-height) * 2);
+  --landing-logo-height: 38px;
   --landing-hero-top-padding: 14rem;
 }
 
@@ -100,7 +99,23 @@ body {
   position: fixed;
   inset: 0 0 auto 0;
   z-index: 50;
-  background: linear-gradient(to bottom, rgba(2, 7, 15, 0.9), rgba(2, 7, 15, 0.25) 70%, transparent);
+  background: transparent;
+  border-bottom: 1px solid transparent;
+  transition: background 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.landing-header-scrolled {
+  background: rgba(2, 7, 15, 0.85);
+  border-bottom-color: rgba(148, 163, 184, 0.12);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  .landing-header-scrolled {
+    background: rgba(2, 7, 15, 0.62);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
 }
 
 .landing-nav {
@@ -120,21 +135,22 @@ body {
 .landing-brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.2rem;
+  gap: 0.55rem;
+  text-decoration: none;
 }
 
 .landing-brand-mark {
   height: var(--landing-logo-height);
   width: auto;
   object-fit: contain;
-  filter: drop-shadow(0 10px 20px rgba(6, 182, 212, 0.18));
 }
 
 .landing-brand-wordmark {
-  width: min(var(--landing-wordmark-width), 48vw);
-  height: auto;
-  object-fit: contain;
-  filter: drop-shadow(0 8px 18px rgba(6, 182, 212, 0.16));
+  font-size: calc(var(--landing-logo-height) * 0.62);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #f1f5f9;
+  line-height: 1;
 }
 
 .landing-nav-actions {
@@ -538,18 +554,8 @@ body {
 
 @media (max-width: 767px) {
   :root {
-    --landing-logo-height: 120px;
-    --landing-wordmark-width: calc(var(--landing-logo-height) * 4);
+    --landing-logo-height: 32px;
     --landing-hero-top-padding: 10rem;
-  }
-
-  .landing-brand-mark {
-    height: var(--landing-logo-height);
-  }
-
-  .landing-brand-wordmark {
-    width: min(var(--landing-wordmark-width), 62vw);
-    height: auto;
   }
 
   .landing-hero-section {

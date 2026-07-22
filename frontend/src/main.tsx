@@ -7,6 +7,7 @@ import { IntelligenceProvider } from './app/IntelligenceContext';
 import { AppRouter } from './app/AppRouter';
 import { AuthProvider } from './auth/AuthContext';
 import { PersonaViewProvider } from './auth/PersonaViewContext';
+import { ErrorBoundary } from './components/common/ErrorBoundary';
 import './index.css';
 
 const queryClient = new QueryClient({
@@ -29,7 +30,9 @@ createRoot(document.getElementById('root')!).render(
         <PersonaViewProvider>
           <IntelligenceProvider>
             <BrowserRouter>
-              <AppRouter />
+              <ErrorBoundary scopeLabel="Resilytics">
+                <AppRouter />
+              </ErrorBoundary>
             </BrowserRouter>
           </IntelligenceProvider>
         </PersonaViewProvider>

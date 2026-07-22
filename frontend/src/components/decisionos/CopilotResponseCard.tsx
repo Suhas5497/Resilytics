@@ -14,12 +14,14 @@ interface CopilotResponseProps {
     key_finding?: string | null;
     recommended_decision?: string | Record<string, unknown> | null;
     follow_up_questions?: string[] | null;
-    expected_outcome?: string | null;
+    // String form carries the legacy "Name:x;Revenue:y|..." table encoding;
+    // object form is the async-run contract ({result_url, status_url}) and is
+    // rendered elsewhere, so the card must accept both without stringifying.
+    expected_outcome?: string | Record<string, unknown> | null;
     confidence?: { label?: string | null } | string | null;
     confidence_level?: string | null;
     provenance?: { data_coverage_days?: number | null } | null;
     data_coverage?: { days?: number | null } | null;
-    [key: string]: unknown;
   };
   onFollowUp?: (question: string) => void;
 }
@@ -78,7 +80,9 @@ function normalize(r: CopilotResponseProps['response']) {
   const message = r.message || r.key_finding || '';
   const dataTableText =
     resolveDataTable(r.data_table) ||
-    formatExpectedOutcome(String(r.expected_outcome || ''));
+    // Only the legacy string encoding is table-formattable; object-valued
+    // expected_outcome (async run URLs) must not be coerced to "[object Object]".
+    formatExpectedOutcome(typeof r.expected_outcome === 'string' ? r.expected_outcome : '');
   const action =
     r.action ||
     resolveAction(r.recommended_decision);
@@ -108,9 +112,6 @@ export const CopilotResponseCard = memo(function CopilotResponseCard({
   response,
   onFollowUp,
 }: CopilotResponseProps) {
-  // eslint-disable-next-line no-console
-  console.log('Copilot response:', response);
-
   const r = normalize(response);
 
   return (
