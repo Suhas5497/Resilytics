@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="96" viewBox="0 0 400 96" role="img" aria-label="Resilytics logo, break point catch concept">
+  <svg x="10" y="14" width="68" height="68" viewBox="0 0 24 24">
+    <path d="M2.5 6 L7 11.5 L10 8.8" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M10 8.8 L12.2 14.5" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.2 3.1"/>
+    <path d="M12.2 15 L15.5 9.5 L21.5 3.2" fill="none" stroke="#2dd4bf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="12.2" cy="15" r="2.4" fill="#0a0f14" stroke="#34d399" stroke-width="1.8"/>
+    <circle cx="21.5" cy="3.2" r="1.9" fill="#34d399"/>
+  </svg>
+  <text x="92" y="61" font-family="Inter, 'Segoe UI', -apple-system, sans-serif" font-size="38" font-weight="600" letter-spacing="-0.5" fill="#f1f5f9">Resilytics</text>
+</svg>

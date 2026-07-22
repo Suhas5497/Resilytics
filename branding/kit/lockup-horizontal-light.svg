@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="88" viewBox="0 0 360 88" role="img" aria-label="Resilytics">
+  <g transform="translate(8 20) scale(2.0)">
+    <path d="M2.5 5.5 L6.8 10.8 L10.2 8" fill="none" stroke="#94a3b8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M11.8 14.2 L15.4 9 L21.5 3" fill="none" stroke="#0d9488" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="11.8" cy="14.2" r="2.6" fill="#0f9d76"/>
+    <circle cx="21.5" cy="3" r="1.7" fill="#0d9488"/>
+  </g>
+  <text x="66" y="56" font-family="Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif" font-size="38" font-weight="600" letter-spacing="-0.7" fill="#0f172a">Resilytics</text>
+</svg>

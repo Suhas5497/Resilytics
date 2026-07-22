@@ -1,4 +1,4 @@
-import logoLightPng from '../../assets/logos/logo-wordmark-light.png';
+import logoLightPng from '../../assets/logos/resilytics-wordmark.svg';
 
 export type BrandLogoVariant = 'premium-color' | 'premium-mono-dark' | 'premium-mono-light';
 

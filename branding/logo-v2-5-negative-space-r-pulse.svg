@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="96" viewBox="0 0 400 96" role="img" aria-label="Resilytics logo, R tile with negative-space pulse concept">
+  <svg x="10" y="14" width="68" height="68" viewBox="0 0 24 24">
+    <rect x="1" y="1" width="22" height="22" rx="6" fill="#0f6e56"/>
+    <path d="M6.5 19 V5.5 H12.4 a3.7 3.7 0 0 1 0 7.4 H6.5" fill="none" stroke="#5eead4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M11.4 12.9 L14.6 17.8" fill="none" stroke="#5eead4" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M14.8 12 l1.7 2.6 2 -6 1.6 3 h1.4" fill="none" stroke="#34d399" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <text x="92" y="61" font-family="Inter, 'Segoe UI', -apple-system, sans-serif" font-size="38" font-weight="600" letter-spacing="-0.5" fill="#f1f5f9">Resilytics</text>
+</svg>

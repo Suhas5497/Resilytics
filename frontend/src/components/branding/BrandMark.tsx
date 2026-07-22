@@ -1,4 +1,4 @@
-import logoMarkPng from '../../assets/logos/logo-transparent.png';
+import logoMarkPng from '../../assets/logos/resilytics-mark.svg';
 
 export type BrandMarkVariant =
   | 'premium-color'

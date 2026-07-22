@@ -1,0 +1,14 @@
+{
+  "name": "Resilytics",
+  "short_name": "Resilytics",
+  "description": "Sales decision intelligence for founders and CFOs.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#02070f",
+  "theme_color": "#0f6e56",
+  "icons": [
+    { "src": "/resilytics-icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/resilytics-icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/resilytics-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

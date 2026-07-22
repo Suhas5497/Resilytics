@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="96" viewBox="0 0 400 96" role="img" aria-label="Resilytics logo, early warning radar concept">
+  <svg x="10" y="14" width="68" height="68" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="10" fill="none" stroke="#134e4a" stroke-width="1.4"/>
+    <circle cx="12" cy="12" r="6" fill="none" stroke="#134e4a" stroke-width="1.4"/>
+    <path d="M12 12 L12 2.2 A9.8 9.8 0 0 1 20.4 7 Z" fill="#2dd4bf" fill-opacity="0.22"/>
+    <path d="M12 12 L12 2.2" stroke="#2dd4bf" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M12 12 L20.4 7" stroke="#2dd4bf" stroke-width="1.6" stroke-linecap="round"/>
+    <circle cx="16.6" cy="8.4" r="2.1" fill="#34d399"/>
+    <circle cx="12" cy="12" r="1.4" fill="#2dd4bf"/>
+  </svg>
+  <text x="92" y="61" font-family="Inter, 'Segoe UI', -apple-system, sans-serif" font-size="38" font-weight="600" letter-spacing="-0.5" fill="#f1f5f9">Resilytics</text>
+</svg>
