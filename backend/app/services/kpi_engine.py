@@ -120,24 +120,63 @@ class KPIEngine:
         shares = [self._f(r.revenue) / total for r in rows]
         return sum(s * s for s in shares) * 10000.0
 
+    def _product_hhi_for_window(
+        self, company_id: int, start_date: date, end_date: date
+    ) -> float:
+        """Raw product HHI (0-10000 scale) for a specific date window."""
+        rows = (
+            self.db.query(
+                FactSales.product_id,
+                func.sum(FactSales.sales_amount).label("revenue"),
+            )
+            .join(DimTime, FactSales.time_id == DimTime.id)
+            .filter(
+                FactSales.company_id == company_id,
+                FactSales.product_id.isnot(None),
+                *self._valid_sales_filters(),
+                DimTime.date >= start_date,
+                DimTime.date <= end_date,
+            )
+            .group_by(FactSales.product_id)
+            .all()
+        )
+        if not rows:
+            return 0.0
+        total = sum(self._f(r.revenue) for r in rows) or 1.0
+        shares = [self._f(r.revenue) / total for r in rows]
+        return sum(s * s for s in shares) * 10000.0
+
     def _best_concentration_window(
-        self, company_id: int, as_of_date: Optional[date] = None
+        self,
+        company_id: int,
+        as_of_date: Optional[date] = None,
+        metric: str = "customer",
     ) -> Tuple[Optional[date], Optional[date]]:
         """
-        Returns (window_start, window_end) that best reflects current concentration.
+        Returns the (window_start, window_end) that best reflects CURRENT concentration.
 
-        Compares two 12-month windows:
-          W1 = most recent 12 months
-          W2 = 12 months ending 6 months ago (pre-recent-transition window)
+        Compares the trailing 12-month window (W12) against its most recent
+        6 months (W6). If the two diverge by >=15% in either direction, W12
+        straddles a structural transition (a customer departure deflating
+        current exposure, or a newly grown dependency that W12 dilutes) and
+        blends two different regimes. In that case the recent 6 months better
+        represent the exposure that exists today, so W6 wins.
 
-        If W2 shows >=15% higher customer HHI, the most-recent window captured
-        a customer departure; W2 is the pre-departure peak and more accurately
-        represents the structural exposure that existed. Otherwise W1 is current.
+        This replaces the previous design, which substituted the 12-month
+        window ending 6 months ago when it showed a higher HHI — reporting a
+        stale pre-departure concentration peak as "current" exposure long
+        after the risky customer was gone.
 
-        This correctly handles:
-          Ongoing concentration: W1 is current → use W1
-          Post-departure data:   W2 shows pre-departure peak → use W2
-          Short history:         falls back to all-data (no date filter)
+        Handles:
+          Stable base:           W6 ~= W12          -> W12 (seasonality-robust)
+          Customer departed:     W12 inflated       -> W6 (current, lower HHI)
+          Dependency growing:    W12 dilutes it     -> W6 (current, higher HHI)
+          No recent sales in W6: W6 HHI is 0        -> W12
+          No sales in W12:       both HHIs are 0    -> all-data (None, None)
+
+        metric selects the HHI basis: "customer" (default) or "product", so
+        product concentration is windowed on the product mix rather than on
+        an unrelated customer-departure heuristic.
         """
         row = (
             self.db.query(func.max(DimTime.date).label("max_date"))
@@ -154,21 +193,24 @@ class KPIEngine:
 
         max_date = row.max_date
 
-        w1_end   = max_date
-        w1_start = max_date - timedelta(days=365)
+        w12_end = max_date
+        w12_start = max_date - timedelta(days=365)
+        w6_start = max_date - timedelta(days=180)
 
-        w2_end   = max_date - timedelta(days=180)
-        w2_start = w2_end   - timedelta(days=365)
+        hhi_fn = (
+            self._product_hhi_for_window
+            if metric == "product"
+            else self._customer_hhi_for_window
+        )
+        hhi12 = hhi_fn(company_id, w12_start, w12_end)
+        hhi6 = hhi_fn(company_id, w6_start, w12_end)
 
-        hhi1 = self._customer_hhi_for_window(company_id, w1_start, w1_end)
-        hhi2 = self._customer_hhi_for_window(company_id, w2_start, w2_end)
-
-        if hhi1 == 0.0 and hhi2 == 0.0:
+        if hhi12 == 0.0:
             return None, None
 
-        if hhi2 > hhi1 * 1.15:
-            return w2_start, w2_end
-        return w1_start, w1_end
+        if hhi6 > 0.0 and abs(hhi6 - hhi12) > hhi12 * 0.15:
+            return w6_start, w12_end
+        return w12_start, w12_end
 
     def _sales_query(self, company_id: int, as_of_date: Optional[date] = None):
         return (
@@ -369,7 +411,7 @@ class KPIEngine:
     # Product Concentration (Pareto + HHI)
     # --------------------------------------------------
     def top_products(self, company_id: int, limit: int = 5, as_of_date: Optional[date] = None) -> Dict[str, Any]:
-        w_start, w_end = self._best_concentration_window(company_id, as_of_date)
+        w_start, w_end = self._best_concentration_window(company_id, as_of_date, metric="product")
         if w_start is not None:
             recency_filters: tuple = (DimTime.date >= w_start, DimTime.date <= w_end)
         else:
@@ -499,7 +541,7 @@ class KPIEngine:
     # Customer Concentration
     # --------------------------------------------------
     def customer_concentration(self, company_id: int, limit: int = 5, as_of_date: Optional[date] = None) -> Dict[str, Any]:
-        w_start, w_end = self._best_concentration_window(company_id, as_of_date)
+        w_start, w_end = self._best_concentration_window(company_id, as_of_date, metric="customer")
         if w_start is not None:
             recency_filters: tuple = (DimTime.date >= w_start, DimTime.date <= w_end)
         else:
