@@ -14,6 +14,6 @@ dockerfilePath = "Dockerfile.backend"
 
 [deploy]
 healthcheckPath = "/health/live"
-healthcheckTimeout = 60
+healthcheckTimeout = 300
 restartPolicyType = "on_failure"
 restartPolicyMaxRetries = 10
